@@ -929,6 +929,44 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
   #ck-novo .rod{font-size:11px;color:var(--ck-sf);padding:9px 16px;border-top:1px solid var(--ck-ln)}
   #ck-gload{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;color:#fff;font-family:system-ui;font-size:15px;text-align:center}
   #ck-gload.on{display:flex}
+
+  /* ===================== MOBILE (celular via Tailscale etc.) =====================
+     Ativado por body.ckMobile — o JS liga automaticamente em telas <=768px (com
+     override manual na aba Config). O layout de PC NÃO é tocado. Sem perda de
+     função: tudo continua acessível, só reorganizado para uma tela estreita. */
+  body.ckMobile #ck-dock{ width:100vw; box-shadow:none; border-left:0;
+    transition:none; transform:none }            /* aberto = na tela, sem animação */
+  body.ckMobile #ck-dock.oculto{ transform:translateX(100%) }   /* fechado = some de vez */
+  /* ROBÔ vira botão flutuante (FAB), fixo e sempre acessível (fora do dock) */
+  body.ckMobile #ck-aba{ position:fixed; left:auto; right:14px; bottom:64px; top:auto;
+    width:56px; height:56px; border-radius:50%; writing-mode:horizontal-tb;
+    letter-spacing:0; font-size:22px; z-index:56; display:flex; align-items:center;
+    justify-content:center; box-shadow:0 6px 18px rgba(15,23,42,.35) }
+  /* AGENDA ocupa a largura toda; grade rola na horizontal por dentro */
+  body.ckMobile #ck-ag{ right:0 }
+  body.ckMobile #ck-ag.exp{ height:min(62vh,480px) }
+  body.ckMobile #ck-ag table{ min-width:520px }
+  body.ckMobile #ck-ag .ag-arow{ flex-wrap:wrap; gap:6px }
+  body.ckMobile #ck-ag .ag-x, body.ckMobile #ck-ag .ag-t{ padding:9px 12px; flex:1 }
+  body.ckMobile #ck-ag .resumo .chip{ font-size:12px }
+  /* BARRA DE CURSO cabe na largura, quebrando se preciso */
+  body.ckMobile #ck-curso{ left:8px; right:8px; flex-wrap:wrap; gap:6px; padding:6px 8px }
+  body.ckMobile #ck-curso select{ flex:1 1 60%; max-width:none }
+  body.ckMobile #ck-curso .est{ width:100%; order:9 }
+  /* alvos de toque maiores no painel */
+  body.ckMobile .ck-tabs button{ padding:14px 4px; font-size:13.5px }
+  body.ckMobile #ck-log{ height:120px }
+  /* modais quase full-width e mais folgados no dedo */
+  body.ckMobile #ck-mat, body.ckMobile #ck-modal, body.ckMobile #ck-novo{ padding:8px }
+  body.ckMobile #ck-mat .card, body.ckMobile #ck-modal .card{ width:96vw; max-height:92vh; padding:16px }
+  body.ckMobile #ck-mat .cria select, body.ckMobile #ck-mat input{ font-size:16px }  /* iOS não dá zoom */
+  body.ckMobile #ck-modal .form input, body.ckMobile #ck-novo #ck-novo-q{ font-size:16px }
+  /* o fluxograma recebe o toque (pan/zoom do D3) em vez de rolar a página */
+  body.ckMobile #graph svg, body.ckMobile #graph{ touch-action:none }
+  /* seletor de modo de layout (aba Config) */
+  #ck-layout{ display:flex; gap:6px; margin-top:6px }
+  #ck-layout button{ flex:1; border:1px solid var(--ck-ln); background:#fff; border-radius:7px;
+    padding:7px 4px; font-size:12px; cursor:pointer } #ck-layout button.on{ background:var(--ck-ac); color:#fff }
 </style>
 
 <div id="ck-dock">
@@ -984,6 +1022,14 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
       </div>
       <div class="ck-sec">Atuadores paralelos</div>
       <div class="ck-cfg"><label>Quantos podem agir ao mesmo tempo (1–6)</label><input type="number" id="cf-n" min="1" max="6" value="3" onchange="ckSetN()"></div>
+      <div class="ck-sec">Layout</div>
+      <div class="ck-cfg"><label>Detecta o celular sozinho; force aqui se quiser.</label>
+        <div id="ck-layout">
+          <button data-m="" onclick="ckSetLayout('')">Auto</button>
+          <button data-m="mobile" onclick="ckSetLayout('mobile')">📱 Celular</button>
+          <button data-m="desktop" onclick="ckSetLayout('desktop')">💻 Desktop</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -1066,7 +1112,7 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
   window.ckTab=t=>{ $$('.ck-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
     $$('.ck-pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); if(t==='hist') ckHist(); };
 
-  function abrir(){ ws=new WebSocket('ws://'+location.host+'/ws');
+  function abrir(){ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
     ws.onopen=()=>conn('on'); ws.onclose=()=>{conn('off');setTimeout(abrir,1500);}; ws.onerror=()=>conn('off');
     ws.onmessage=e=>{try{trata(JSON.parse(e.data));}catch(x){}}; }
   function envia(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
@@ -1378,7 +1424,33 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
     if(msg) $('#ck-gload-msg').textContent=msg; el.classList.toggle('on',!!on); }
   $('#ck-novo-q').addEventListener('input',renderNovoLista);
 
-  $('#ck-aba').onclick=()=>$('#ck-dock').classList.toggle('oculto');
+  // ---- RESPONSIVO: detecta celular sozinho (<=768px), com override manual ----
+  function _ckFab(){ const a=$('#ck-aba'); if(!a) return;
+    if(document.body.classList.contains('ckMobile'))
+      a.textContent = $('#ck-dock').classList.contains('oculto') ? '🤖' : '✕';
+    else a.textContent = 'ROBÔ'; }
+  let _ckModoAnt=null;
+  function ckAplicarModo(){
+    let forc=''; try{ forc=localStorage.getItem('ckModo')||''; }catch(e){}
+    const auto = window.matchMedia('(max-width:768px)').matches;
+    const mob = forc==='mobile' ? true : forc==='desktop' ? false : auto;
+    document.body.classList.toggle('ckMobile', mob);
+    // position:fixed não funciona dentro de um ancestral com transform (o dock).
+    // No mobile o botão ROBÔ (FAB) precisa ficar fora do dock, direto no body.
+    const dock=$('#ck-dock'), aba=$('#ck-aba');
+    if(mob){ if(aba.parentElement!==document.body) document.body.appendChild(aba); }
+    else if(aba.parentElement!==dock){ dock.insertBefore(aba, dock.firstChild); }
+    if(mob!==_ckModoAnt){ dock.classList.toggle('oculto', mob); _ckModoAnt=mob; }
+    $$('#ck-layout button').forEach(b=>b.classList.toggle('on', b.dataset.m===forc));
+    _ckFab();
+  }
+  window.ckSetLayout=m=>{ try{ m?localStorage.setItem('ckModo',m):localStorage.removeItem('ckModo'); }catch(e){}
+    _ckModoAnt=null; ckAplicarModo(); };
+  try{ window.matchMedia('(max-width:768px)').addEventListener('change', ckAplicarModo); }catch(e){}
+  window.addEventListener('resize', ckAplicarModo);
+  ckAplicarModo();
+
+  $('#ck-aba').onclick=()=>{ $('#ck-dock').classList.toggle('oculto'); _ckFab(); };
   $('#ck-q').addEventListener('keydown',e=>{ if(e.key==='Enter')ckBuscar(); });
   abrir(); setTimeout(renderSel,300);
 })();
