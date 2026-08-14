@@ -1,0 +1,48 @@
+# ==========================================================================
+# NUNCA versionar credenciais, sessao do navegador nem dados pessoais do aluno.
+# Este repo e PUBLICO — cada aluno cadastra a propria conta pelo cofre (keyring).
+# ==========================================================================
+
+# --- segredos e sessao ---
+.env
+.env.*
+config.json
+perfil-*/
+perfil-navegador/
+perfil-app/
+
+# --- dados pessoais do aluno (o template vai versionado: dados_aluno.exemplo.json) ---
+dados/dados_aluno.json
+dados/aluno_*.json
+dados/contas.json
+cacador.json
+config.json
+*.bak
+dados/cache_prereq.json
+
+# --- estado de execucao ---
+matricula.db
+matricula.db-wal
+matricula.db-shm
+logs/
+
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# --- build / empacotamento (o .exe sai como asset de Release, nao no repo) ---
+build/
+dist/
+*.spec
+*.zip
+release/
+
+# --- SO / editor ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

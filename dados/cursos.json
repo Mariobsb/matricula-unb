@@ -1,0 +1,956 @@
+[
+ {
+  "id": "414112",
+  "nome": "ADMINISTRAÇÃO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414099",
+  "nome": "ADMINISTRAÇÃO",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414196",
+  "nome": "AGRONOMIA",
+  "grau": "Engenheiro Agrônomo",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414181",
+  "nome": "ARQUITETURA E URBANISMO",
+  "grau": "Arquiteto e Urbanista",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414180",
+  "nome": "ARQUITETURA E URBANISMO",
+  "grau": "Arquiteto e Urbanista",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414931",
+  "nome": "ARQUIVOLOGIA",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414437",
+  "nome": "ARTES CÊNICAS",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "702696",
+  "nome": "ARTES CÊNICAS",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414436",
+  "nome": "ARTES CÊNICAS - INTERPRETAÇÃO TEATRAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "434774",
+  "nome": "ARTES VISUAIS",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414551",
+  "nome": "ARTES VISUAIS",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414553",
+  "nome": "ARTES VISUAIS",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414544",
+  "nome": "ARTES VISUAIS",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414552",
+  "nome": "ARTES VISUAIS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414940",
+  "nome": "BIBLIOTECONOMIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414371",
+  "nome": "BIOTECNOLOGIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414599",
+  "nome": "CIÊNCIA DA COMPUTAÇÃO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414892",
+  "nome": "CIÊNCIA POLÍTICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414667",
+  "nome": "CIÊNCIAS AMBIENTAIS",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414393",
+  "nome": "CIÊNCIAS BIOLÓGICAS",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414391",
+  "nome": "CIÊNCIAS BIOLÓGICAS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414392",
+  "nome": "CIÊNCIAS BIOLÓGICAS",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414131",
+  "nome": "CIÊNCIAS CONTÁBEIS",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414130",
+  "nome": "CIÊNCIAS CONTÁBEIS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414699",
+  "nome": "CIÊNCIAS ECONÔMICAS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "702703",
+  "nome": "CIÊNCIAS NATURAIS",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "702702",
+  "nome": "CIÊNCIAS NATURAIS",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414404",
+  "nome": "CIÊNCIAS SOCIAIS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "702695",
+  "nome": "CIÊNCIAS SOCIAIS",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414407",
+  "nome": "CIÊNCIAS SOCIAIS - ANTROPOLOGIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "21775010",
+  "nome": "CIÊNCIAS SOCIAIS - LATINO-AMERICANAS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414425",
+  "nome": "CIÊNCIAS SOCIAIS - SOCIOLOGIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414608",
+  "nome": "COMPUTAÇÃO",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414151",
+  "nome": "COMUNICAÇÃO SOCIAL - AUDIOVISUAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414137",
+  "nome": "COMUNICAÇÃO SOCIAL - COMUNICAÇÃO ORGANIZACIONAL",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414156",
+  "nome": "COMUNICAÇÃO SOCIAL - PUBLICIDADE E PROPAGANDA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414970",
+  "nome": "DESIGN - PROGRAMAÇÃO VISUAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414971",
+  "nome": "DESIGN - PROJETO DO PRODUTO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414221",
+  "nome": "DIREITO",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414220",
+  "nome": "DIREITO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414881",
+  "nome": "EDUCAÇÃO DO CAMPO - CIÊNCIAS DA NATUREZA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414882",
+  "nome": "EDUCAÇÃO DO CAMPO - CIÊNCIAS DA NATUREZA E MATEMÁTICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414885",
+  "nome": "EDUCAÇÃO DO CAMPO - LINGUAGENS, ARTES E LITERATURA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414886",
+  "nome": "EDUCAÇÃO DO CAMPO - MATEMÁTICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414275",
+  "nome": "EDUCAÇÃO FÍSICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414276",
+  "nome": "EDUCAÇÃO FÍSICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414274",
+  "nome": "EDUCAÇÃO FÍSICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "15958221",
+  "nome": "EDUCAÇÃO FÍSICA - CICLO BÁSICO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414295",
+  "nome": "ENFERMAGEM",
+  "grau": "Enfermeiro",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414902",
+  "nome": "ENFERMAGEM",
+  "grau": "Enfermeiro",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414915",
+  "nome": "ENGENHARIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414916",
+  "nome": "ENGENHARIA AEROESPACIAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414345",
+  "nome": "ENGENHARIA AMBIENTAL",
+  "grau": "Engenheiro",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "20559118",
+  "nome": "ENGENHARIA AMBIENTAL E SANITÁRIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414919",
+  "nome": "ENGENHARIA AUTOMOTIVA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414350",
+  "nome": "ENGENHARIA CIVIL",
+  "grau": "Engenheiro Civil",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414610",
+  "nome": "ENGENHARIA DE COMPUTAÇÃO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414922",
+  "nome": "ENGENHARIA DE ENERGIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414326",
+  "nome": "ENGENHARIA DE PRODUÇÃO",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414330",
+  "nome": "ENGENHARIA DE REDES DE COMUNICAÇÃO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414924",
+  "nome": "ENGENHARIA DE SOFTWARE",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414926",
+  "nome": "ENGENHARIA ELETRÔNICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414360",
+  "nome": "ENGENHARIA ELÉTRICA",
+  "grau": "Engenheiro Eletricista",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414342",
+  "nome": "ENGENHARIA FLORESTAL",
+  "grau": "Engenheiro Florestal",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414333",
+  "nome": "ENGENHARIA MECATRÔNICA - CONTROLE E AUTOMAÇÃO",
+  "grau": "Engenheiro de Controle e Automação",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414368",
+  "nome": "ENGENHARIA MECÂNICA",
+  "grau": "Engenheiro Mecânico",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414862",
+  "nome": "ENGENHARIA QUÍMICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414620",
+  "nome": "ESTATÍSTICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414286",
+  "nome": "FARMÁCIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414287",
+  "nome": "FARMÁCIA",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414906",
+  "nome": "FARMÁCIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414713",
+  "nome": "FILOSOFIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414714",
+  "nome": "FILOSOFIA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414715",
+  "nome": "FILOSOFIA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414908",
+  "nome": "FISIOTERAPIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414909",
+  "nome": "FONOAUDIOLOGIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414664",
+  "nome": "FÍSICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414663",
+  "nome": "FÍSICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414657",
+  "nome": "FÍSICA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414662",
+  "nome": "FÍSICA COMPUTACIONAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414669",
+  "nome": "GEOFÍSICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414730",
+  "nome": "GEOGRAFIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414731",
+  "nome": "GEOGRAFIA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414687",
+  "nome": "GEOGRAFIA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414677",
+  "nome": "GEOLOGIA",
+  "grau": "Geólogo",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414888",
+  "nome": "GESTÃO AMBIENTAL",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414198",
+  "nome": "GESTÃO DE AGRONEGÓCIOS",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414093",
+  "nome": "GESTÃO DE POLÍTICAS PÚBLICAS",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414889",
+  "nome": "GESTÃO DO AGRONEGÓCIO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "702700",
+  "nome": "HISTÓRIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414748",
+  "nome": "HISTÓRIA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414745",
+  "nome": "HISTÓRIA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "20429361",
+  "nome": "INTELIGÊNCIA ARTIFICIAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414165",
+  "nome": "JORNALISMO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414779",
+  "nome": "LETRAS - LÍNGUA E LITERATURA JAPONESA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414782",
+  "nome": "LETRAS - LÍNGUA ESPANHOLA E LITERATURA ESPANHOLA E HISPANO-AMERICANA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414795",
+  "nome": "LETRAS - LÍNGUA FRANCESA E RESPECTIVA LITERATURA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414796",
+  "nome": "LETRAS - LÍNGUA FRANCESA E RESPECTIVA LITERATURA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "702701",
+  "nome": "LETRAS - LÍNGUA INGLESA E RESPECTIVA LITERATURA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414809",
+  "nome": "LETRAS - LÍNGUA INGLESA E RESPECTIVA LITERATURA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414772",
+  "nome": "LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414843",
+  "nome": "LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414845",
+  "nome": "LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414844",
+  "nome": "LETRAS - LÍNGUA PORTUGUESA E RESPECTIVA LITERATURA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414848",
+  "nome": "LETRAS - PORTUGUÊS DO BRASIL COMO SEGUNDA LÍNGUA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414775",
+  "nome": "LETRAS - TRADUÇÃO - ESPANHOL",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414813",
+  "nome": "LETRAS - TRADUÇÃO - FRANCÊS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414822",
+  "nome": "LETRAS - TRADUÇÃO - INGLÊS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414849",
+  "nome": "LÍNGUA DE SINAIS BRASILEIRA - PORTUGUÊS COMO SEGUNDA LÍNGUA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414823",
+  "nome": "LÍNGUAS ESTRANGEIRAS APLICADAS - MSI",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414640",
+  "nome": "MATEMÁTICA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414639",
+  "nome": "MATEMÁTICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414638",
+  "nome": "MATEMÁTICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414280",
+  "nome": "MEDICINA",
+  "grau": "Médico",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414202",
+  "nome": "MEDICINA VETERINÁRIA",
+  "grau": "Médico Veterinário",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "702704",
+  "nome": "MUSEOLOGIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414430",
+  "nome": "MÚSICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "702698",
+  "nome": "MÚSICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414459",
+  "nome": "MÚSICA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414460",
+  "nome": "MÚSICA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414465",
+  "nome": "MÚSICA - CANTO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414469",
+  "nome": "MÚSICA - CLARINETA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414473",
+  "nome": "MÚSICA - COMPOSIÇÃO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414479",
+  "nome": "MÚSICA - CONTRABAIXO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414484",
+  "nome": "MÚSICA - FAGOTE",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414489",
+  "nome": "MÚSICA - FLAUTA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414495",
+  "nome": "MÚSICA - OBOÉ",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414500",
+  "nome": "MÚSICA - PIANO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414504",
+  "nome": "MÚSICA - REGÊNCIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414509",
+  "nome": "MÚSICA - SAXOFONE",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414513",
+  "nome": "MÚSICA - TROMBONE",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "1841275",
+  "nome": "MÚSICA - TROMPA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414523",
+  "nome": "MÚSICA - TROMPETE",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414528",
+  "nome": "MÚSICA - VIOLA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414538",
+  "nome": "MÚSICA - VIOLINO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414543",
+  "nome": "MÚSICA - VIOLONCELO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414533",
+  "nome": "MÚSICA - VIOLÃO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414314",
+  "nome": "NUTRIÇÃO",
+  "grau": "Nutricionista",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414321",
+  "nome": "ODONTOLOGIA",
+  "grau": "Cirurgião Dentista",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414231",
+  "nome": "PEDAGOGIA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414229",
+  "nome": "PEDAGOGIA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414230",
+  "nome": "PEDAGOGIA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414960",
+  "nome": "PSICOLOGIA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414961",
+  "nome": "PSICOLOGIA",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414962",
+  "nome": "PSICOLOGIA",
+  "grau": "Psicólogo",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414871",
+  "nome": "QUÍMICA",
+  "grau": "Licenciatura",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414870",
+  "nome": "QUÍMICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414873",
+  "nome": "QUÍMICA TECNOLÓGICA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414899",
+  "nome": "RELAÇÕES INTERNACIONAIS",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414291",
+  "nome": "SAÚDE COLETIVA",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414912",
+  "nome": "SAÚDE COLETIVA",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414765",
+  "nome": "SERVIÇO SOCIAL",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414764",
+  "nome": "SERVIÇO SOCIAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "694213",
+  "nome": "TEATRO",
+  "grau": "Licenciatura",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "22308018",
+  "nome": "TECNOLOGIA EM COMUNICAÇÃO ASSISTIVA: TRADUÇÃO E INTERPRETAÇÃO EM LIBRAS",
+  "grau": "Tecnólogo",
+  "modalidade": "INTEGRAL"
+ },
+ {
+  "id": "414435",
+  "nome": "TEORIA, CRÍTICA E HISTÓRIA DA ARTE",
+  "grau": "Bacharelado",
+  "modalidade": "NOTURNO"
+ },
+ {
+  "id": "414914",
+  "nome": "TERAPIA OCUPACIONAL",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "21916613",
+  "nome": "TURISMO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ },
+ {
+  "id": "414088",
+  "nome": "TURISMO",
+  "grau": "Bacharelado",
+  "modalidade": "DIURNO"
+ }
+]

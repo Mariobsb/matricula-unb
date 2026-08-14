@@ -1,0 +1,865 @@
+"""Orquestrador: fila de tarefas, um atuador (motor sincrono envolvido) e
+sentinelas de vaga (consulta publica, sem login).
+
+Decisoes aprovadas em 12/08: o motor bot.py fica INTACTO (sincrono, chamado
+via asyncio.to_thread); paralelismo real de atuadores fica para a Fase 2.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import time
+import uuid
+from datetime import datetime
+from pathlib import Path
+
+import credenciais
+import persistencia
+from dominio.elegibilidade import Aluno
+
+RAIZ = Path(__file__).resolve().parent
+
+
+def _carregar_aluno(matricula: str | None) -> Aluno:
+    """Aluno da conta ativa. Sem dados academicos -> perfil minimo (checagem
+    de elegibilidade fica limitada, mas nao inventa historico de outro aluno)."""
+    p = credenciais.dados_aluno_path(matricula)
+    if p:
+        return Aluno(p)
+    a = Aluno.__new__(Aluno)
+    a.dados = {"nome": "(conta sem dados acadêmicos)", "matricula": matricula or "?",
+               "curso": "?"}
+    a.aprovadas, a.cursando, a.equivalencias = set(), {}, {}
+    a.corequisitos, a.horarios_proibidos, a.interesses = {}, [], []
+    return a
+
+# resultados do motor -> estado terminal da tarefa
+_TERMINAL = {
+    "matriculada": "concluida",
+    "ja_matriculado": "concluida",
+    "ensaio_parou_antes_de_confirmar": "concluida",
+    "retirada": "concluida",
+    "trancada": "concluida",
+    "cancelada": "cancelada",
+    "sem_vaga": "sem_vaga",
+    "linha_nao_encontrada": "sem_vaga",
+    "nao_encontrada": "sem_vaga",
+}
+
+# prefixo de codigo -> unidade do SIGAA (deptos.json tem a lista completa)
+DEPTO_POR_PREFIXO = {
+    "ENM": "449", "ENE": "443", "CIC": "508", "EPR": "760", "VIS": "498",
+    "IQD": "610", "CDT": "643", "MAT": "518", "IFD": "524", "FTD": "429",
+    "ECL": "467", "GEM": "471", "CEL": "464", "ZOO": "472", "BOT": "462",
+    "FIT": "469", "EFL": "433", "NUT": "424", "FAV": "363", "ADM": "327",
+    "CCA": "333", "FGA": "673",
+}
+
+
+def _depto_de(codigo: str, informado: str | None) -> str | None:
+    return informado or DEPTO_POR_PREFIXO.get(codigo[:3].upper())
+
+
+class Orquestrador:
+    def __init__(self, emitir):
+        """`emitir` e uma corrotina: await emitir(dict) -> broadcast na GUI."""
+        self._emitir = emitir
+        credenciais.importar_env_se_vazio()
+        self.conta = credenciais.ativa()
+        self.aluno = _carregar_aluno(self.conta)
+        self.tarefas: dict[str, dict] = {}
+        self._fila: asyncio.Queue[str] = asyncio.Queue()
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._rodando = False
+        self._intervalo_vigia = 90
+        # sinal para forcar uma passada imediata do vigia (botao Atualizar)
+        self._acordar_vigia = asyncio.Event()
+        # codigos matriculados nesta sessao (+ equivalentes), para o auto nao
+        # matricular duas vezes no mesmo conteudo por equivalencia
+        self._resolvidos: set[str] = set()
+        # --- paralelismo ---
+        self.n_atuadores = 3                     # pool; configuravel
+        self._wids_vivos: set[int] = set()       # workers realmente rodando
+        self._claims: dict[str, str] = {}        # chave_conteudo -> tarefa_id
+        self.saude: dict[int, dict] = {}         # wid -> {estado, tarefa, ultima}
+        # --- circuit breaker (falha de login em cascata sob carga) ---
+        self._falhas_login = 0
+        self._breaker_ate = 0.0                  # epoch ate quando pausar
+        self._LIM_FALHAS = 3
+        self._COOLDOWN = 120
+
+    # ------------------------------------------------------- idempotencia
+    # Chaves namespaced por CONTA: matricular CIC0229 do aluno A nao pode
+    # bloquear o mesmo codigo do aluno B (curso homonimo, alunos diferentes).
+    def _chave_conteudo(self, codigo, conta=None, aluno=None) -> str:
+        # usa o aluno da TAREFA (capturado), nao self.aluno ao vivo: contas de
+        # cursos diferentes tem tabelas de equivalencia diferentes, e _liberar
+        # roda depois da execucao (a conta ativa pode ter mudado no meio).
+        conta = conta or self.conta
+        aluno = aluno or self.aluno
+        return f"{conta}|{min(aluno.componente_equivalente(codigo))}"
+
+    def _reservar(self, codigo, tarefa_id, conta=None, aluno=None) -> bool:
+        if self._ja_resolvido(codigo, conta):
+            return False
+        k = self._chave_conteudo(codigo, conta, aluno)
+        if self._claims.get(k, tarefa_id) != tarefa_id:
+            return False
+        self._claims[k] = tarefa_id
+        return True
+
+    def _liberar(self, codigo, conta=None, aluno=None) -> None:
+        self._claims.pop(self._chave_conteudo(codigo, conta, aluno), None)
+
+    def _ja_resolvido(self, codigo, conta=None) -> bool:
+        conta = conta or self.conta
+        return f"{conta}|{codigo.upper()}" in self._resolvidos
+
+    def _marcar_resolvido(self, codigo, conta=None, aluno=None) -> None:
+        conta = conta or self.conta
+        aluno = aluno or self.aluno
+        for c in aluno.componente_equivalente(codigo):
+            self._resolvidos.add(f"{conta}|{c}")
+
+    # ------------------------------------------------------------ infra
+    async def iniciar(self):
+        self._loop = asyncio.get_running_loop()
+        self._rodando = True
+        for t in persistencia.listar_tarefas():
+            t["conta"] = t.get("detalhe", {}).get("conta")  # restaura a conta
+            self.tarefas[t["id"]] = t
+            # SEGURANCA: uma tarefa de acao interrompida por restart NUNCA e
+            # re-executada sozinha — matricula e irreversivel. Ela vira
+            # "interrompida" e so volta a agir se o usuario mandar de novo.
+            # (Foi o que matriculou EPR0064 sem autorizacao em 13/08.)
+            if t["estado"] in ("na_fila", "executando"):
+                if t["tipo"] == "vigiar":
+                    t["estado"] = "vigiando"
+                else:
+                    t["estado"] = "interrompida"
+                    t["detalhe"]["motivo"] = "interrompida por reinício; refaça se quiser"
+                await self._salvar(t)
+        if not self.tarefas:
+            await self._semear()
+        for wid in range(self.n_atuadores):
+            self.saude[wid] = {"estado": "ocioso", "tarefa": None, "ultima": None}
+            asyncio.create_task(self._worker_atuador(wid))
+        asyncio.create_task(self._laco_vigia())
+
+    def set_atuadores(self, n: int) -> None:
+        """Redimensiona o pool. So cria worker para wid que NAO esta vivo (evita
+        duplicar corrotinas com o mesmo wid -> mesmo perfil -> lock do Chromium).
+        Os excedentes saem sozinhos quando acordam (checam wid >= n_atuadores)."""
+        n = max(1, min(6, n))
+        antigo = self.n_atuadores
+        self.n_atuadores = n
+        for wid in range(n):
+            if wid not in self._wids_vivos and self._loop:
+                self.saude[wid] = {"estado": "ocioso", "tarefa": None, "ultima": None}
+                self._loop.create_task(self._worker_atuador(wid))
+        if n < antigo and self._loop:
+            # encolhendo: tira JA os cards excedentes (nao espera o worker
+            # ocioso acordar) e empurra sentinelas para acorda-los e saírem.
+            for wid in range(n, antigo):
+                self.saude.pop(wid, None)
+                self._loop.create_task(self._emitir({"tipo": "saude_remove",
+                                                     "wid": wid}))
+            for _ in range(antigo - n):
+                try:
+                    self._fila.put_nowait("__acordar__")
+                except Exception:  # noqa: BLE001
+                    pass
+
+    async def _semear(self):
+        """Pre-carrega os alvos de interesse (alerta apenas, como decidido)."""
+        for alvo in self.aluno.interesses:
+            if alvo["codigo"] in ("ENM0120", "ENM0203"):
+                await self.criar_tarefa({
+                    "modo": "avisar", "codigo": alvo["codigo"],
+                    "turmas": [alvo["turma"]], "nota": alvo.get("nota", "")})
+
+    async def _evento(self, tarefa_id, nivel, msg):
+        ev = persistencia.evento(tarefa_id, nivel, msg)
+        await self._emitir({"tipo": "evento", **ev})
+
+    def _evento_thread(self, tarefa_id, nivel, msg):
+        """Versao segura para chamar de dentro do worker sincrono."""
+        if self._loop:
+            asyncio.run_coroutine_threadsafe(
+                self._evento(tarefa_id, nivel, msg), self._loop)
+
+    async def _salvar(self, t):
+        persistencia.salvar_tarefa(t)
+        await self._emitir({"tipo": "tarefa", "tarefa": t})
+
+    # -------------------------------------------------- verificacao ao vivo
+    async def _dados_publicos(self, codigo: str, turmas: list[str],
+                              depto: str | None) -> dict:
+        """Busca horario da turma e a expressao de pre-requisito ao vivo.
+
+        Best-effort: se o SIGAA nao responder, devolve o que conseguiu. Quem
+        decide o que fazer com falta de dado e o chamador (atendido pode
+        prosseguir com aviso; automatico deve falhar fechado).
+        """
+        horario, pre, ok_rede = None, None, False
+        if depto:
+            try:
+                from turmas import _buscar_uma_vez
+                linhas = await asyncio.to_thread(_buscar_uma_vez, depto,
+                                                 "G", 2026, 2)
+                ok_rede = bool(linhas)
+                for r in linhas or []:
+                    if r["codigo"] == codigo and r["turma"].strip() in turmas:
+                        horario = r["horario"]
+                        break
+            except Exception:  # noqa: BLE001
+                pass
+        try:
+            from prereq import consultar
+            info = await asyncio.to_thread(consultar, codigo)
+            if info:
+                pre = info.get("pre")
+        except Exception:  # noqa: BLE001
+            pass
+        return {"horario": horario, "expressao_pre": pre, "ok_rede": ok_rede}
+
+    # ---------------------------------------------------------- tarefas
+    # modo da GUI -> (tipo interno, auto)
+    _MODOS = {
+        "avisar": ("vigiar", False),         # monitorar e avisar
+        "matricular": ("vigiar", True),      # monitorar e matricular ao abrir
+        "ensaio": ("ensaio", False),         # ensaio (dry-run) agora
+        "agora": ("matricular", False),      # matricular agora (uma vez)
+        "trocar": ("trocar", False),         # monitorar e trocar (com guarda)
+        "largar": ("largar", False),         # remover matrícula (retirada de UMA)
+        "trancar": ("trancar", False),       # trancamento de disciplina
+    }
+
+    async def criar_tarefa(self, dados: dict) -> dict:
+        codigo = (dados.get("codigo") or "").strip().upper()
+        turmas = [str(x).strip() for x in dados.get("turmas", []) if str(x).strip()]
+        modo = str(dados.get("modo") or dados.get("tipo") or "avisar").lower()
+        tipo, auto = self._MODOS.get(modo, ("vigiar", False))
+        # `auto` vem SO do modo — cliente nao pode forcar "avisar" a agir sozinho
+        t = {"id": uuid.uuid4().hex[:10], "tipo": tipo, "modo": modo,
+             "codigo": codigo, "turmas": turmas, "conta": self.conta,
+             "depto": _depto_de(codigo, dados.get("depto")),
+             "estado": "criada",
+             "de_verdade": tipo in ("matricular", "largar", "trancar"),
+             "auto": auto,
+             "detalhe": {"nota": dados.get("nota", ""), "conta": self.conta},
+             "criado": datetime.now().isoformat(timespec="seconds")}
+        if tipo == "trocar":
+            t["detalhe"]["larga_codigo"] = (dados.get("larga_codigo") or "").upper()
+            t["detalhe"]["larga_turma"] = str(dados.get("larga_turma") or "")
+
+        if not codigo or not turmas:
+            t["estado"] = "recusada"
+            t["detalhe"]["motivo"] = "código e turma são obrigatórios"
+        elif tipo == "trocar" and not t["detalhe"].get("larga_codigo"):
+            t["estado"] = "recusada"
+            t["detalhe"]["motivo"] = "troca exige a disciplina que você vai largar"
+        elif tipo in ("largar", "trancar"):
+            # remover/trancar disciplina JÁ matriculada: não há choque a checar
+            # (estamos tirando, não pondo). Só avisa se derruba um co-requisito
+            # que ele cursa — mas NÃO recusa (a decisão de tirar é do usuário,
+            # que já confirmou na GUI).
+            afet = [c for c in self.aluno.corequisitos_afetados(codigo)
+                    if self.aluno.status(c)]
+            if afet:
+                t["detalhe"]["avisos"] = [
+                    f"o SIGAA pode derrubar junto o co-requisito {', '.join(afet)}"]
+        elif tipo in ("vigiar", "trocar"):
+            # monitora; nao age sozinho aqui. Elegibilidade e re-checada na hora
+            # de agir (no _laco_vigia), com o horario vivo.
+            v = self.aluno.avaliar_alvo(codigo)
+            if v["problemas"]:
+                t["detalhe"]["avisos"] = v["problemas"]
+        else:
+            # ensaio/matricular: buscar horario e pre-requisito AO VIVO e checar
+            # de verdade antes de deixar entrar na fila (correcao do achado).
+            pub = await self._dados_publicos(codigo, turmas, t["depto"])
+            v = self.aluno.avaliar_alvo(codigo, horario=pub["horario"],
+                                        expressao_pre=pub["expressao_pre"])
+            if not v["ok"]:
+                t["estado"] = "recusada"
+                t["detalhe"]["motivo"] = "; ".join(v["problemas"])
+            elif modo == "agora" and pub["horario"] is None:
+                # acao imediata e irreversivel: sem confirmar o horario, RECUSA
+                # (falha fechada) em vez de arriscar um choque nao detectado.
+                t["estado"] = "recusada"
+                t["detalhe"]["motivo"] = ("não confirmei o horário (SIGAA lento); "
+                                          "tente de novo para matricular agora")
+            else:
+                avisos = list(v["problemas"])
+                if pub["horario"] is None:
+                    avisos.append("não confirmei o horário (SIGAA lento) — "
+                                  "confira que não há choque")
+                if avisos:
+                    t["detalhe"]["avisos"] = avisos
+
+        if t["estado"] != "recusada":
+            if tipo in ("ensaio", "matricular", "largar", "trancar"):
+                t["estado"] = "na_fila"
+                await self._fila.put(t["id"])
+            else:
+                t["estado"] = "vigiando"
+                if not t["depto"]:
+                    t["estado"] = "recusada"
+                    t["detalhe"]["motivo"] = "não sei a unidade deste código; informe o depto"
+
+        self.tarefas[t["id"]] = t
+        await self._salvar(t)
+        await self._evento(t["id"], "info",
+                           f"tarefa {tipo} {codigo} T{'/'.join(turmas)} → {t['estado']}"
+                           + (f" ({t['detalhe'].get('motivo', '')})"
+                              if t["estado"] == "recusada" else ""))
+        return t
+
+    async def executar(self, tarefa_id: str) -> bool:
+        """Gatilho manual: age agora numa tarefa em 'alerta' (vaga aberta)."""
+        t = self.tarefas.get(tarefa_id)
+        if not t or t["estado"] != "alerta" or not t["detalhe"].get("pode_agir"):
+            return False
+        await self._evento(tarefa_id, "info", "execução manual autorizada")
+        t["estado"] = "na_fila"
+        t["de_verdade"] = True
+        await self._salvar(t)
+        await self._fila.put(tarefa_id)
+        return True
+
+    async def otimizar(self, desejos: list[dict]) -> dict:
+        """desejos = [{codigo, prioridade, obrigatoria, depto}]. Busca as turmas
+        ao vivo e devolve a melhor grade possivel sem conflito."""
+        from dominio import otimizador
+        from turmas import _buscar_uma_vez
+        cache: dict[str, list] = {}
+        lista = []
+        for d in desejos:
+            cod = d["codigo"].upper()
+            dep = _depto_de(cod, d.get("depto"))
+            if dep and dep not in cache:
+                try:
+                    cache[dep] = await asyncio.to_thread(
+                        _buscar_uma_vez, dep, "G", 2026, 2)
+                except Exception:  # noqa: BLE001
+                    cache[dep] = []
+            cands = [otimizador.TurmaCand(
+                        r["codigo"], r["turma"].strip(), r["horario"],
+                        r["livres"] or 0, r["docente"][:40])
+                     for r in cache.get(dep, []) if r["codigo"] == cod]
+            lista.append(otimizador.Desejo(cod, int(d.get("prioridade", 1)),
+                                           cands, bool(d.get("obrigatoria"))))
+        r = otimizador.resolver(lista, self.aluno.grade,
+                                self.aluno.horarios_proibidos)
+        await self._emitir({"tipo": "grade_otimizada", **r})
+        return r
+
+    async def trocar_conta(self, matricula: str) -> bool:
+        if not credenciais.definir_ativa(matricula):
+            return False
+        self.conta = matricula
+        self.aluno = _carregar_aluno(matricula)
+        await self._evento(None, "info", f"conta ativa: {matricula}")
+        await self._emitir({"tipo": "conta_trocada", "matricula": matricula})
+        return True
+
+    async def cancelar(self, tarefa_id: str) -> bool:
+        t = self.tarefas.get(tarefa_id)
+        if not t or t["estado"] in ("concluida", "falha", "cancelada", "recusada"):
+            return False
+        if t["estado"] == "executando":
+            await self._evento(tarefa_id, "aviso",
+                               "em execução; será interrompida na próxima fronteira segura")
+        t["estado"] = "cancelada"
+        await self._salvar(t)
+        return True
+
+    async def _saude_set(self, wid, estado, tarefa=None):
+        self.saude[wid] = {"estado": estado, "tarefa": tarefa,
+                           "ultima": datetime.now().strftime("%H:%M:%S")}
+        await self._emitir({"tipo": "saude", "wid": wid, **self.saude[wid]})
+
+    # ------------------------------------------------------- pool de atuadores
+    async def _worker_atuador(self, wid: int):
+        import time as _t
+        self._wids_vivos.add(wid)
+        while self._rodando:
+            if wid >= self.n_atuadores:      # pool encolhido -> este sai
+                self._wids_vivos.discard(wid)
+                self.saude.pop(wid, None)
+                await self._emitir({"tipo": "saude_remove", "wid": wid})
+                return
+            tid = await self._fila.get()
+            t = self.tarefas.get(tid)
+            if not t or t["estado"] != "na_fila":
+                continue
+
+            # nunca age numa tarefa de OUTRA conta que a ativa
+            if t.get("conta") != self.conta:
+                await self._fila.put(tid)
+                await asyncio.sleep(2)
+                continue
+
+            # circuit breaker: servidor caindo em cascata -> pausa e recoloca
+            if _t.time() < self._breaker_ate:
+                await self._fila.put(tid)
+                await self._saude_set(wid, "pausado (servidor instável)")
+                await asyncio.sleep(5)
+                continue
+
+            # CAPTURA a conta/credenciais AGORA (no despacho). Se o operador
+            # trocar de conta enquanto o atuador age, esta tarefa continua com
+            # a conta certa — nunca loga com credencial de outro aluno.
+            conta_t = t["conta"]
+            cred_t = credenciais.obter(conta_t)
+            aluno_t = self.aluno if conta_t == self.conta else _carregar_aluno(conta_t)
+
+            # idempotencia: so UM atuador age sobre cada conteudo. Na troca,
+            # reserva tambem a disciplina LARGADA (duas trocas nao podem retirar
+            # a mesma disciplina em paralelo).
+            larga = t["detalhe"].get("larga_codigo") if t["tipo"] == "trocar" else None
+            # remover/trancar NAO passam pela reserva de dedup de matricula: estar
+            # matriculado e a PRE-CONDICAO de remover, e o _ja_resolvido/claim de
+            # uma matricula anterior (mesma sessao) bloquearia a remocao, engolindo-a
+            # como "concluida" sem agir (falso sucesso — achado da revisao). Dupla
+            # remocao e benigna (SIGAA nao faz nada em disciplina ja removida;
+            # trancamento_core aborta se a tela nao bater).
+            eh_remocao = t["tipo"] in ("largar", "trancar")
+            if t["de_verdade"] and not eh_remocao:
+                if not self._reservar(t["codigo"], tid, conta_t, aluno_t) or \
+                        (larga and not self._reservar(larga, tid, conta_t, aluno_t)):
+                    if self._claims.get(
+                            self._chave_conteudo(t["codigo"], conta_t, aluno_t)) == tid:
+                        self._liberar(t["codigo"], conta_t, aluno_t)  # desfaz parcial
+                    t["estado"] = "concluida"
+                    t["detalhe"]["ultimo_resultado"] = "ja_em_andamento"
+                    t["detalhe"]["motivo"] = "outro atuador já cuida deste conteúdo"
+                    await self._salvar(t)
+                    continue
+
+            t["estado"] = "executando"
+            await self._salvar(t)
+            await self._saude_set(wid, "agindo", f"{t['codigo']} T{'/'.join(t['turmas'])}")
+            perfil = credenciais.perfil_navegador(conta_t).with_name(
+                credenciais.perfil_navegador(conta_t).name + f"-w{wid}")
+            try:
+                resultado = await asyncio.to_thread(
+                    self._executar_sync, dict(t), t["de_verdade"], str(perfil),
+                    cred_t, aluno_t)
+            except Exception as e:  # noqa: BLE001
+                resultado = {"resultado": f"excecao:{type(e).__name__}"}
+            r = resultado.get("resultado", "?")
+
+            # atualiza breaker
+            if r == "falha_login":
+                self._falhas_login += 1
+                if self._falhas_login >= self._LIM_FALHAS:
+                    self._breaker_ate = _t.time() + self._COOLDOWN
+                    await self._evento(None, "erro",
+                                       f"muitas falhas de login → pausando "
+                                       f"atuadores por {self._COOLDOWN}s")
+            else:
+                self._falhas_login = 0
+
+            t["detalhe"]["ultimo_resultado"] = r
+            t["estado"] = _TERMINAL.get(r, "falha")
+            if t["estado"] == "falha":
+                t["detalhe"]["motivo"] = r
+            if t["de_verdade"] and r in ("matriculada", "ja_matriculado"):
+                self._marcar_resolvido(t["codigo"], conta_t, aluno_t)
+                if larga:
+                    self._liberar(larga, conta_t, aluno_t)  # largada saiu
+            elif t["de_verdade"] and not eh_remocao:
+                self._liberar(t["codigo"], conta_t, aluno_t)  # nova tentativa
+                if larga:
+                    self._liberar(larga, conta_t, aluno_t)
+            await self._salvar(t)
+            await self._saude_set(wid, "ocioso")
+            nivel = "ok" if t["estado"] == "concluida" else "erro"
+            await self._evento(t["id"], nivel, f"{t['tipo']} {t['codigo']}: {r}")
+            if t["de_verdade"] and r == "matriculada":
+                self._notificar("Matrícula feita",
+                                f"{t['codigo']} T{'/'.join(t['turmas'])} matriculada")
+
+    def _notificar(self, titulo, texto):
+        try:
+            import notificador
+            notificador.notificar(titulo, texto)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _executar_sync(self, t: dict, de_verdade: bool, perfil: str,
+                       cred: dict, aluno) -> dict:
+        """Roda no thread. cred e aluno vem CAPTURADOS do despacho (nao le
+        self.conta/self.aluno ao vivo — imune a troca de conta no meio)."""
+        from playwright.sync_api import sync_playwright
+
+        import bot
+        from common import carregar_credenciais
+
+        avisar = self._evento_thread
+
+        def _log_core(niv, msg):
+            # retirada_core/trancamento_core chamam log(nivel, msg) com 2 args;
+            # _evento_thread espera (tarefa_id, nivel, msg). Sem este adaptador,
+            # o log dentro do core estoura TypeError ANTES do clique (bug que
+            # fazia "Remover matrícula" falhar com retirada_incerta).
+            avisar(t["id"], niv, msg)
+
+        cred = cred or carregar_credenciais()
+        with sync_playwright() as pw:
+            ctx = pw.chromium.launch_persistent_context(
+                user_data_dir=str(perfil), headless=True,
+                viewport={"width": 1440, "height": 900},
+                args=["--disable-blink-features=AutomationControlled"])
+            ctx.set_default_timeout(bot.TIMEOUT_PADRAO)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+
+            import re as _re
+            # Aceita so o confirm() esperado da matricula. Um dialogo de AVISO
+            # (choque, pre-requisito, "deseja continuar mesmo assim") NAO pode
+            # ser aceito cegamente — seria pular a ultima rede do SIGAA.
+            _OK = _re.compile(r"matricular-se|já foi processado|bot[aã]o\s+voltar",
+                              _re.I)
+            _PERIGO = _re.compile(r"choque|conflito|hor[aá]ri|pr[eé].?requisito|"
+                                  r"n[aã]o\s+recomend|reprov|sem\s+vaga", _re.I)
+
+            def _dialogo(d):
+                msg = d.message or ""
+                if _PERIGO.search(msg) and not _OK.search(msg):
+                    avisar(t["id"], "erro",
+                           f"diálogo de AVISO recusado (não pulo aviso do SIGAA): "
+                           f"{msg[:80]}")
+                    try:
+                        d.dismiss()
+                    except Exception:  # noqa: BLE001
+                        pass
+                    return
+                avisar(t["id"], "info", f"diálogo aceito: {msg[:60]}")
+                try:
+                    d.accept()
+                except Exception:  # noqa: BLE001
+                    pass
+
+            page.on("dialog", _dialogo)
+            ctx.on("page", lambda p: p.on("dialog", _dialogo))
+            try:
+                avisar(t["id"], "info", "autenticando no CAS…")
+                if not bot.fazer_login(page, cred):
+                    return {"resultado": "falha_login"}
+                avisar(t["id"], "ok", "sessão aberta")
+
+                alvo = {"codigo": t["codigo"], "nome": t["codigo"],
+                        "turmas": t["turmas"]}
+
+                def _matricular(a):
+                    res = "tela_indisponivel"
+                    for tent in range(1, 5):
+                        if self.tarefas.get(t["id"], {}).get("estado") == "cancelada":
+                            return "cancelada"
+                        if not bot.abrir_tela_matricula(page):
+                            avisar(t["id"], "aviso",
+                                   f"tela indisponível ({tent}/4), insistindo…")
+                            time.sleep(3)
+                            continue
+                        bot.seguir_avisos_matricula(page)
+                        res = bot.matricular_disciplina(page, a, cred, de_verdade)
+                        if res in _TERMINAL or res == "confirmacao_nao_enviada":
+                            break
+                        avisar(t["id"], "aviso", f"{res} ({tent}/4), repetindo…")
+                        time.sleep(2)
+                    return res
+
+                # LARGAR: remove a matrícula de UMA disciplina (retirada).
+                # Reusa o core validado ao vivo (EPR0064). Irreversível.
+                if t["tipo"] == "largar":
+                    if not de_verdade:   # defesa em profundidade
+                        return {"resultado": "largar_exige_de_verdade"}
+                    if self.tarefas.get(t["id"], {}).get("estado") == "cancelada":
+                        return {"resultado": "cancelada"}
+                    import retirada_core
+                    lt = t["turmas"][0] if t["turmas"] else ""
+                    avisar(t["id"], "aviso", f"removendo matrícula de {t['codigo']} T{lt}…")
+                    try:
+                        rr = retirada_core.retirar(page, t["codigo"], lt, cred, _log_core)
+                    except Exception as e:  # noqa: BLE001
+                        avisar(t["id"], "erro", f"exceção na retirada: {type(e).__name__}")
+                        rr = "incerta"
+                    if rr == "incerta":
+                        self._notificar(
+                            "Retirada — estado incerto",
+                            f"a retirada de {t['codigo']} pode ter saído mas não "
+                            f"confirmei. Confira {t['codigo']} no SIGAA JÁ.")
+                    elif rr == "ja_retirada_antes":
+                        avisar(t["id"], "erro",
+                               f"{t['codigo']}: o SIGAA só permite UMA retirada da "
+                               f"mesma turma pelo portal — já foi retirada uma vez "
+                               f"neste período. Use trancamento (meio do semestre) "
+                               f"ou fale com a coordenação.")
+                        self._notificar(
+                            "Não dá para retirar pelo bot",
+                            f"{t['codigo']} já teve a única retirada permitida neste "
+                            f"período; o SIGAA bloqueia a segunda pelo portal.")
+                    return {"resultado": "retirada" if rr == "retirada"
+                            else f"retirada_{rr}"}
+
+                # TRANCAR: trancamento de disciplina. Core fail-closed; NÃO foi
+                # validado numa tela real (a retirada foi), então em qualquer
+                # divergência do DOM ele ABORTA sem clicar nada irreversível.
+                # Fora do período, a tela não existe → "indisponivel".
+                if t["tipo"] == "trancar":
+                    if not de_verdade:   # defesa em profundidade
+                        return {"resultado": "trancar_exige_de_verdade"}
+                    if self.tarefas.get(t["id"], {}).get("estado") == "cancelada":
+                        return {"resultado": "cancelada"}
+                    import trancamento_core
+                    tt = t["turmas"][0] if t["turmas"] else ""
+                    avisar(t["id"], "aviso", f"solicitando trancamento de {t['codigo']} T{tt}…")
+                    try:
+                        rr = trancamento_core.trancar(page, t["codigo"], tt, cred, _log_core)
+                    except Exception as e:  # noqa: BLE001
+                        avisar(t["id"], "erro", f"exceção no trancamento: {type(e).__name__}")
+                        rr = "incerta"
+                    if rr == "incerta":
+                        self._notificar(
+                            "Trancamento — estado incerto",
+                            f"o trancamento de {t['codigo']} pode ter saído mas não "
+                            f"confirmei. Confira no SIGAA JÁ.")
+                    return {"resultado": "trancada" if rr == "trancada"
+                            else f"tranca_{rr}"}
+
+                # TROCA: retira a antiga e entao entra na nova, com rede de
+                # seguranca (se a nova falhar, reinscreve a antiga).
+                if t["tipo"] == "trocar":
+                    if not de_verdade:   # defesa em profundidade: nunca retira em ensaio
+                        return {"resultado": "troca_exige_de_verdade"}
+                    import retirada_core
+                    larga = t["detalhe"]["larga_codigo"]
+                    lt = t["detalhe"]["larga_turma"]
+                    # cancelamento ANTES de qualquer coisa irreversivel
+                    if self.tarefas.get(t["id"], {}).get("estado") == "cancelada":
+                        return {"resultado": "cancelada"}
+                    # guarda BIDIRECIONAL: retirar `larga` derrubaria algum
+                    # correquisito matriculado? (ex.: largar CIC0229 derruba o
+                    # Lab CIC0231). Se sim, recusa — faz na mao.
+                    afet = [c for c in aluno.corequisitos_afetados(larga)
+                            if aluno.status(c)]
+                    if afet:
+                        avisar(t["id"], "erro",
+                               f"NÃO troco: retirar {larga} derrubaria "
+                               f"{', '.join(afet)} (correquisito). Faça manualmente.")
+                        return {"resultado": "troca_com_correquisito"}
+                    avisar(t["id"], "aviso", f"retirando {larga} T{lt}…")
+                    try:
+                        rr = retirada_core.retirar(page, larga, lt, cred, _log_core)
+                    except Exception as e:  # noqa: BLE001
+                        rr = "incerta"
+                        avisar(t["id"], "erro", f"exceção na retirada: {type(e).__name__}")
+                    if rr == "incerta":
+                        self._notificar(
+                            "TROCA — estado incerto",
+                            f"a retirada de {larga} pode ter saído mas não confirmei. "
+                            f"NÃO reinscrevi às cegas. Confira {larga} no SIGAA JÁ.")
+                        return {"resultado": "retirada_incerta"}
+                    if rr != "retirada":
+                        return {"resultado": f"retirada_{rr}"}   # não saiu; sem risco
+                    avisar(t["id"], "ok", f"{larga} retirada; entrando na nova")
+                    # nova + rollback, TUDO protegido contra exceção do Playwright
+                    try:
+                        r = _matricular(alvo)
+                    except Exception as e:  # noqa: BLE001
+                        r = f"excecao:{type(e).__name__}"
+                    if r not in ("matriculada", "ja_matriculado"):
+                        avisar(t["id"], "erro",
+                               f"a nova FALHOU ({r}) — reinscrevendo {larga}")
+                        try:
+                            volta = _matricular({"codigo": larga, "nome": larga,
+                                                 "turmas": [lt]})
+                        except Exception as e:  # noqa: BLE001
+                            volta = f"excecao:{type(e).__name__}"
+                        self._notificar(
+                            "Troca falhou",
+                            f"{t['codigo']} não entrou; {larga} "
+                            + ("restaurada" if volta in ("matriculada", "ja_matriculado")
+                               else f"NÃO restaurada ({volta}) — verifique JÁ"))
+                        return {"resultado": f"troca_falhou_nova_{r}"}
+                    return {"resultado": r}
+
+                return {"resultado": _matricular(alvo)}
+            finally:
+                try:
+                    ctx.close()
+                except Exception:  # noqa: BLE001
+                    pass
+
+    # -------------------------------------------------------- sentinela
+    async def _laco_vigia(self):
+        from turmas import _buscar_uma_vez
+        while self._rodando:
+            # SO vigia/age em tarefas da conta ATIVA — nunca matricular o aluno
+            # errado porque o operador trocou de conta no meio.
+            vigiadas = [t for t in self.tarefas.values()
+                        if t["estado"] in ("vigiando", "alerta")
+                        and t.get("conta") == self.conta]
+            por_depto: dict[str, list[dict]] = {}
+            for t in vigiadas:
+                if t["depto"]:
+                    por_depto.setdefault(t["depto"], []).append(t)
+            for dep, lista in por_depto.items():
+                try:
+                    linhas = await asyncio.to_thread(
+                        _buscar_uma_vez, dep, "G", 2026, 2)
+                except Exception:  # noqa: BLE001
+                    continue
+                for t in lista:
+                    for r in linhas or []:
+                        if r["codigo"] != t["codigo"] or \
+                                r["turma"].strip() not in t["turmas"]:
+                            continue
+                        livres = r["livres"] or 0
+                        t["detalhe"].update(
+                            vagas=livres, ocupadas=r["ocupadas"],
+                            ofertadas=r["ofertadas"], horario=r["horario"][:40],
+                            docente=r["docente"][:40],
+                            checado=datetime.now().strftime("%H:%M:%S"))
+                        await self._emitir({"tipo": "vagas",
+                                            "codigo": t["codigo"],
+                                            "turma": r["turma"].strip(),
+                                            "livres": livres})
+                        if livres > 0 and t["estado"] == "vigiando":
+                            t["estado"] = "alerta"
+                            # na troca, ignora a disciplina que sera largada ao
+                            # checar choque (ela vai sair da grade).
+                            ign = None
+                            if t["tipo"] == "trocar":
+                                ign = {t["detalhe"].get("larga_codigo", "")}
+                            v = self.aluno.avaliar_alvo(t["codigo"],
+                                                        horario=r["horario"],
+                                                        ignorar=ign)
+                            probl = list(v["problemas"])
+                            if self._ja_resolvido(t["codigo"]):
+                                probl.append("já matriculado no equivalente")
+                            plano = ""
+                            if t["tipo"] == "trocar":
+                                plano = (f" → trocar: larga "
+                                         f"{t['detalhe'].get('larga_codigo')} "
+                                         f"T{t['detalhe'].get('larga_turma')}, "
+                                         f"entra {t['codigo']} T{r['turma'].strip()}")
+                            await self._evento(
+                                t["id"], "alerta",
+                                f"VAGA ABRIU: {t['codigo']} T{r['turma'].strip()} "
+                                f"({livres} livre(s)){plano}"
+                                + (f" — mas {', '.join(probl)}" if probl else ""))
+                            self._notificar(
+                                "Vaga aberta!",
+                                f"{t['codigo']} T{r['turma'].strip()}: {livres} vaga(s)"
+                                + (" — clique em executar" if not probl else ""))
+                            t["detalhe"]["pode_agir"] = not probl
+                            # automatico so age com tudo limpo (falha fechada).
+                            # Troca autonoma exige auto explicito (e destrutiva).
+                            if t["auto"] and not probl:
+                                await self._evento(t["id"], "info",
+                                                   "auto ligado → agindo")
+                                t["estado"] = "na_fila"
+                                t["de_verdade"] = True
+                                await self._fila.put(t["id"])
+                        elif livres == 0 and t["estado"] == "alerta":
+                            t["estado"] = "vigiando"
+                            await self._evento(t["id"], "aviso",
+                                               f"vaga de {t['codigo']} fechou")
+                        await self._salvar(t)
+            # dorme ate o proximo ciclo OU ate alguem pedir "Atualizar agora"
+            try:
+                await asyncio.wait_for(self._acordar_vigia.wait(),
+                                       timeout=self._intervalo_vigia)
+            except asyncio.TimeoutError:
+                pass
+            self._acordar_vigia.clear()
+
+    async def verificar_agora(self) -> None:
+        """Botao Atualizar: força o vigia a rodar uma passada AGORA (checar
+        vagas de todas as tarefas vigiadas), sem esperar o ciclo de 90s. Se
+        alguma tarefa 'auto' tiver vaga limpa, ela age nesta passada."""
+        await self._evento(None, "info", "atualização manual → verificando vagas agora")
+        self._acordar_vigia.set()
+
+    async def sincronizar_matricula(self) -> dict:
+        """Le a matricula REAL do SIGAA (Atestado de Matricula) e atualiza o
+        `cursando` do aluno ATIVO, recarregando-o em memoria. Assim a agenda
+        reflete o que esta de fato matriculado (inclusive mudancas feitas na mao
+        no SIGAA). Nao lanca — devolve {ok:bool, ...}."""
+        if getattr(self, "_sincronizando", False):
+            return {"ok": False, "erro": "sincronizacao_em_andamento"}
+        self._sincronizando = True
+        try:
+            return await self._sincronizar_matricula_impl()
+        finally:
+            self._sincronizando = False
+
+    async def _sincronizar_matricula_impl(self) -> dict:
+        conta = self.conta
+        cred = credenciais.obter(conta)
+        if not cred.get("SIGAA_USER") or not cred.get("SIGAA_PASS"):
+            await self._evento(None, "aviso",
+                               "sem credenciais desta conta — não leio a matrícula")
+            return {"ok": False, "erro": "sem_credenciais"}
+        dpath = credenciais.dados_aluno_path(conta)
+        if not dpath:
+            await self._evento(None, "aviso",
+                               "conta sem arquivo acadêmico — não sincronizo")
+            return {"ok": False, "erro": "sem_dados"}
+        perfil = credenciais.perfil_navegador(conta).with_name(
+            credenciais.perfil_navegador(conta).name + "-sync")
+        await self._evento(None, "info", "lendo sua matrícula real no SIGAA…")
+        try:
+            res = await asyncio.to_thread(self._sync_matricula_sync,
+                                          str(perfil), cred, str(dpath))
+        except Exception as e:  # noqa: BLE001
+            await self._evento(None, "erro",
+                               f"sincronização falhou: {type(e).__name__}")
+            return {"ok": False, "erro": type(e).__name__}
+        if res.get("ok"):
+            self.aluno = _carregar_aluno(conta)      # recarrega com cursando novo
+            r = res.get("resumo", {})
+            if r.get("mudou"):
+                add = ", ".join(r.get("adicionadas") or []) or "nada"
+                rem = ", ".join(r.get("removidas") or []) or "nada"
+                await self._evento(None, "ok",
+                                   f"matrícula sincronizada: entrou [{add}], saiu [{rem}]")
+                self._notificar("Matrícula sincronizada",
+                                f"agenda atualizada pelo SIGAA (+{add} / −{rem})")
+            else:
+                await self._evento(None, "info", "matrícula já estava em dia")
+        else:
+            await self._evento(None, "erro",
+                               f"não sincronizei a matrícula ({res.get('erro', '?')})")
+        return res
+
+    def _sync_matricula_sync(self, perfil, cred, dados_path):
+        """Roda no thread: login + ler atestado + gravar cursando."""
+        from playwright.sync_api import sync_playwright
+
+        import bot
+        import matricula_sync
+        with sync_playwright() as pw:
+            ctx = pw.chromium.launch_persistent_context(
+                user_data_dir=perfil, headless=True,
+                viewport={"width": 1440, "height": 900},
+                args=["--disable-blink-features=AutomationControlled"])
+            ctx.set_default_timeout(bot.TIMEOUT_PADRAO)
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            page.on("dialog", lambda d: d.accept())   # atestado é só leitura
+            try:
+                if not bot.fazer_login(page, cred):
+                    return {"ok": False, "erro": "falha_login"}
+                mats = matricula_sync.ler_matricula(page)
+                resumo = matricula_sync.aplicar_cursando(dados_path, mats)
+                return {"ok": True, "resumo": resumo}
+            except Exception as e:  # noqa: BLE001
+                return {"ok": False, "erro": f"{type(e).__name__}: {e}"}
+            finally:
+                try:
+                    ctx.close()
+                except Exception:  # noqa: BLE001
+                    pass

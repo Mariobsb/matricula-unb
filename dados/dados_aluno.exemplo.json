@@ -1,0 +1,24 @@
+{
+  "_fonte": "TEMPLATE EM BRANCO. Copie para dados_aluno.json e preencha, OU deixe o robô sincronizar sozinho pelo botão Atualizar (lê seu Atestado de Matrícula no SIGAA). Nunca versione o dados_aluno.json preenchido.",
+  "matricula": "000000000",
+  "nome": "SEU NOME",
+  "curso": "Seu Curso - UnB",
+
+  "aprovadas": [],
+
+  "cursando": {},
+
+  "horarios_proibidos": [
+    {"dias": "35", "turno": "T", "rotulo": "exemplo: ter/qui à tarde (remova ou ajuste)"}
+  ],
+
+  "equivalencias": {
+    "_fonte": "opcional: codigos equivalentes lidos da ficha publica do SIGAA"
+  },
+
+  "corequisitos": {
+    "_fonte": "opcional: {\"CODIGO_LAB\": [\"CODIGO_TEORIA\"]}"
+  },
+
+  "interesses": []
+}

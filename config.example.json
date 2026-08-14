@@ -1,0 +1,25 @@
+{
+  "_comentario": "Copie para config.json e edite. Prioridade = ordem da lista.",
+
+  "turmas": [
+    {"codigo": "CIC0004", "turma": "01", "nome": "EXEMPLO - troque isto"},
+    {"codigo": "MAT0025", "turma": "A",  "nome": "EXEMPLO - troque isto"}
+  ],
+
+  "hora_disparo": "10:00:00",
+
+  "_antecedencia_login_min": "Quantos minutos antes do disparo o bot loga e comeca os pings. 25 e um bom valor: o CAS ainda esta vazio.",
+  "antecedencia_login_min": 25,
+
+  "_margem_disparo_ms": "Dispara este tanto de ms ANTES da hora cheia. Chegar cedo custa uma tentativa perdida; chegar tarde custa a vaga.",
+  "margem_disparo_ms": 400,
+
+  "_max_tentativas": "Teto de tentativas antes de desistir e devolver o controle para voce.",
+  "max_tentativas": 150,
+
+  "_intervalo_retry_s": "Espera entre tentativas nos primeiros 45s. Depois disso o bot desacelera sozinho para ~3s.",
+  "intervalo_retry_s": 0.5,
+
+  "_confirmar_de_verdade": "false = para antes de confirmar (ensaio seguro). true = vai ate o fim.",
+  "confirmar_de_verdade": true
+}

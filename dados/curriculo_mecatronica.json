@@ -1,0 +1,616 @@
+[
+ {
+  "id": "MAT0025",
+  "name": "Cálculo 1",
+  "prereq": [],
+  "level": 1,
+  "hours": 90,
+  "ementa": "Funções reais de uma variável real, limites, continuidade, derivada e integral.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "MAT0031",
+  "name": "Introdução à Álgebra Linear",
+  "prereq": [],
+  "level": 1,
+  "hours": 60,
+  "ementa": "Vetores, espaços vetoriais, transformações lineares, autovalores e autovetores.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0004",
+  "name": "Algoritmos e Programação",
+  "prereq": [],
+  "level": 1,
+  "hours": 90,
+  "ementa": "Conceitos básicos de algoritmos, estruturas de controle, tipos de dados, funções e programação em uma linguagem de alto nível.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "IQD0125",
+  "name": "Química Geral Teórica",
+  "prereq": [],
+  "level": 1,
+  "hours": 60,
+  "ementa": "Estrutura atômica, tabela periódica, ligações químicas, estequiometria, termoquímica e equilíbrio químico.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "IQD0126",
+  "name": "Química Geral Experimental",
+  "prereq": [],
+  "level": 1,
+  "hours": 30,
+  "ementa": "Práticas de laboratório relacionadas aos conceitos de Química Geral Teórica.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "FTD0021",
+  "name": "Introdução à Eng. Mecatrônica",
+  "prereq": [],
+  "level": 1,
+  "hours": 30,
+  "ementa": "Apresentação do curso, áreas de atuação, histórico da mecatrônica e projetos introdutórios.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "MAT0026",
+  "name": "Cálculo 2",
+  "prereq": [
+   "MAT0025"
+  ],
+  "level": 2,
+  "hours": 90,
+  "ementa": "Funções de várias variáveis, derivadas parciais, integrais múltiplas e vetoriais.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "IFD0171",
+  "name": "Física 1",
+  "prereq": [],
+  "level": 2,
+  "hours": 60,
+  "ementa": "Mecânica Newtoniana, cinemática, dinâmica, trabalho, energia e conservação.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "IFD0173",
+  "name": "Física 1 Experimental",
+  "prereq": [],
+  "level": 2,
+  "hours": 30,
+  "ementa": "Experimentos em mecânica clássica, medições e análise de erros.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "EST0023",
+  "name": "Probabilidade e Estatística",
+  "prereq": [
+   "MAT0025"
+  ],
+  "level": 2,
+  "hours": 60,
+  "ementa": "Probabilidade, variáveis aleatórias, distribuições de probabilidade, inferência estatística.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0190",
+  "name": "Desenho Mecânico",
+  "prereq": [],
+  "level": 2,
+  "hours": 60,
+  "ementa": "Normas técnicas, projeções ortogonais, cortes, hachuras, dimensionamento e software CAD.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0090",
+  "name": "Estruturas de Dados",
+  "prereq": [
+   "CIC0004"
+  ],
+  "level": 2,
+  "hours": 60,
+  "ementa": "Pilhas, filas, listas, árvores, grafos, algoritmos de busca e ordenação.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "FTD0018",
+  "name": "Impactos Sociais da Tecnologia",
+  "prereq": [],
+  "level": 2,
+  "hours": 30,
+  "ementa": "Análise crítica das relações entre tecnologia, sociedade, cultura e meio ambiente.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "MAT0027",
+  "name": "Cálculo 3",
+  "prereq": [
+   "MAT0026"
+  ],
+  "level": 3,
+  "hours": 90,
+  "ementa": "Equações diferenciais ordinárias, séries de Fourier, transformadas de Laplace.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "IFD0175",
+  "name": "Física 2",
+  "prereq": [
+   "MAT0025",
+   "IFD0171"
+  ],
+  "level": 3,
+  "hours": 60,
+  "ementa": "Termodinâmica, ondas e óptica.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "IFD0177",
+  "name": "Física 2 Experimental",
+  "prereq": [
+   "MAT0025",
+   "IFD0171",
+   "IFD0173"
+  ],
+  "level": 3,
+  "hours": 60,
+  "ementa": "Experimentos em termodinâmica, ondas e óptica.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0067",
+  "name": "Sinais e Sistemas Contínuos",
+  "prereq": [
+   "MAT0026",
+   "MAT0031"
+  ],
+  "level": 3,
+  "hours": 60,
+  "ementa": "Análise de sinais e sistemas lineares invariantes no tempo no domínio do tempo e da frequência.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0066",
+  "name": "Introdução a Circuitos Elétricos",
+  "prereq": [
+   "MAT0026",
+   "MAT0031"
+  ],
+  "level": 3,
+  "hours": 30,
+  "ementa": "Leis de Kirchhoff, componentes passivos (R, L, C), análise de circuitos CC.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0203",
+  "name": "Estática Aplicada",
+  "prereq": [
+   "MAT0025",
+   "MAT0031",
+   "IFD0171"
+  ],
+  "level": 3,
+  "hours": 60,
+  "ementa": "Equilíbrio de corpos rígidos, treliças, estruturas, atrito, centro de massa e momento de inércia.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0126",
+  "name": "Ciência dos Materiais",
+  "prereq": [
+   "IQD0125",
+   "IQD0126"
+  ],
+  "level": 3,
+  "hours": 45,
+  "ementa": "Estrutura, propriedades e processamento de metais, cerâmicas e polímeros.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "MAT0053",
+  "name": "Cálculo Numérico",
+  "prereq": [
+   "MAT0026"
+  ],
+  "level": 4,
+  "hours": 60,
+  "ementa": "Resolução numérica de equações, interpolação, integração e diferenciação numérica.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "IFD0179",
+  "name": "Física 3",
+  "prereq": [
+   "MAT0026",
+   "IFD0175"
+  ],
+  "level": 4,
+  "hours": 60,
+  "ementa": "Eletromagnetismo, Lei de Gauss, Lei de Ampère, indução eletromagnética e equações de Maxwell.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0068",
+  "name": "Sinais e Sistemas Discretos",
+  "prereq": [
+   "ENE0067"
+  ],
+  "level": 4,
+  "hours": 60,
+  "ementa": "Sinais e sistemas em tempo discreto, transformada Z, amostragem e reconstrução.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0304",
+  "name": "Circuitos Elétricos",
+  "prereq": [
+   "ENE0067",
+   "ENE0066"
+  ],
+  "level": 4,
+  "hours": 60,
+  "ementa": "Análise de circuitos CA, fasores, potência, circuitos trifásicos e resposta em frequência.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0282",
+  "name": "Lab. de Circuitos Elétricos",
+  "prereq": [
+   "ENE0067",
+   "ENE0066"
+  ],
+  "level": 4,
+  "hours": 30,
+  "ementa": "Práticas de montagem e medição em circuitos elétricos CC e CA.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0217",
+  "name": "Dinâmica Aplicada",
+  "prereq": [
+   "MAT0031",
+   "IFD0171"
+  ],
+  "level": 4,
+  "hours": 60,
+  "ementa": "Cinemática e cinética de corpos rígidos, vibrações mecânicas.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0164",
+  "name": "Mecânica dos Materiais 1",
+  "prereq": [
+   "ENM0203"
+  ],
+  "level": 4,
+  "hours": 60,
+  "ementa": "Tensão, deformação, torção, flexão e critérios de falha.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0045",
+  "name": "Eletrônica",
+  "prereq": [
+   "IFD0179",
+   "ENE0304",
+   "ENE0282"
+  ],
+  "level": 5,
+  "hours": 60,
+  "ementa": "Diodos, transistores (BJT, FET), amplificadores operacionais e circuitos básicos.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0046",
+  "name": "Lab. de Eletrônica",
+  "prereq": [
+   "IFD0179",
+   "ENE0304",
+   "ENE0282"
+  ],
+  "level": 5,
+  "hours": 30,
+  "ementa": "Práticas com diodos, transistores e amplificadores operacionais.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0047",
+  "name": "Conversão Eletromecânica",
+  "prereq": [
+   "IFD0179",
+   "ENE0304",
+   "ENE0282"
+  ],
+  "level": 5,
+  "hours": 60,
+  "ementa": "Princípios de máquinas elétricas, transformadores, motores de indução e síncronos.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0128",
+  "name": "Transporte de Calor e Massa",
+  "prereq": [
+   "MAT0027",
+   "IFD0175",
+   "IFD0177"
+  ],
+  "level": 5,
+  "hours": 60,
+  "ementa": "Condução, convecção, radiação e mecanismos de transferência de massa.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0127",
+  "name": "Tecnologia de Fabricação 1",
+  "prereq": [
+   "ENM0164"
+  ],
+  "level": 5,
+  "hours": 45,
+  "ementa": "Processos de fabricação como fundição, conformação mecânica e usinagem.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0229",
+  "name": "Circuitos Lógicos",
+  "prereq": [
+   "CIC0004"
+  ],
+  "level": 5,
+  "hours": 60,
+  "ementa": "Álgebra booleana, portas lógicas, circuitos combinacionais e sequenciais.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0231",
+  "name": "Lab. de Circuitos Lógicos",
+  "prereq": [
+   "CIC0004"
+  ],
+  "level": 5,
+  "hours": 30,
+  "ementa": "Projeto e implementação de circuitos digitais combinacionais e sequenciais.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0077",
+  "name": "Controle de Sistemas Dinâmicos",
+  "prereq": [
+   "ENE0304",
+   "ENE0282"
+  ],
+  "level": 6,
+  "hours": 60,
+  "ementa": "Modelagem de sistemas, análise de resposta transitória, lugar das raízes e resposta em frequência.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0048",
+  "name": "Lab. de Conversão Eletromecânica",
+  "prereq": [
+   "ENE0047"
+  ],
+  "level": 6,
+  "hours": 30,
+  "ementa": "Ensaios com transformadores e máquinas elétricas rotativas.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0084",
+  "name": "Sistemas Hidráulicos e Pneumáticos",
+  "prereq": [
+   "ENM0128"
+  ],
+  "level": 6,
+  "hours": 60,
+  "ementa": "Componentes, circuitos e controle de sistemas de potência fluida.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0027",
+  "name": "Tecnologias de Comando Numérico",
+  "prereq": [
+   "ENM0127"
+  ],
+  "level": 6,
+  "hours": 60,
+  "ementa": "Programação de máquinas CNC, CAM e sistemas de manufatura assistida por computador.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0099",
+  "name": "Organização de Computadores",
+  "prereq": [
+   "CIC0229",
+   "CIC0231"
+  ],
+  "level": 6,
+  "hours": 60,
+  "ementa": "Arquitetura de processadores, hierarquia de memória, sistemas de entrada e saída.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "FTD0019",
+  "name": "Atividade de Extensão 1",
+  "prereq": [
+   "FTD0018"
+  ],
+  "level": 6,
+  "hours": 60,
+  "ementa": "Desenvolvimento de projetos de extensão universitária.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0079",
+  "name": "Controle no Espaço de Estados",
+  "prereq": [
+   "ENE0077"
+  ],
+  "level": 7,
+  "hours": 60,
+  "ementa": "Modelagem e controle de sistemas multivariáveis utilizando a abordagem de espaço de estados.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0078",
+  "name": "Lab. de Controle",
+  "prereq": [
+   "ENE0077"
+  ],
+  "level": 7,
+  "hours": 30,
+  "ementa": "Implementação de controladores e análise de sistemas de controle em laboratório.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0438",
+  "name": "Projeto Integrador",
+  "prereq": [
+   "ENE0045"
+  ],
+  "level": 7,
+  "hours": 60,
+  "ementa": "Desenvolvimento de um projeto mecatrônico completo, integrando hardware e software.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0134",
+  "name": "Sistemas Integrados de Manufatura",
+  "prereq": [
+   "ENM0027"
+  ],
+  "level": 7,
+  "hours": 60,
+  "ementa": "Automação industrial, robótica, CIM, FMS e tecnologias da Indústria 4.0.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0124",
+  "name": "Redes de Computadores",
+  "prereq": [
+   "CIC0090"
+  ],
+  "level": 7,
+  "hours": 60,
+  "ementa": "Arquitetura de redes, modelo OSI/TCP-IP, protocolos de comunicação.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0256",
+  "name": "Prática Extensionista",
+  "prereq": [],
+  "level": 7,
+  "hours": 60,
+  "ementa": "Atividades de extensão na área de computação.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0167",
+  "name": "Controle Digital",
+  "prereq": [
+   "ENE0068",
+   "ENE0079"
+  ],
+  "level": 8,
+  "hours": 60,
+  "ementa": "Controle de sistemas em tempo discreto, projeto de controladores digitais.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENE0355",
+  "name": "Instrumentação e Sensores",
+  "prereq": [
+   "ENE0045"
+  ],
+  "level": 8,
+  "hours": 60,
+  "ementa": "Princípios de funcionamento de sensores, condicionamento de sinais e sistemas de aquisição de dados.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0195",
+  "name": "Sistemas a Eventos Discretos",
+  "prereq": [
+   "ENE0078",
+   "CIC0124"
+  ],
+  "level": 8,
+  "hours": 90,
+  "ementa": "Modelagem e controle de sistemas cuja dinâmica é baseada em eventos, como redes de Petri e autômatos.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ENM0289",
+  "name": "Projeto de Máquinas",
+  "prereq": [
+   "ENE0077",
+   "ENM0217",
+   "ENM0164"
+  ],
+  "level": 8,
+  "hours": 60,
+  "ementa": "Metodologia de projeto, seleção de componentes e desenvolvimento de um projeto de máquina.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "CIC0248",
+  "name": "Sistemas de Tempo Real",
+  "prereq": [
+   "CIC0099"
+  ],
+  "level": 8,
+  "hours": 60,
+  "ementa": "Conceitos, escalonamento e programação de sistemas com restrições temporais.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "ECL0014",
+  "name": "Ciências do Ambiente",
+  "prereq": [],
+  "level": 8,
+  "hours": 30,
+  "ementa": "Ecologia, sustentabilidade, poluição e legislação ambiental.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "FTD0022",
+  "name": "Projeto Final de Curso 1",
+  "prereq": [],
+  "level": 9,
+  "hours": 30,
+  "ementa": "Elaboração da proposta e planejamento do projeto final de curso.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "FTD0015",
+  "name": "Estágio Curricular",
+  "prereq": [],
+  "level": 9,
+  "hours": 180,
+  "ementa": "Experiência profissional supervisionada na área de Engenharia Mecatrônica.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "FTD0020",
+  "name": "Atividade de Extensão 2",
+  "prereq": [
+   "FTD0019"
+  ],
+  "level": 9,
+  "hours": 60,
+  "ementa": "Continuação e conclusão de projetos de extensão universitária.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ },
+ {
+  "id": "FTD0023",
+  "name": "Projeto Final de Curso 2",
+  "prereq": [
+   "FTD0022"
+  ],
+  "level": 10,
+  "hours": 90,
+  "ementa": "Execução, documentação e defesa do projeto final de curso.",
+  "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+ }
+]

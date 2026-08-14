@@ -1,0 +1,1255 @@
+{
+ "curso": "Engenharia de Software",
+ "cursoId": "414924",
+ "estrutura": "6360/2",
+ "estruturaAno": 2024,
+ "atualizado_em": "2026-08-13T13:55:29",
+ "n_obrigatorias": 46,
+ "n_optativas": 72,
+ "nodes": [
+  {
+   "id": "CIC0191",
+   "name": "Introdução Ao Desenvolvimento De Jogos",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "ENM0080",
+   "name": "Fenomenos De Transporte",
+   "prereq": [],
+   "level": 0,
+   "hours": 75,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FCTE0001",
+   "name": "Fundamentos Lógicos De Inteligência Artificial",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FCTE0002",
+   "name": "Paradigmas De Solução De Problemas",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FCTE0003",
+   "name": "Estruturas De Dados Para Competições",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FCTE0004",
+   "name": "Matemática Para Competições",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FCTE0005",
+   "name": "Algoritmos Em Grafos",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FCTE0006",
+   "name": "Geometria Computacional",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FCTE0007",
+   "name": "Algoritmos Em Strings",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FEF0105",
+   "name": "Prática Desportiva",
+   "prereq": [],
+   "level": 0,
+   "hours": 30,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0006",
+   "name": "Fundamentos De Equações Diferenciais Para Engenharia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0008",
+   "name": "Sistemas Aeroespaciais",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0027",
+   "name": "Princípios De Robótica Educacional",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0028",
+   "name": "Programação Para Competições",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0031",
+   "name": "Seminários Em Engenharia De Software",
+   "prereq": [],
+   "level": 0,
+   "hours": 30,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0034",
+   "name": "Tópicos Especiais Em Matemática Aplicada",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0038",
+   "name": "Aerodinâmica De Sistemas Aeroespaciais",
+   "prereq": [],
+   "level": 0,
+   "hours": 75,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0041",
+   "name": "Tópicos Especiais Em Jogos Digitais",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0043",
+   "name": "Dinâmica Dos Gases Para Sistemas Aeroespaciais",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0045",
+   "name": "Mecânica Do Vôo",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0046",
+   "name": "Métodos E Técnicas Da Escrita Científica",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0053",
+   "name": "Tópicos Especiais Em Programação",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0054",
+   "name": "Tópicos Especiais Em Governança De Tecnologia Da Informação",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0066",
+   "name": "Fundamentos De Variável Complexa Para Engenharia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0072",
+   "name": "Prática De Eletrônica Digital 2",
+   "prereq": [],
+   "level": 0,
+   "hours": 30,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0074",
+   "name": "Teoria De Eletrônica Digital 2",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0083",
+   "name": "Aprendizado De Máquina",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0084",
+   "name": "Desenvolvimento De Software",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0090",
+   "name": "Ondulatória E Física Térmica Para Engenharia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0111",
+   "name": "Introdução À Web Semântica",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0112",
+   "name": "Qualidade De Software 2",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0125",
+   "name": "Introdução À Geometria Analítica",
+   "prereq": [],
+   "level": 0,
+   "hours": 30,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0129",
+   "name": "Processamento Digital De Sinais Financeiros",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0134",
+   "name": "Tópicos Especiais De Engenharia De Software",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0144",
+   "name": "Física Moderna",
+   "prereq": [],
+   "level": 0,
+   "hours": 90,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0148",
+   "name": "Engenharia De Segurança Do Trabalho",
+   "prereq": [],
+   "level": 0,
+   "hours": 30,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0154",
+   "name": "Mecanica Dos Sólidos 1 Para Engenharia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0155",
+   "name": "Introdução Ao Design E Concepção De Veículos",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0166",
+   "name": "Elementos E Métodos Em Eletrônica",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0167",
+   "name": "Sistemas Automotivos",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0169",
+   "name": "Fontes De Energia E Tecnologias De Conversão",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0171",
+   "name": "Técnicas De Programação",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0174",
+   "name": "Desenvolvimento Sustentável",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0179",
+   "name": "Mecanica Dos Sólidos 2 Para Engenharia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0181",
+   "name": "Inovação",
+   "prereq": [],
+   "level": 0,
+   "hours": 30,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0186",
+   "name": "Eletricidade Aplicada",
+   "prereq": [],
+   "level": 0,
+   "hours": 90,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0188",
+   "name": "Métodos Experimentais Para Engenharia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0201",
+   "name": "Projeto De Circuitos Integrados Digitais",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0203",
+   "name": "Planejamento E Gestão De Energia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0204",
+   "name": "Dinâmica Dos Fluídos",
+   "prereq": [],
+   "level": 0,
+   "hours": 75,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0220",
+   "name": "Sistemas Embarcados",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0221",
+   "name": "Inteligência Artificial",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0226",
+   "name": "Eletrônica Veicular",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0254",
+   "name": "Ciências Aeroespaciais",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0264",
+   "name": "Introdução A Computação Gráfica",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0265",
+   "name": "Economia De Energia",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0274",
+   "name": "Produtividade E Profissionalismo Em Engenharia De Software",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0275",
+   "name": "Engenharia De Software Experimental",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0279",
+   "name": "Programação Web",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0319",
+   "name": "Governança Em Tecnologia Da Informação",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0320",
+   "name": "Felicidade",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0321",
+   "name": "Melhoria De Processos De Software",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0322",
+   "name": "Introdução À Gamificação",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0323",
+   "name": "Atividade Complementar",
+   "prereq": [],
+   "level": 0,
+   "hours": 15,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0324",
+   "name": "Atividade Complementar",
+   "prereq": [],
+   "level": 0,
+   "hours": 30,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0325",
+   "name": "Atividade Complementar",
+   "prereq": [],
+   "level": 0,
+   "hours": 45,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0326",
+   "name": "Atividade Complementar",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0327",
+   "name": "Atividade Complementar",
+   "prereq": [],
+   "level": 0,
+   "hours": 90,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0328",
+   "name": "Atividade Complementar",
+   "prereq": [],
+   "level": 0,
+   "hours": 120,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FTD0007",
+   "name": "Introducao A Atividade Empresarial",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "LIP0174",
+   "name": "Língua De Sinais Brasileira - Básico",
+   "prereq": [],
+   "level": 0,
+   "hours": 60,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "MAT0027",
+   "name": "Cálculo 3",
+   "prereq": [],
+   "level": 0,
+   "hours": 90,
+   "tipo": "optativa",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "CIC0004",
+   "name": "Algoritmos E Programação De Computadores",
+   "prereq": [],
+   "level": 1,
+   "hours": 90,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0163",
+   "name": "Introdução À Engenharia",
+   "prereq": [],
+   "level": 1,
+   "hours": 30,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0168",
+   "name": "Desenho Industrial Assistido Por Computador",
+   "prereq": [],
+   "level": 1,
+   "hours": 90,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0302",
+   "name": "Engenharia E Ambiente",
+   "prereq": [],
+   "level": 1,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "MAT0025",
+   "name": "Cálculo 1",
+   "prereq": [],
+   "level": 1,
+   "hours": 90,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0157",
+   "name": "Probabilidade E Estatística Aplicado A Engenharia",
+   "prereq": [
+    "MAT0025"
+   ],
+   "level": 2,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "IFD0171",
+   "name": "Fisica 1",
+   "prereq": [],
+   "level": 2,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "IFD0173",
+   "name": "Fisica 1 Experimental",
+   "prereq": [],
+   "level": 2,
+   "hours": 30,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "MAT0026",
+   "name": "Cálculo 2",
+   "prereq": [
+    "MAT0025"
+   ],
+   "level": 2,
+   "hours": 90,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "MAT0031",
+   "name": "Introducao A Algebra Linear",
+   "prereq": [],
+   "level": 2,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0071",
+   "name": "Prática De Eletrônica Digital 1",
+   "prereq": [
+    "MAT0031"
+   ],
+   "level": 3,
+   "hours": 30,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0073",
+   "name": "Teoria De Eletrônica Digital 1",
+   "prereq": [
+    "MAT0031"
+   ],
+   "level": 3,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0085",
+   "name": "Matemática Discreta 1",
+   "prereq": [],
+   "level": 3,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0133",
+   "name": "Engenharia Econômica",
+   "prereq": [],
+   "level": 3,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0158",
+   "name": "Orientação A Objetos",
+   "prereq": [
+    "CIC0004"
+   ],
+   "level": 3,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0160",
+   "name": "Métodos Numéricos Para Engenharia",
+   "prereq": [
+    "MAT0026"
+   ],
+   "level": 3,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0164",
+   "name": "Humanidades E Cidadania",
+   "prereq": [],
+   "level": 3,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0108",
+   "name": "Matemática Discreta 2",
+   "prereq": [
+    "FGA0085"
+   ],
+   "level": 4,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0142",
+   "name": "Fundamentos De Arquitetura De Computadores",
+   "prereq": [
+    "FGA0071",
+    "FGA0073"
+   ],
+   "level": 4,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0146",
+   "name": "Estruturas De Dados 1",
+   "prereq": [
+    "CIC0004"
+   ],
+   "level": 4,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0303",
+   "name": "Projeto Integrador De Engenharia 1",
+   "prereq": [],
+   "level": 4,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0307",
+   "name": "Gestão Da Produção E Qualidade",
+   "prereq": [
+    "FGA0133"
+   ],
+   "level": 4,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0312",
+   "name": "Métodos De Desenvolvimento De Software",
+   "prereq": [
+    "FGA0158"
+   ],
+   "level": 4,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0003",
+   "name": "Compiladores 1",
+   "prereq": [
+    "FGA0146"
+   ],
+   "level": 5,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0030",
+   "name": "Estruturas De Dados 2",
+   "prereq": [
+    "FGA0146"
+   ],
+   "level": 5,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0137",
+   "name": "Sistemas De Banco De Dados 1",
+   "prereq": [
+    "FGA0108"
+   ],
+   "level": 5,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0170",
+   "name": "Fundamentos De Sistemas Operacionais",
+   "prereq": [
+    "FGA0142"
+   ],
+   "level": 5,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0173",
+   "name": "Interação Humano Computador",
+   "prereq": [
+    "FGA0312"
+   ],
+   "level": 5,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0313",
+   "name": "Requisitos De Software",
+   "prereq": [
+    "FGA0312"
+   ],
+   "level": 5,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0060",
+   "name": "Sistemas De Banco De Dados 2",
+   "prereq": [
+    "FGA0137"
+   ],
+   "level": 6,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0124",
+   "name": "Projeto De Algoritmos",
+   "prereq": [
+    "FGA0146"
+   ],
+   "level": 6,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0208",
+   "name": "Arquitetura E Desenho De Software",
+   "prereq": [
+    "FGA0313"
+   ],
+   "level": 6,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0211",
+   "name": "Fundamentos De Redes De Computadores",
+   "prereq": [
+    "FGA0170"
+   ],
+   "level": 6,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0314",
+   "name": "Testes De Software",
+   "prereq": [
+    "FGA0313"
+   ],
+   "level": 6,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0315",
+   "name": "Qualidade De Software 1",
+   "prereq": [],
+   "level": 6,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0109",
+   "name": "Fundamentos De Sistemas Embarcados",
+   "prereq": [
+    "FGA0170"
+   ],
+   "level": 7,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0210",
+   "name": "Paradigmas De Programação",
+   "prereq": [
+    "FGA0003",
+    "FGA0158"
+   ],
+   "level": 7,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0242",
+   "name": "Técnicas De Programação Em Plataformas Emergentes",
+   "prereq": [
+    "FGA0208",
+    "FGA0314"
+   ],
+   "level": 7,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0244",
+   "name": "Programação Para Sistemas Paralelos E Distribuídos",
+   "prereq": [
+    "FGA0030",
+    "FGA0211"
+   ],
+   "level": 7,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0288",
+   "name": "Estágio Supervisionado",
+   "prereq": [],
+   "level": 8,
+   "hours": 210,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0316",
+   "name": "Engenharia De Produto De Software",
+   "prereq": [
+    "FGA0242"
+   ],
+   "level": 8,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0317",
+   "name": "Gerência De Configuração E Evolução De Software",
+   "prereq": [
+    "FGA0314"
+   ],
+   "level": 8,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0287",
+   "name": "Trabalho De Conclusão De Curso 1",
+   "prereq": [],
+   "level": 9,
+   "hours": 60,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0304",
+   "name": "Projeto Integrador De Engenharia 2",
+   "prereq": [
+    "FGA0303"
+   ],
+   "level": 9,
+   "hours": 90,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0290",
+   "name": "Trabalho De Conclusão De Curso 2",
+   "prereq": [
+    "FGA0287"
+   ],
+   "level": 10,
+   "hours": 90,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+   "id": "FGA0318",
+   "name": "Atividade De Extensão Engenharia De Software",
+   "prereq": [],
+   "level": 10,
+   "hours": 45,
+   "tipo": "obrigatoria",
+   "ementa": "",
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  }
+ ]
+}

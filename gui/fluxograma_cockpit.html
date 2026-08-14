@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fluxograma Híbrido – Engenharia Mecatrônica UnB</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.6.1/d3.min.js"></script>
+  <style>
+    :root{
+      --bg:#fffaf3; --panel:#ffffff; --text:#2f2a24; --muted:#7a6f63; --line:#c9b8a5;
+      /* Código de cores por estado — cinco famílias de matiz bem separadas:
+         CINZA = cursada (passado, esmaecida) · AZUL = em andamento (agora)
+         VERDE = pronta para cursar (pode matricular) · ÂMBAR = sem pré-requisito (sempre livre)
+         VERMELHO tracejado = bloqueada (falta pré-requisito) */
+      --done:#eef1f5; --done-border:#94a3b8; --done-text:#5b6472;
+      --current:#dbeafe; --current-border:#3b82f6;
+      --ready:#bbf7d0; --ready-border:#16a34a;
+      --free:#fef3c7; --free-border:#d97706;
+      --locked:#fee2e2; --locked-border:#f87171; --locked-text:#7f1d1d;
+      --src:#dc7f70; --tgt:#d8a03d; --selected:#8b5cf6; --selected-soft:#f3e8ff; --warn:#eab308;
+      --card-w:168px; --card-h:74px; --radius:10px;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+    #app{width:100vw;height:100vh;position:relative} #graph{width:100%;height:100%} svg{display:block;width:100%;height:100%;background:linear-gradient(180deg,#fffdf8,#fff7ed)}
+    #toolbar{position:absolute;top:10px;left:10px;right:10px;z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.94);border:1px solid #e2e8f0;border-radius:14px;padding:8px 10px;box-shadow:0 8px 24px rgba(15,23,42,.08)}
+    #toolbar strong{font-size:14px;margin-right:8px;white-space:nowrap} button,select,input{font:inherit;font-size:12px;border:1px solid #cbd5e1;border-radius:10px;background:white;color:var(--text);padding:7px 9px} button{cursor:pointer;font-weight:700} button:hover{background:#f1f5f9}.primary{background:#0f172a;color:white;border-color:#0f172a}.primary:hover{background:#1e293b}#search{min-width:220px;flex:1;max-width:360px}
+    #side{position:absolute;right:12px;top:78px;width:300px;max-height:calc(100vh - 100px);overflow:auto;z-index:9;background:rgba(255,255,255,.95);border:1px solid #e2e8f0;border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(15,23,42,.08);font-size:12px}.side-title{font-weight:900;margin-bottom:8px}.legend-row{display:flex;align-items:center;gap:8px;margin:6px 0}.sw{width:14px;height:14px;border-radius:4px;border:1px solid #334155}.muted{color:var(--muted);line-height:1.4}.metrics{margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0}.metric{display:flex;justify-content:space-between;margin:5px 0}.pbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#e2e8f0;margin:6px 0 2px}.pbar span{display:block;height:100%}.pbar-cap{font-size:10px;color:var(--muted);margin-bottom:6px}.dept-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-top:8px}.dept-grid label{display:flex;align-items:center;gap:5px;cursor:pointer}
+    .semester-label{font-size:13px;font-weight:900;fill:#0f172a}.semester-line{stroke:#e2e8f0;stroke-width:1}.semester-check{cursor:pointer}.semester-check-box{fill:#fff;stroke:#334155;stroke-width:1.5;rx:4;ry:4}.semester-check.checked .semester-check-box{fill:#16a34a;stroke:#15803d}.semester-check-mark{font-size:14px;font-weight:900;fill:#fff;pointer-events:none}.semester-check-label{font-size:10px;font-weight:800;fill:#334155;pointer-events:none}.link{fill:none;stroke:var(--line);stroke-opacity:.34;stroke-width:1.5;marker-end:url(#arrow)}.link.dim{stroke-opacity:.08}.link.src{stroke:var(--src);stroke-opacity:.95;stroke-width:2.7}.link.tgt{stroke:var(--tgt);stroke-opacity:.95;stroke-width:2.7}.link.searchHit{stroke:#9f7aea;stroke-opacity:.75;stroke-width:2.4}.node{cursor:pointer}.node rect{rx:var(--radius);ry:var(--radius);stroke:#c8b6a6;stroke-width:1.25;filter:url(#shadow)}.node .name{fill:#2f2a24;font-size:11px;font-weight:850;pointer-events:none}.node .meta{fill:#5f554b;font-size:10px;font-weight:700;pointer-events:none}.node.locked rect{fill:var(--locked);stroke:var(--locked-border);stroke-dasharray:5 4}.node.locked text{fill:var(--locked-text)}.node.free rect{fill:var(--free);stroke:var(--free-border);stroke-width:2}.node.ready rect{fill:var(--ready);stroke:var(--ready-border);stroke-width:2}.node.done{opacity:.82}.node.done rect{fill:var(--done);stroke:var(--done-border)}.node.done text{fill:var(--done-text)}.node.current rect{fill:var(--current);stroke:var(--current-border);stroke-width:2}.node.selected{opacity:1}.node.selected rect{stroke:var(--selected);stroke-width:3.5}.node.selected .selection-glow{display:block}.selection-glow{display:none;fill:var(--selected-soft);stroke:var(--selected);stroke-width:1.5;opacity:.55}.node.dim{opacity:.22}.node.inconsistent rect{stroke:var(--warn);stroke-width:3;stroke-dasharray:5 3}.node.hidden{display:none}.node .btn,.node .optionsBtn{cursor:pointer}.btn-circle{stroke:#8d7d6f;stroke-width:1;fill:rgba(255,255,255,.92)}.btn-done.active{fill:#16a34a;stroke:#15803d}.btn-done.active~.btn-text{fill:#fff}.btn-current.active{fill:#3b82f6;stroke:#2563eb}.btn-current.active~.btn-text{fill:#fff}.btn-text{font-size:10px;font-weight:900;fill:#2f2a24;pointer-events:none}.node.locked .btn-current{opacity:.45}.node .dept{font-size:15px;pointer-events:none}.options-circle{fill:rgba(255,255,255,.72);stroke:#b7a99a;stroke-width:1}.options-text{font-size:13px;font-weight:900;fill:#6b5f54;pointer-events:none}.modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:50;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modal-card{width:min(760px,96vw);max-height:86vh;overflow:auto;background:white;border-radius:18px;padding:20px;box-shadow:0 20px 60px rgba(15,23,42,.25)}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.modal h2{margin:0 0 6px;font-size:20px}.modal p{line-height:1.55}.close{border:none;font-size:24px;padding:2px 9px}.tag{display:inline-flex;align-items:center;border-radius:999px;background:#e2e8f0;padding:4px 8px;margin:3px 4px 3px 0;font-size:12px;font-weight:700}.ok{background:#dcfce7}.bad{background:#fee2e2}.note{width:100%;min-height:90px;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-top:8px}.mini{font-size:11px;color:var(--muted)}
+    @media(max-width:800px){#side{display:none}#toolbar{right:10px}#search{min-width:150px}.hide-sm{display:none}}
+  </style>
+</head>
+<body>
+<div id="app">
+  <div id="toolbar">
+    <strong>Fluxograma Mecatrônica UnB</strong>
+    <input id="search" type="search" placeholder="Buscar por código ou nome..." />
+    <select id="viewMode" title="Modo de visualização">
+      <option value="all">Todos os links</option>
+      <option value="focus">Foco ao selecionar</option>
+      <option value="minimal">Links ocultos</option>
+    </select>
+    <button id="fit">Ajustar visão</button>
+    <button id="clearSel">Limpar seleção</button>
+    <button id="resetProgress" class="hide-sm">Limpar progresso</button>
+    <button id="exportProgress" class="primary hide-sm">Exportar progresso</button>
+  </div>
+  <div id="graph"></div>
+  <aside id="side">
+    <div class="side-title">Legenda e filtros</div>
+    <div class="legend-row"><span class="sw" style="background:var(--done);border-color:var(--done-border)"></span>Cursada (concluída)</div>
+    <div class="legend-row"><span class="sw" style="background:var(--current);border-color:var(--current-border)"></span>Em andamento</div>
+    <div class="legend-row"><span class="sw" style="background:var(--ready);border-color:var(--ready-border)"></span>Pronta para cursar (pré-requisitos ok)</div>
+    <div class="legend-row"><span class="sw" style="background:var(--free);border-color:var(--free-border)"></span>Sem pré-requisito (sempre disponível)</div>
+    <div class="legend-row"><span class="sw" style="background:var(--locked);border-color:var(--locked-border);border-style:dashed"></span>Bloqueada (pré-requisito pendente)</div>
+    <div class="legend-row"><span class="sw" style="background:white;border:2px dashed var(--warn)"></span>Dados inconsistentes</div>
+    <p class="muted"><strong>Verde e âmbar = pode matricular agora.</strong> Cursadas ficam cinza e esmaecidas para o olho focar no que vem pela frente; bloqueadas têm borda vermelha tracejada.</p>
+    <p class="muted">Clique no card para selecionar e destacar relações; clique novamente para remover da seleção. Você pode selecionar vários cards. Use o ícone ⚙ para abrir os detalhes da disciplina. Use ✓ para cursada e C para em andamento. Esc limpa a seleção.</p>
+    <div class="metrics" id="metrics"></div>
+    <div class="metrics">
+      <div class="side-title">Departamentos</div>
+      <div class="dept-grid" id="deptFilters"></div>
+    </div>
+  </aside>
+  <div id="courseModal" class="modal"><div class="modal-card"><div class="modal-head"><div><h2 id="modalTitle"></h2><div id="modalTags"></div></div><button class="close" id="closeModal">×</button></div><p id="modalEmenta"></p><div><strong>Pré-requisitos</strong><div id="modalPrereqs"></div></div><div style="margin-top:10px"><strong>Abre caminho para</strong><div id="modalDeps"></div></div><div style="margin-top:12px"><strong>Minhas observações</strong><textarea id="noteBox" class="note" placeholder="Anotações salvas automaticamente neste navegador..."></textarea></div><a id="modalLink" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;font-weight:800;color:#0056d2">Ver programa no SIGAA ↗</a></div></div>
+</div>
+<script>
+// courseData pode ser injetado pelo servidor (window.__GRAFO_NODES__) quando a
+// URL traz ?grafo=<slug>; sem isso, usa o fluxo padrao (Mecatronica) abaixo.
+const courseData = (typeof window!=='undefined' && window.__GRAFO_NODES__) || [
+  {
+    "id": "MAT0025",
+    "name": "Cálculo 1",
+    "prereq": [],
+    "level": 1,
+    "hours": 90,
+    "ementa": "Funções reais de uma variável real, limites, continuidade, derivada e integral.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "MAT0031",
+    "name": "Introdução à Álgebra Linear",
+    "prereq": [],
+    "level": 1,
+    "hours": 60,
+    "ementa": "Vetores, espaços vetoriais, transformações lineares, autovalores e autovetores.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0004",
+    "name": "Algoritmos e Programação",
+    "prereq": [],
+    "level": 1,
+    "hours": 90,
+    "ementa": "Conceitos básicos de algoritmos, estruturas de controle, tipos de dados, funções e programação em uma linguagem de alto nível.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "IQD0125",
+    "name": "Química Geral Teórica",
+    "prereq": [],
+    "level": 1,
+    "hours": 60,
+    "ementa": "Estrutura atômica, tabela periódica, ligações químicas, estequiometria, termoquímica e equilíbrio químico.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "IQD0126",
+    "name": "Química Geral Experimental",
+    "prereq": [],
+    "level": 1,
+    "hours": 30,
+    "ementa": "Práticas de laboratório relacionadas aos conceitos de Química Geral Teórica.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "FTD0021",
+    "name": "Introdução à Eng. Mecatrônica",
+    "prereq": [],
+    "level": 1,
+    "hours": 30,
+    "ementa": "Apresentação do curso, áreas de atuação, histórico da mecatrônica e projetos introdutórios.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "MAT0026",
+    "name": "Cálculo 2",
+    "prereq": [
+      "MAT0025"
+    ],
+    "level": 2,
+    "hours": 90,
+    "ementa": "Funções de várias variáveis, derivadas parciais, integrais múltiplas e vetoriais.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "IFD0171",
+    "name": "Física 1",
+    "prereq": [],
+    "level": 2,
+    "hours": 60,
+    "ementa": "Mecânica Newtoniana, cinemática, dinâmica, trabalho, energia e conservação.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "IFD0173",
+    "name": "Física 1 Experimental",
+    "prereq": [],
+    "level": 2,
+    "hours": 30,
+    "ementa": "Experimentos em mecânica clássica, medições e análise de erros.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "EST0023",
+    "name": "Probabilidade e Estatística",
+    "prereq": [
+      "MAT0025"
+    ],
+    "level": 2,
+    "hours": 60,
+    "ementa": "Probabilidade, variáveis aleatórias, distribuições de probabilidade, inferência estatística.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0190",
+    "name": "Desenho Mecânico",
+    "prereq": [],
+    "level": 2,
+    "hours": 60,
+    "ementa": "Normas técnicas, projeções ortogonais, cortes, hachuras, dimensionamento e software CAD.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0090",
+    "name": "Estruturas de Dados",
+    "prereq": [
+      "CIC0004"
+    ],
+    "level": 2,
+    "hours": 60,
+    "ementa": "Pilhas, filas, listas, árvores, grafos, algoritmos de busca e ordenação.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "FTD0018",
+    "name": "Impactos Sociais da Tecnologia",
+    "prereq": [],
+    "level": 2,
+    "hours": 30,
+    "ementa": "Análise crítica das relações entre tecnologia, sociedade, cultura e meio ambiente.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "MAT0027",
+    "name": "Cálculo 3",
+    "prereq": [
+      "MAT0026"
+    ],
+    "level": 3,
+    "hours": 90,
+    "ementa": "Equações diferenciais ordinárias, séries de Fourier, transformadas de Laplace.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "IFD0175",
+    "name": "Física 2",
+    "prereq": [
+      "MAT0025",
+      "IFD0171"
+    ],
+    "level": 3,
+    "hours": 60,
+    "ementa": "Termodinâmica, ondas e óptica.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "IFD0177",
+    "name": "Física 2 Experimental",
+    "prereq": [
+      "MAT0025",
+      "IFD0171",
+      "IFD0173"
+    ],
+    "level": 3,
+    "hours": 60,
+    "ementa": "Experimentos em termodinâmica, ondas e óptica.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0067",
+    "name": "Sinais e Sistemas Contínuos",
+    "prereq": [
+      "MAT0026",
+      "MAT0031"
+    ],
+    "level": 3,
+    "hours": 60,
+    "ementa": "Análise de sinais e sistemas lineares invariantes no tempo no domínio do tempo e da frequência.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0066",
+    "name": "Introdução a Circuitos Elétricos",
+    "prereq": [
+      "MAT0026",
+      "MAT0031"
+    ],
+    "level": 3,
+    "hours": 30,
+    "ementa": "Leis de Kirchhoff, componentes passivos (R, L, C), análise de circuitos CC.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0203",
+    "name": "Estática Aplicada",
+    "prereq": [
+      "MAT0025",
+      "MAT0031",
+      "IFD0171"
+    ],
+    "level": 3,
+    "hours": 60,
+    "ementa": "Equilíbrio de corpos rígidos, treliças, estruturas, atrito, centro de massa e momento de inércia.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0126",
+    "name": "Ciência dos Materiais",
+    "prereq": [
+      "IQD0125",
+      "IQD0126"
+    ],
+    "level": 3,
+    "hours": 45,
+    "ementa": "Estrutura, propriedades e processamento de metais, cerâmicas e polímeros.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "MAT0053",
+    "name": "Cálculo Numérico",
+    "prereq": [
+      "MAT0026"
+    ],
+    "level": 4,
+    "hours": 60,
+    "ementa": "Resolução numérica de equações, interpolação, integração e diferenciação numérica.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "IFD0179",
+    "name": "Física 3",
+    "prereq": [
+      "MAT0026",
+      "IFD0175"
+    ],
+    "level": 4,
+    "hours": 60,
+    "ementa": "Eletromagnetismo, Lei de Gauss, Lei de Ampère, indução eletromagnética e equações de Maxwell.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0068",
+    "name": "Sinais e Sistemas Discretos",
+    "prereq": [
+      "ENE0067"
+    ],
+    "level": 4,
+    "hours": 60,
+    "ementa": "Sinais e sistemas em tempo discreto, transformada Z, amostragem e reconstrução.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0304",
+    "name": "Circuitos Elétricos",
+    "prereq": [
+      "ENE0067",
+      "ENE0066"
+    ],
+    "level": 4,
+    "hours": 60,
+    "ementa": "Análise de circuitos CA, fasores, potência, circuitos trifásicos e resposta em frequência.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0282",
+    "name": "Lab. de Circuitos Elétricos",
+    "prereq": [
+      "ENE0067",
+      "ENE0066"
+    ],
+    "level": 4,
+    "hours": 30,
+    "ementa": "Práticas de montagem e medição em circuitos elétricos CC e CA.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0217",
+    "name": "Dinâmica Aplicada",
+    "prereq": [
+      "MAT0031",
+      "IFD0171"
+    ],
+    "level": 4,
+    "hours": 60,
+    "ementa": "Cinemática e cinética de corpos rígidos, vibrações mecânicas.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0164",
+    "name": "Mecânica dos Materiais 1",
+    "prereq": [
+      "ENM0203"
+    ],
+    "level": 4,
+    "hours": 60,
+    "ementa": "Tensão, deformação, torção, flexão e critérios de falha.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0045",
+    "name": "Eletrônica",
+    "prereq": [
+      "IFD0179",
+      "ENE0304",
+      "ENE0282"
+    ],
+    "level": 5,
+    "hours": 60,
+    "ementa": "Diodos, transistores (BJT, FET), amplificadores operacionais e circuitos básicos.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0046",
+    "name": "Lab. de Eletrônica",
+    "prereq": [
+      "IFD0179",
+      "ENE0304",
+      "ENE0282"
+    ],
+    "level": 5,
+    "hours": 30,
+    "ementa": "Práticas com diodos, transistores e amplificadores operacionais.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0047",
+    "name": "Conversão Eletromecânica",
+    "prereq": [
+      "IFD0179",
+      "ENE0304",
+      "ENE0282"
+    ],
+    "level": 5,
+    "hours": 60,
+    "ementa": "Princípios de máquinas elétricas, transformadores, motores de indução e síncronos.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0128",
+    "name": "Transporte de Calor e Massa",
+    "prereq": [
+      "MAT0027",
+      "IFD0175",
+      "IFD0177"
+    ],
+    "level": 5,
+    "hours": 60,
+    "ementa": "Condução, convecção, radiação e mecanismos de transferência de massa.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0127",
+    "name": "Tecnologia de Fabricação 1",
+    "prereq": [
+      "ENM0164"
+    ],
+    "level": 5,
+    "hours": 45,
+    "ementa": "Processos de fabricação como fundição, conformação mecânica e usinagem.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0229",
+    "name": "Circuitos Lógicos",
+    "prereq": [
+      "CIC0004"
+    ],
+    "level": 5,
+    "hours": 60,
+    "ementa": "Álgebra booleana, portas lógicas, circuitos combinacionais e sequenciais.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0231",
+    "name": "Lab. de Circuitos Lógicos",
+    "prereq": [
+      "CIC0004"
+    ],
+    "level": 5,
+    "hours": 30,
+    "ementa": "Projeto e implementação de circuitos digitais combinacionais e sequenciais.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0077",
+    "name": "Controle de Sistemas Dinâmicos",
+    "prereq": [
+      "ENE0304",
+      "ENE0282"
+    ],
+    "level": 6,
+    "hours": 60,
+    "ementa": "Modelagem de sistemas, análise de resposta transitória, lugar das raízes e resposta em frequência.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0048",
+    "name": "Lab. de Conversão Eletromecânica",
+    "prereq": [
+      "ENE0047"
+    ],
+    "level": 6,
+    "hours": 30,
+    "ementa": "Ensaios com transformadores e máquinas elétricas rotativas.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0084",
+    "name": "Sistemas Hidráulicos e Pneumáticos",
+    "prereq": [
+      "ENM0128"
+    ],
+    "level": 6,
+    "hours": 60,
+    "ementa": "Componentes, circuitos e controle de sistemas de potência fluida.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0027",
+    "name": "Tecnologias de Comando Numérico",
+    "prereq": [
+      "ENM0127"
+    ],
+    "level": 6,
+    "hours": 60,
+    "ementa": "Programação de máquinas CNC, CAM e sistemas de manufatura assistida por computador.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0099",
+    "name": "Organização de Computadores",
+    "prereq": [
+      "CIC0229",
+      "CIC0231"
+    ],
+    "level": 6,
+    "hours": 60,
+    "ementa": "Arquitetura de processadores, hierarquia de memória, sistemas de entrada e saída.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "FTD0019",
+    "name": "Atividade de Extensão 1",
+    "prereq": [
+      "FTD0018"
+    ],
+    "level": 6,
+    "hours": 60,
+    "ementa": "Desenvolvimento de projetos de extensão universitária.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0079",
+    "name": "Controle no Espaço de Estados",
+    "prereq": [
+      "ENE0077"
+    ],
+    "level": 7,
+    "hours": 60,
+    "ementa": "Modelagem e controle de sistemas multivariáveis utilizando a abordagem de espaço de estados.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0078",
+    "name": "Lab. de Controle",
+    "prereq": [
+      "ENE0077"
+    ],
+    "level": 7,
+    "hours": 30,
+    "ementa": "Implementação de controladores e análise de sistemas de controle em laboratório.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0438",
+    "name": "Projeto Integrador",
+    "prereq": [
+      "ENE0045"
+    ],
+    "level": 7,
+    "hours": 60,
+    "ementa": "Desenvolvimento de um projeto mecatrônico completo, integrando hardware e software.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0134",
+    "name": "Sistemas Integrados de Manufatura",
+    "prereq": [
+      "ENM0027"
+    ],
+    "level": 7,
+    "hours": 60,
+    "ementa": "Automação industrial, robótica, CIM, FMS e tecnologias da Indústria 4.0.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0124",
+    "name": "Redes de Computadores",
+    "prereq": [
+      "CIC0090"
+    ],
+    "level": 7,
+    "hours": 60,
+    "ementa": "Arquitetura de redes, modelo OSI/TCP-IP, protocolos de comunicação.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0256",
+    "name": "Prática Extensionista",
+    "prereq": [],
+    "level": 7,
+    "hours": 60,
+    "ementa": "Atividades de extensão na área de computação.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0167",
+    "name": "Controle Digital",
+    "prereq": [
+      "ENE0068",
+      "ENE0079"
+    ],
+    "level": 8,
+    "hours": 60,
+    "ementa": "Controle de sistemas em tempo discreto, projeto de controladores digitais.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENE0355",
+    "name": "Instrumentação e Sensores",
+    "prereq": [
+      "ENE0045"
+    ],
+    "level": 8,
+    "hours": 60,
+    "ementa": "Princípios de funcionamento de sensores, condicionamento de sinais e sistemas de aquisição de dados.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0195",
+    "name": "Sistemas a Eventos Discretos",
+    "prereq": [
+      "ENE0078",
+      "CIC0124"
+    ],
+    "level": 8,
+    "hours": 90,
+    "ementa": "Modelagem e controle de sistemas cuja dinâmica é baseada em eventos, como redes de Petri e autômatos.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ENM0289",
+    "name": "Projeto de Máquinas",
+    "prereq": [
+      "ENE0077",
+      "ENM0217",
+      "ENM0164"
+    ],
+    "level": 8,
+    "hours": 60,
+    "ementa": "Metodologia de projeto, seleção de componentes e desenvolvimento de um projeto de máquina.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "CIC0248",
+    "name": "Sistemas de Tempo Real",
+    "prereq": [
+      "CIC0099"
+    ],
+    "level": 8,
+    "hours": 60,
+    "ementa": "Conceitos, escalonamento e programação de sistemas com restrições temporais.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "ECL0014",
+    "name": "Ciências do Ambiente",
+    "prereq": [],
+    "level": 8,
+    "hours": 30,
+    "ementa": "Ecologia, sustentabilidade, poluição e legislação ambiental.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "FTD0022",
+    "name": "Projeto Final de Curso 1",
+    "prereq": [],
+    "level": 9,
+    "hours": 30,
+    "ementa": "Elaboração da proposta e planejamento do projeto final de curso.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "FTD0015",
+    "name": "Estágio Curricular",
+    "prereq": [],
+    "level": 9,
+    "hours": 180,
+    "ementa": "Experiência profissional supervisionada na área de Engenharia Mecatrônica.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "FTD0020",
+    "name": "Atividade de Extensão 2",
+    "prereq": [
+      "FTD0019"
+    ],
+    "level": 9,
+    "hours": 60,
+    "ementa": "Continuação e conclusão de projetos de extensão universitária.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  },
+  {
+    "id": "FTD0023",
+    "name": "Projeto Final de Curso 2",
+    "prereq": [
+      "FTD0022"
+    ],
+    "level": 10,
+    "hours": 90,
+    "ementa": "Execução, documentação e defesa do projeto final de curso.",
+    "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+  }
+];
+const STORE_KEY='meca_unb_hybrid_progress_v1';
+const NOTE_KEY='meca_unb_hybrid_notes_v1';
+const W=168,H=74,XGAP=88,YGAP=22,TOP=145,LEFT=70;
+const deptColors={MAT:'#7c3aed',CIC:'#0891b2',ENE:'#dc2626',ENM:'#ea580c',IFD:'#2563eb',IQD:'#16a34a',EST:'#9333ea',FTD:'#475569',ECL:'#15803d'};
+const deptIcons={MAT:'📐',CIC:'💻',ENE:'⚡',ENM:'⚙️',IFD:'⚛️',IQD:'⚗️',EST:'📊',FTD:'🎓',ECL:'🌱'};
+const byId=new Map(courseData.map(d=>[d.id,d]));
+const dependents=new Map(courseData.map(d=>[d.id,[]]));
+courseData.forEach(d=>d.prereq.forEach(p=>{ if(dependents.has(p)) dependents.get(p).push(d.id); }));
+const links=[]; courseData.forEach(t=>t.prereq.forEach(s=>{ if(byId.has(s)) links.push({source:s,target:t.id}); }));
+const invalidPrereq=new Map(courseData.map(d=>[d.id,d.prereq.filter(p=>!byId.has(p))]));
+let state=loadJson(STORE_KEY,{done:[],current:[]}); let notes=loadJson(NOTE_KEY,{}); let selected=new Set(); let activeDept=new Set([...new Set(courseData.map(d=>dept(d.id)))]); let query='';
+function loadJson(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch{return f}} function save(){localStorage.setItem(STORE_KEY,JSON.stringify(state))} function saveNotes(){localStorage.setItem(NOTE_KEY,JSON.stringify(notes))}
+function dept(id){return (id.match(/^[A-Z]+/)||['OUT'])[0]} function done(id){return state.done.includes(id)} function current(id){return state.current.includes(id)}
+function ready(d){return d.prereq.every(p=>done(p) || !byId.has(p))} function status(d){if(done(d.id))return'done'; if(current(d.id))return'current'; if(d.prereq.length===0)return'free'; if(ready(d))return'ready'; return'locked'}
+function wrapLines(text,max=23){const words=text.split(/\s+/), lines=[]; let line=''; for(const w of words){if((line+' '+w).trim().length>max){if(line)lines.push(line); line=w}else line=(line+' '+w).trim()} if(line)lines.push(line); return lines.slice(0,2)}
+function computeLayout(){const groups=d3.group(courseData,d=>d.level); for(const [level,arr] of groups){arr.sort((a,b)=> (b.prereq.length+dependents.get(b.id).length)-(a.prereq.length+dependents.get(a.id).length)||a.name.localeCompare(b.name)); arr.forEach((d,i)=>{d.x=LEFT+(level-1)*(W+XGAP); d.y=TOP+i*(H+YGAP);});} const maxRows=d3.max([...groups.values()],g=>g.length); return {width:LEFT+10*(W+XGAP)+150,height:TOP+maxRows*(H+YGAP)+120};}
+const size=computeLayout();
+const svg=d3.select('#graph').append('svg').attr('viewBox',[0,0,innerWidth,innerHeight]);
+const defs=svg.append('defs'); defs.append('marker').attr('id','arrow').attr('viewBox','0 -5 10 10').attr('refX',9).attr('refY',0).attr('markerWidth',6).attr('markerHeight',6).attr('orient','auto').append('path').attr('d','M0,-5L10,0L0,5').attr('fill','#94a3b8');
+const filter=defs.append('filter').attr('id','shadow').attr('x','-20%').attr('y','-20%').attr('width','140%').attr('height','140%'); filter.append('feDropShadow').attr('dx',0).attr('dy',2).attr('stdDeviation',2).attr('flood-opacity',.16);
+const zoomLayer=svg.append('g'); const bg=zoomLayer.append('g'); const linkLayer=zoomLayer.append('g'); const nodeLayer=zoomLayer.append('g');
+const semesterHeaders=bg.selectAll('g.semester-header').data(d3.range(1,11)).join('g').attr('class','semester-header').attr('transform',l=>`translate(${LEFT+(l-1)*(W+XGAP)},72)`);
+semesterHeaders.append('text').attr('class','semester-label').attr('x',0).attr('y',16).text(l=>`${l}º semestre`);
+const semesterChecks=semesterHeaders.append('g').attr('class','semester-check').attr('transform',`translate(0,24)`).on('click',(ev,l)=>{ev.stopPropagation(); toggleSemesterDone(l);});
+semesterChecks.append('rect').attr('class','semester-check-box').attr('width',18).attr('height',18);
+semesterChecks.append('text').attr('class','semester-check-mark').attr('x',9).attr('y',14).attr('text-anchor','middle').text('✓');
+semesterChecks.append('text').attr('class','semester-check-label').attr('x',24).attr('y',13).text('marcar coluna como cursada');
+semesterHeaders.append('line').attr('class','semester-line').attr('x1',-18).attr('x2',-18).attr('y1',33).attr('y2',size.height-112)
+const linkSel=linkLayer.selectAll('path').data(links).join('path').attr('class','link').attr('d',d=>pathFor(byId.get(d.source),byId.get(d.target)));
+const nodeSel=nodeLayer.selectAll('g.node').data(courseData,d=>d.id).join('g').attr('class','node').attr('transform',d=>`translate(${d.x},${d.y})`).on('click',(ev,d)=>{if(ev.defaultPrevented)return; toggleSelection(d.id); update();});
+nodeSel.append('rect').attr('class','selection-glow').attr('x',-5).attr('y',-5).attr('width',W+10).attr('height',H+10).attr('rx',14).attr('ry',14);
+nodeSel.append('title');
+nodeSel.append('rect').attr('width',W).attr('height',H).attr('fill',d=>deptColors[dept(d.id)]||'#64748b');
+nodeSel.append('text').attr('class','dept').attr('x',9).attr('y',20).text(d=>deptIcons[dept(d.id)]||'•');
+nodeSel.each(function(d){const g=d3.select(this); const lines=wrapLines(d.name); lines.forEach((t,i)=>g.append('text').attr('class','name').attr('x',34).attr('y',18+i*13).text(t)); g.append('text').attr('class','meta').attr('x',10).attr('y',58).text(`${d.id} · ${d.hours}h`);});
+const doneBtn=nodeSel.append('g').attr('class','btn doneBtn').attr('transform',`translate(${W-48},${H-24})`).on('click',(ev,d)=>{ev.stopPropagation(); toggleDone(d.id);}); doneBtn.append('circle').attr('class','btn-circle btn-done').attr('r',10); doneBtn.append('text').attr('class','btn-text').attr('text-anchor','middle').attr('dy','3').text('✓');
+const curBtn=nodeSel.append('g').attr('class','btn curBtn').attr('transform',`translate(${W-22},${H-24})`).on('click',(ev,d)=>{ev.stopPropagation(); if(status(d)==='locked')return; toggleCurrent(d.id);}); curBtn.append('circle').attr('class','btn-circle btn-current').attr('r',10); curBtn.append('text').attr('class','btn-text').attr('text-anchor','middle').attr('dy','3').text('C');
+const optBtn=nodeSel.append('g').attr('class','optionsBtn').attr('transform',`translate(${W-17},17)`).on('click',(ev,d)=>{ev.stopPropagation(); openModal(d);}); optBtn.append('circle').attr('class','options-circle').attr('r',10); optBtn.append('text').attr('class','options-text').attr('text-anchor','middle').attr('dy','4').text('⚙');
+const zoom=d3.zoom().scaleExtent([.25,2.2]).on('zoom',e=>zoomLayer.attr('transform',e.transform)); svg.call(zoom);
+function pathFor(s,t){const sx=s.x+W, sy=s.y+H/2, tx=t.x, ty=t.y+H/2; const dx=Math.max(60,(tx-sx)*.55); return `M${sx},${sy} C${sx+dx},${sy} ${tx-dx},${ty} ${tx},${ty}`;}
+function toggleDone(id){ if(done(id)){state.done=state.done.filter(x=>x!==id)} else {state.done.push(id); state.current=state.current.filter(x=>x!==id)} save(); update(); }
+function toggleCurrent(id){ if(current(id)){state.current=state.current.filter(x=>x!==id)} else {state.current.push(id); state.done=state.done.filter(x=>x!==id)} save(); update(); }
+function toggleSemesterDone(level){const ids=courseData.filter(d=>d.level===level).map(d=>d.id); const allDone=ids.every(id=>done(id)); if(allDone){state.done=state.done.filter(id=>!ids.includes(id));}else{state.done=[...new Set([...state.done,...ids])]; state.current=state.current.filter(id=>!ids.includes(id));} save(); update();}
+function updateSemesterChecks(){semesterChecks.classed('checked',level=>courseData.filter(d=>d.level===level).every(d=>done(d.id)));}
+function toggleSelection(id){ selected.has(id) ? selected.delete(id) : selected.add(id); }
+function selectionRelations(){ const pre=new Set(), dep=new Set(); selected.forEach(id=>{ const r=relationSet(id); r.pre.forEach(x=>pre.add(x)); r.dep.forEach(x=>dep.add(x)); }); return {pre,dep}; }
+function relationSet(id){const pre=new Set(), dep=new Set(); function up(x){(byId.get(x)?.prereq||[]).forEach(p=>{if(byId.has(p)&&!pre.has(p)){pre.add(p);up(p)}})} function down(x){(dependents.get(x)||[]).forEach(n=>{if(!dep.has(n)){dep.add(n);down(n)}})} if(id){up(id);down(id)} return {pre,dep};}
+function visible(d){const q=query.trim().toLowerCase(); const match=!q||d.id.toLowerCase().includes(q)||d.name.toLowerCase().includes(q); return activeDept.has(dept(d.id))&&match;}
+function update(){const mode=document.getElementById('viewMode').value; const rel=selectionRelations(); const hasSel=selected.size>0; nodeSel.attr('class',d=>{let c=`node ${status(d)}`; if(selected.has(d.id))c+=' selected'; if(invalidPrereq.get(d.id).length)c+=' inconsistent'; if(!visible(d))c+=' hidden'; if(hasSel && mode==='focus' && !(selected.has(d.id)||rel.pre.has(d.id)||rel.dep.has(d.id)))c+=' dim'; return c;});
+linkSel.attr('class',d=>{let c='link'; const sVis=visible(byId.get(d.source)), tVis=visible(byId.get(d.target)); if(!sVis||!tVis)c+=' hidden'; if(mode==='minimal')c+=' dim'; if(hasSel){ if(selected.has(d.target) || (rel.pre.has(d.source)&&rel.pre.has(d.target)) || (rel.pre.has(d.source)&&selected.has(d.target)))c+=' src'; else if(selected.has(d.source) || (rel.dep.has(d.source)&&rel.dep.has(d.target)) || (selected.has(d.source)&&rel.dep.has(d.target)))c+=' tgt'; else if(mode==='focus')c+=' dim'; } if(query && (d.source.toLowerCase().includes(query.toLowerCase())||d.target.toLowerCase().includes(query.toLowerCase())))c+=' searchHit'; return c;});
+nodeSel.selectAll('.btn-done').classed('active',d=>done(d.id)); nodeSel.selectAll('.btn-current').classed('active',d=>current(d.id)); nodeSel.select('title').text(d=>`${d.id} · ${d.name} — ${statusLabel(status(d))}`); updateSemesterChecks(); updateMetrics();}
+function updateMetrics(){const total=courseData.reduce((a,d)=>a+d.hours,0), doneH=courseData.filter(d=>done(d.id)).reduce((a,d)=>a+d.hours,0), curH=courseData.filter(d=>current(d.id)).reduce((a,d)=>a+d.hours,0); const pDone=doneH/total*100, pCur=curH/total*100; document.getElementById('metrics').innerHTML=`<div class="pbar" title="Progresso em horas"><span style="width:${pDone}%;background:#475569"></span><span style="width:${pCur}%;background:#3b82f6"></span></div><div class="pbar-cap">${Math.round(pDone)}% das horas concluídas${curH?` · ${Math.round(pCur)}% em andamento`:''}</div><div class="metric"><span>Disciplinas cursadas</span><strong>${state.done.length}/${courseData.length}</strong></div><div class="metric"><span>Horas cursadas</span><strong>${doneH}/${total}h</strong></div><div class="metric"><span>Em andamento</span><strong>${curH}h</strong></div><div class="metric"><span>Disponíveis para matrícula</span><strong>${courseData.filter(d=>status(d)==='ready'||status(d)==='free').length}</strong></div>`;}
+function setupDeptFilters(){const box=document.getElementById('deptFilters'); [...activeDept].sort().forEach(d=>{const label=document.createElement('label'); label.innerHTML=`<input type="checkbox" checked data-dept="${d}">${deptIcons[d]||''} ${d}`; box.appendChild(label);}); box.addEventListener('change',e=>{const d=e.target.dataset.dept; if(!d)return; e.target.checked?activeDept.add(d):activeDept.delete(d); update();});}
+function openModal(d){document.getElementById('modalTitle').textContent=`${d.id} — ${d.name}`; document.getElementById('modalTags').innerHTML=`<span class="tag">${d.level}º semestre</span><span class="tag">${d.hours}h</span><span class="tag">${dept(d.id)}</span><span class="tag ${done(d.id)?'ok':current(d.id)?'ok':''}">${statusLabel(status(d))}</span>`; document.getElementById('modalEmenta').textContent=d.ementa||'Sem ementa cadastrada.'; const pre=d.prereq.length?d.prereq.map(id=>tagFor(id,done(id))).join(''):'<span class="tag ok">Nenhum</span>'; document.getElementById('modalPrereqs').innerHTML=pre; const deps=dependents.get(d.id)||[]; document.getElementById('modalDeps').innerHTML=deps.length?deps.map(id=>tagFor(id,false)).join(''):'<span class="tag">Nenhum dependente direto</span>'; document.getElementById('modalLink').href=d.ementaLink||'#'; const nb=document.getElementById('noteBox'); nb.value=notes[d.id]||''; nb.oninput=()=>{notes[d.id]=nb.value; saveNotes();}; document.getElementById('courseModal').classList.add('open');}
+function tagFor(id,ok){const c=byId.get(id); return `<span class="tag ${ok?'ok': byId.has(id)?'':'bad'}">${id}${c?' · '+c.name:' · não encontrado'}</span>`} function statusLabel(s){return {done:'Cursada',current:'Em andamento',free:'Sem pré-requisito',ready:'Pronta para cursar',locked:'Bloqueada'}[s]||s}
+document.getElementById('closeModal').onclick=()=>document.getElementById('courseModal').classList.remove('open'); document.getElementById('courseModal').addEventListener('click',e=>{if(e.target.id==='courseModal')e.currentTarget.classList.remove('open')}); document.getElementById('search').addEventListener('input',e=>{query=e.target.value; update();}); document.getElementById('viewMode').addEventListener('change',update); document.getElementById('clearSel').onclick=()=>{selected.clear();update();}; document.getElementById('resetProgress').onclick=()=>{if(confirm('Limpar marcações de cursada/em andamento?')){state={done:[],current:[]};save();update();}}; document.getElementById('exportProgress').onclick=()=>{const blob=new Blob([JSON.stringify({progress:state,notes},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='progresso_mecatronica_unb.json'; a.click(); URL.revokeObjectURL(a.href);}; document.getElementById('fit').onclick=fit; document.addEventListener('keydown',e=>{if(e.key!=='Escape')return; const m=document.getElementById('courseModal'); if(m.classList.contains('open')){m.classList.remove('open');}else if(selected.size){selected.clear();update();}});
+function fit(){const scale=Math.min(innerWidth/(size.width+120), innerHeight/(size.height+120)); const tx=(innerWidth-size.width*scale)/2, ty=20; svg.transition().duration(450).call(zoom.transform,d3.zoomIdentity.translate(tx,ty).scale(scale));}
+addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight])); setupDeptFilters(); update(); setTimeout(fit,80);
+</script>
+<!-- ADDON DO COCKPIT — injetado antes de </body>. Aditivo, não altera o fluxograma. -->
+<style>
+  :root{ --ck-ac:#0f172a; --ck-go:#15803d; --ck-wait:#a9701a; --ck-stop:#b23b3b;
+         --ck-pan:#ffffff; --ck-ln:#e2e8f0; --ck-sf:#64748b; --ck-bl:#2159c8; }
+  #ck-dock{position:fixed; top:0; right:0; width:470px; height:100vh; z-index:40;
+    background:var(--ck-pan); border-left:1px solid var(--ck-ln);
+    box-shadow:-8px 0 24px rgba(15,23,42,.07); display:flex; flex-direction:column;
+    font-family:system-ui,-apple-system,Segoe UI,sans-serif; transition:transform .2s; font-size:13px}
+  #ck-dock.oculto{transform:translateX(440px)}
+  #ck-aba{position:absolute; left:-34px; top:14px; width:34px; height:70px;
+    background:var(--ck-ac); color:#fff; border:0; border-radius:8px 0 0 8px;
+    cursor:pointer; font-size:11px; writing-mode:vertical-rl; letter-spacing:.1em}
+  .ck-h{padding:11px 15px; border-bottom:1px solid var(--ck-ln)}
+  .ck-h .top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  .ck-h strong{font-size:15px} #ck-conn{width:9px;height:9px;border-radius:50%;background:#cbd5e1}
+  #ck-conn.on{background:var(--ck-go)} #ck-conn.off{background:var(--ck-stop)}
+  #ck-cal{font-size:11px; color:var(--ck-sf); font-variant-numeric:tabular-nums} #ck-cal b{color:var(--ck-stop)}
+  .ck-conta{margin-top:8px; display:flex; align-items:center; gap:8px; font-size:12px;
+    background:#f1f5f9; border:1px solid var(--ck-ln); border-radius:9px; padding:6px 9px}
+  .ck-conta b{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ck-conta button{border:1px solid var(--ck-ln); background:#fff; border-radius:7px; padding:4px 9px; font-size:11px; cursor:pointer}
+  .ck-tabs{display:flex; border-bottom:1px solid var(--ck-ln); background:#f8fafc}
+  .ck-tabs button{flex:1; border:0; background:none; padding:10px 4px; font-size:12px; cursor:pointer; color:var(--ck-sf); font-weight:600; border-bottom:2px solid transparent}
+  .ck-tabs button.on{color:var(--ck-ac); border-bottom-color:var(--ck-ac); background:#fff}
+  .ck-body{flex:1; overflow-y:auto; padding:12px 14px 16px} .ck-pane{display:none} .ck-pane.on{display:block}
+  .ck-sec{font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--ck-sf); font-weight:700; margin:16px 2px 7px}
+  .ck-sec:first-child{margin-top:2px}
+  /* KPIs */
+  .ck-resumo{display:flex; gap:7px}
+  .ck-kpi{flex:1; text-align:center; border:1px solid var(--ck-ln); border-radius:10px; padding:9px 4px; background:#fff}
+  .ck-kpi .n{font-size:22px; font-weight:800; font-variant-numeric:tabular-nums} .ck-kpi .l{font-size:9.5px; color:var(--ck-sf); text-transform:uppercase}
+  .ck-kpi.al .n{color:var(--ck-wait)} .ck-kpi.ag .n{color:#1d4ed8} .ck-kpi.ok .n{color:var(--ck-go)}
+  /* saúde atuadores */
+  .ck-saude{display:flex; gap:6px; flex-wrap:wrap}
+  .ck-w{flex:1; min-width:120px; border:1px solid var(--ck-ln); border-radius:9px; padding:7px 9px; font-size:11.5px; background:#fff}
+  .ck-w .d{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:5px;background:#cbd5e1}
+  .ck-w.ativo .d{background:#1d4ed8} .ck-w.pausa .d{background:var(--ck-wait)}
+  .ck-w .t{color:var(--ck-sf); font-size:10.5px; margin-top:2px}
+  /* cards de automação detalhados */
+  .ck-task{border:1px solid var(--ck-ln); border-radius:11px; padding:11px 12px; margin-bottom:8px; background:#fff}
+  .ck-task .top{display:flex; align-items:center; gap:6px; justify-content:space-between}
+  .ck-task .cod{font-weight:700; font-family:ui-monospace,Consolas,monospace; font-size:13.5px}
+  .ck-bd{font-size:10px; padding:2px 8px; border-radius:6px; font-weight:700; text-transform:uppercase; white-space:nowrap}
+  .b-vigiando{background:#e7eefb;color:#2159c8} .b-alerta{background:#fde68a;color:#92400e}
+  .b-executando{background:#dbeafe;color:#1d4ed8} .b-na_fila{background:#f1f5f9;color:#475569}
+  .b-concluida{background:#dcfce7;color:#15803d} .b-falha{background:#fee2e2;color:#b23b3b}
+  .b-recusada,.b-sem_vaga,.b-cancelada,.b-interrompida{background:#f1f5f9;color:#94a3b8}
+  .ck-task .modo{color:var(--ck-bl); font-weight:600; font-size:12px; margin-top:3px}
+  .ck-grid{display:grid; grid-template-columns:auto 1fr; gap:2px 10px; margin-top:7px; font-size:12px}
+  .ck-grid .k{color:var(--ck-sf)} .ck-grid .v{font-weight:500}
+  .ck-vg{font-weight:800} .ck-vg.tem{color:var(--ck-go)} .ck-vg.nao{color:var(--ck-stop)}
+  .ck-task .acts{display:flex; gap:6px; margin-top:9px}
+  .ck-task .go{background:var(--ck-go); color:#fff; border:0; border-radius:7px; padding:6px 12px; font-size:12px; font-weight:700; cursor:pointer}
+  .ck-task .x{cursor:pointer; color:#94a3b8; border:0; background:none; font-size:15px}
+  .ck-vazio{color:#94a3b8; font-size:12px; padding:6px 2px}
+  /* busca / log */
+  .ck-search{display:flex; gap:6px} .ck-search input{flex:1; border:1px solid var(--ck-ln); border-radius:8px; padding:8px 10px; font-size:12px}
+  .ck-btn{border:1px solid var(--ck-ac); background:var(--ck-ac); color:#fff; border-radius:8px; padding:8px 12px; font-size:12px; cursor:pointer; font-weight:600}
+  .ck-btn.g{background:#fff;color:var(--ck-ac)}
+  .ck-res{max-height:150px; overflow-y:auto; margin-top:6px}
+  .ck-res div{padding:6px 8px; border-bottom:1px solid var(--ck-ln); font-size:12px; cursor:pointer; display:flex; justify-content:space-between; gap:8px}
+  .ck-res div:hover{background:#f8fafc} .ck-res .c{font-family:ui-monospace,monospace;font-weight:700;color:var(--ck-bl)}
+  #ck-log{font-family:ui-monospace,Consolas,monospace; font-size:11px; line-height:1.55; background:#0f172a; color:#cbd5e1; border-radius:9px; padding:9px 11px; height:160px; overflow-y:auto; white-space:pre-wrap; margin-top:6px}
+  #ck-log .a{color:#fbbf24} #ck-log .o{color:#4ade80} #ck-log .e{color:#f87171} #ck-log .al{color:#fb923c;font-weight:700}
+  .node .ck-selo{font-size:9px; font-weight:800}
+  /* modal ações */
+  .ck-modo{width:100%; border:1px solid var(--ck-ln); border-radius:8px; padding:8px 9px; font-size:13px; margin-bottom:8px}
+  #ck-acoes{margin-top:16px; border-top:1px solid var(--ck-ln); padding-top:12px}
+  #ck-acoes h4{margin:0 0 8px; font-size:14px}
+  #ck-acoes .row{display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:8px}
+  #ck-acoes input{border:1px solid var(--ck-ln); border-radius:7px; padding:6px 8px; font-size:12px}
+  #ck-troca{display:none; background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:8px; margin-bottom:8px}
+  #ck-acoes .hint{font-size:11px; color:var(--ck-sf)}
+  /* otimizador */
+  .ck-des{display:flex; align-items:center; gap:6px; border:1px solid var(--ck-ln); border-radius:9px; padding:6px 9px; margin-bottom:6px; font-size:12px}
+  .ck-des .cod{font-family:ui-monospace,monospace; font-weight:700; flex:1}
+  .ck-des select{border:1px solid var(--ck-ln); border-radius:6px; padding:4px} .ck-des .rm{border:0;background:none;color:#94a3b8;cursor:pointer;font-size:14px}
+  #ck-grade{margin-top:10px}
+  .ck-esc{border:1px solid var(--ck-go); background:#f0fdf4; border-radius:9px; padding:8px 10px; margin-bottom:6px; font-size:12.5px}
+  .ck-esc .cod{font-family:ui-monospace,monospace; font-weight:700; color:var(--ck-go)}
+  .ck-out{border:1px solid var(--ck-ln); background:#f8fafc; border-radius:9px; padding:8px 10px; margin-bottom:6px; font-size:12px; color:var(--ck-sf)}
+  /* config */
+  .ck-cfg label{display:block; margin:10px 0 4px; font-size:12px; font-weight:600}
+  .ck-cfg input[type=text],.ck-cfg input[type=number]{width:100%; border:1px solid var(--ck-ln); border-radius:8px; padding:8px 10px; font-size:12px}
+  .ck-cfg .chk{display:flex; align-items:center; gap:8px; margin:12px 0; font-size:13px}
+  /* histórico */
+  .ck-ev{display:flex; gap:8px; font-size:11.5px; padding:5px 2px; border-bottom:1px solid #f1f5f9}
+  .ck-ev .ts{color:#94a3b8; font-family:ui-monospace,monospace; white-space:nowrap}
+  .ck-ev.erro .m{color:var(--ck-stop)} .ck-ev.ok .m{color:var(--ck-go)} .ck-ev.alerta .m{color:var(--ck-wait);font-weight:600}
+  /* barra lote */
+  #ck-selbar{position:fixed; left:16px; bottom:16px; right:502px; z-index:38; background:#0f172a; color:#e2e8f0; border-radius:14px; padding:12px 14px; box-shadow:0 12px 40px rgba(15,23,42,.3); display:none}
+  #ck-selbar.show{display:block}
+  #ck-selbar .tit{font-size:12px;color:#94a3b8;margin-bottom:8px;display:flex;justify-content:space-between} #ck-selbar .tit b{color:#fff}
+  #ck-selbar .lista{display:flex;gap:8px;flex-wrap:wrap;max-height:110px;overflow-y:auto}
+  .ck-pill{display:flex;align-items:center;gap:6px;background:#1e293b;border:1px solid #334155;border-radius:9px;padding:5px 8px;font-size:12px}
+  .ck-pill .cod{font-family:ui-monospace,monospace;font-weight:700} .ck-pill input{width:52px;background:#0f172a;border:1px solid #475569;color:#fff;border-radius:6px;padding:3px 5px;font-size:12px}
+  .ck-pill input.falta{border-color:#f87171} .ck-pill .rm{cursor:pointer;color:#64748b;border:0;background:none;font-size:14px}
+  #ck-selbar .acoes{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+  #ck-selbar select{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 9px;font-size:12.5px}
+  #ck-selbar button.b{border:0;border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:#2563eb} #ck-selbar .sp{flex:1}
+  /* modal contas */
+  #ck-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;align-items:center;justify-content:center;padding:18px}
+  #ck-modal.open{display:flex}
+  #ck-modal .card{width:min(440px,96vw);background:#fff;border-radius:16px;padding:20px;max-height:88vh;overflow:auto}
+  #ck-modal h3{margin:0 0 4px} #ck-modal .sub{color:var(--ck-sf);font-size:12.5px;margin:0 0 14px}
+  .ck-acc{display:flex;align-items:center;gap:8px;border:1px solid var(--ck-ln);border-radius:9px;padding:8px 10px;margin-bottom:6px}
+  .ck-acc.ativa{border-color:var(--ck-go);background:#f0fdf4} .ck-acc b{flex:1;font-size:13px}
+  .ck-acc .mat{font-family:ui-monospace,monospace;font-size:11px;color:var(--ck-sf)} .ck-acc button{border:1px solid var(--ck-ln);background:#fff;border-radius:7px;padding:4px 9px;font-size:11px;cursor:pointer}
+  #ck-modal .form{margin-top:14px;border-top:1px solid var(--ck-ln);padding-top:14px;display:grid;gap:7px}
+  #ck-modal .form input{border:1px solid var(--ck-ln);border-radius:8px;padding:8px 10px;font-size:13px}
+  #ck-modal .form .lin{display:flex;gap:7px} #ck-modal .form .lin input{flex:1}
+  #ck-modal .fechar{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#94a3b8} .ck-nota{font-size:11px;color:var(--ck-sf);margin-top:4px}
+  /* painel de matéria (turmas automáticas + automação) */
+  #ck-mat{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:62;align-items:center;justify-content:center;padding:18px}
+  #ck-mat.open{display:flex}
+  #ck-mat .card{width:min(560px,97vw);background:#fff;border-radius:16px;padding:20px;max-height:90vh;overflow:auto}
+  #ck-mat h3{margin:0} #ck-mat .sub{color:var(--ck-sf);font-size:12.5px;margin:2px 0 12px}
+  #ck-mat .fechar{float:right;border:0;background:none;font-size:22px;cursor:pointer;color:#94a3b8}
+  .ck-tr{display:flex;align-items:center;gap:10px;border:1px solid var(--ck-ln);border-radius:10px;padding:9px 11px;margin-bottom:6px;cursor:pointer}
+  .ck-tr:hover{border-color:var(--ck-bl);background:#f8fafc} .ck-tr.sel{border-color:var(--ck-bl);background:#eff5ff}
+  .ck-tr.lotada{opacity:.6} .ck-tr.choca{border-left:4px solid var(--ck-wait)}
+  .ck-tr .tn{font-family:ui-monospace,monospace;font-weight:800;font-size:14px;min-width:34px}
+  .ck-tr .info{flex:1;font-size:12px} .ck-tr .info .doc{color:var(--ck-sf)}
+  .ck-tr .vg{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+  .ck-tr .vg.tem{color:var(--ck-go)} .ck-tr .vg.nao{color:var(--ck-stop)}
+  .ck-tr .warn{color:var(--ck-wait);font-size:10.5px}
+  #ck-mat .cria{margin-top:14px;border-top:1px solid var(--ck-ln);padding-top:12px}
+  #ck-mat .cria .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  #ck-mat .cria select{border:1px solid var(--ck-ln);border-radius:8px;padding:8px 9px;font-size:13px;flex:1;min-width:180px}
+  #ck-mat #ck-mtroca{display:none;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:8px;margin-bottom:8px}
+  #ck-mat input{border:1px solid var(--ck-ln);border-radius:7px;padding:6px 8px;font-size:12px}
+  /* agenda da matrícula (embaixo do fluxograma, colapsável) */
+  #ck-ag{position:fixed;left:0;right:472px;bottom:0;z-index:36;background:#fff;
+    border-top:1px solid var(--ck-ln);box-shadow:0 -6px 20px rgba(15,23,42,.06);
+    font-family:system-ui,-apple-system,Segoe UI,sans-serif;transition:height .18s;overflow:hidden}
+  #ck-ag.col{height:52px} #ck-ag.exp{height:min(46vh,380px)}
+  #ck-ag .bar{height:52px;display:flex;align-items:center;gap:12px;padding:0 16px;cursor:pointer;border-bottom:1px solid var(--ck-ln)}
+  #ck-ag .bar .tt{font-weight:700;font-size:13px;white-space:nowrap}
+  #ck-ag .bar .resumo{flex:1;overflow-x:auto;display:flex;gap:7px;white-space:nowrap}
+  #ck-ag .chip{display:inline-flex;align-items:center;gap:6px;background:#f1f5f9;border:1px solid var(--ck-ln);border-radius:999px;padding:4px 10px;font-size:11.5px;white-space:nowrap}
+  #ck-ag .chip .cd{font-family:ui-monospace,monospace;font-weight:700}
+  #ck-ag .chip .dot{width:9px;height:9px;border-radius:3px;flex:none}
+  #ck-ag .arrow{font-size:13px;color:var(--ck-sf)} #ck-ag .cnt{font-size:11px;color:var(--ck-sf);white-space:nowrap}
+  #ck-ag .grade{height:calc(100% - 52px);overflow:auto;padding:10px 14px}
+  #ck-ag table{border-collapse:collapse;width:100%;min-width:560px}
+  #ck-ag th,#ck-ag td{border:1px solid var(--ck-ln);padding:0;text-align:center;font-size:11px}
+  #ck-ag th{background:#f8fafc;font-weight:700;padding:5px 4px;color:var(--ck-sf);position:sticky;top:0}
+  #ck-ag td.h{background:#f8fafc;color:var(--ck-sf);font-family:ui-monospace,monospace;font-weight:700;width:44px;white-space:nowrap;padding:0 6px}
+  #ck-ag td .cl{border-radius:5px;margin:1px;padding:3px 4px;color:#fff;font-weight:700;line-height:1.15;font-size:10.5px}
+  #ck-ag td .cl small{font-weight:500;opacity:.9;font-size:9px;display:block}
+  #ck-ag .atu{flex:none;border:1px solid var(--ck-ln);background:#fff;border-radius:8px;
+    width:30px;height:30px;font-size:16px;cursor:pointer;color:var(--ck-ac);line-height:1}
+  #ck-ag .atu:hover{background:#eef2ff}
+  #ck-ag .ag-acts{margin-top:12px;border-top:1px dashed var(--ck-ln);padding-top:8px}
+  #ck-ag .ag-acts-t{font-size:11.5px;font-weight:700;color:var(--ck-sf);margin-bottom:6px}
+  #ck-ag .ag-acts-t small{font-weight:500}
+  #ck-ag .ag-arow{display:flex;align-items:center;gap:10px;justify-content:space-between;
+    padding:5px 2px;border-bottom:1px solid #f1f5f9;flex-wrap:wrap}
+  #ck-ag .ag-al{font-size:12px;display:flex;align-items:center;gap:7px;min-width:0}
+  #ck-ag .ag-al b{font-family:ui-monospace,monospace}
+  #ck-ag .ag-ab{display:flex;gap:6px;flex:none}
+  #ck-ag .ag-ab button{border-radius:7px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(--ck-ln);background:#fff}
+  #ck-ag .ag-x{color:#b91c1c;border-color:#fecaca!important} #ck-ag .ag-x:hover{background:#fef2f2}
+  #ck-ag .ag-t{color:#9a3412;border-color:#fed7aa!important} #ck-ag .ag-t:hover{background:#fff7ed}
+  /* seletor de curso / grafo */
+  #ck-curso{position:fixed;top:10px;left:12px;z-index:40;display:flex;align-items:center;gap:7px;
+    background:#fff;border:1px solid var(--ck-ln);border-radius:10px;padding:6px 9px;
+    box-shadow:0 4px 14px rgba(15,23,42,.10);font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:12.5px}
+  #ck-curso .lbl{font-weight:700;white-space:nowrap}
+  #ck-curso select{border:1px solid var(--ck-ln);border-radius:7px;padding:5px 7px;font-size:12.5px;max-width:280px}
+  #ck-curso button{border:1px solid var(--ck-ln);background:#fff;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer}
+  #ck-curso button:hover{background:#eef2ff} #ck-curso #ck-curso-atu{color:var(--ck-ac)}
+  #ck-curso .est{font-size:11px;color:var(--ck-sf);white-space:nowrap}
+  #ck-novo{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center}
+  #ck-novo.oculto{display:none}
+  #ck-novo .cx{background:#fff;border-radius:14px;width:min(560px,92vw);max-height:80vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(15,23,42,.35)}
+  #ck-novo .tp{font-weight:700;padding:13px 16px;border-bottom:1px solid var(--ck-ln);display:flex;justify-content:space-between;align-items:center}
+  #ck-novo .tp .x{border:none;background:none;font-size:16px;cursor:pointer;color:var(--ck-sf)}
+  #ck-novo #ck-novo-q{margin:12px 16px 6px;border:1px solid var(--ck-ln);border-radius:9px;padding:9px 11px;font-size:13px}
+  #ck-novo .lista{overflow:auto;padding:4px 8px 8px;flex:1}
+  #ck-novo .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:12.5px}
+  #ck-novo .row:hover{background:#eff6ff}
+  #ck-novo .row .n{font-weight:600} #ck-novo .row .g{font-size:11px;color:var(--ck-sf)}
+  #ck-novo .row.tem{opacity:.6} #ck-novo .row .badge{font-size:10px;background:#dcfce7;color:#166534;border-radius:6px;padding:1px 6px}
+  #ck-novo .vz{color:var(--ck-sf);padding:14px;text-align:center}
+  #ck-novo .rod{font-size:11px;color:var(--ck-sf);padding:9px 16px;border-top:1px solid var(--ck-ln)}
+  #ck-gload{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;color:#fff;font-family:system-ui;font-size:15px;text-align:center}
+  #ck-gload.on{display:flex}
+</style>
+
+<div id="ck-dock">
+  <button id="ck-aba">ROBÔ</button>
+  <div class="ck-h">
+    <div class="top"><span id="ck-conn"></span><strong>Robô de Matrícula</strong><span id="ck-cal">—</span></div>
+    <div class="ck-conta"><span>🔒</span><b id="ck-conta-nome">—</b><button onclick="ckContas()">contas</button></div>
+  </div>
+  <div class="ck-tabs">
+    <button class="on" data-t="auto" onclick="ckTab('auto')">Automações</button>
+    <button data-t="otim" onclick="ckTab('otim')">Otimizador</button>
+    <button data-t="hist" onclick="ckTab('hist')">Histórico</button>
+    <button data-t="cfg" onclick="ckTab('cfg')">Config</button>
+  </div>
+  <div class="ck-body">
+    <!-- AUTOMAÇÕES -->
+    <div class="ck-pane on" id="pane-auto">
+      <div class="ck-sec">Status</div>
+      <div class="ck-resumo" id="ck-resumo"></div>
+      <div class="ck-sec">Atuadores (paralelos)</div>
+      <div class="ck-saude" id="ck-saude"></div>
+      <div class="ck-sec">Automações</div>
+      <div id="ck-tasks"></div>
+      <div class="ck-sec">Buscar matéria</div>
+      <div class="ck-search"><input id="ck-q" placeholder="código ou nome"><button class="ck-btn" onclick="ckBuscar()">🔍</button></div>
+      <div class="ck-res" id="ck-catalogo"></div>
+      <div class="ck-sec">Log ao vivo</div>
+      <div id="ck-log"></div>
+    </div>
+    <!-- OTIMIZADOR -->
+    <div class="ck-pane" id="pane-otim">
+      <div class="ck-sec">Melhor combinação de turmas</div>
+      <p class="ck-nota">Selecione matérias no fluxograma (ou adicione pela busca) e defina a prioridade. O robô busca as turmas ao vivo e monta a grade sem conflito, respeitando sua grade fixa e horários bloqueados.</p>
+      <div id="ck-desejos"></div>
+      <div class="ck-search" style="margin-top:8px"><input id="ck-add-des" placeholder="add código (ex.: EPR0064)"><button class="ck-btn g" onclick="ckAddDesejo()">+ desejo</button></div>
+      <button class="ck-btn" style="width:100%;margin-top:10px" onclick="ckOtimizar()">⚙ Montar melhor grade</button>
+      <div id="ck-grade"></div>
+    </div>
+    <!-- HISTÓRICO -->
+    <div class="ck-pane" id="pane-hist">
+      <div class="ck-sec">Histórico de eventos</div>
+      <button class="ck-btn g" onclick="ckHist()">↻ atualizar</button>
+      <div id="ck-hist" style="margin-top:8px"></div>
+    </div>
+    <!-- CONFIG -->
+    <div class="ck-pane" id="pane-cfg">
+      <div class="ck-sec">Notificações</div>
+      <div class="ck-cfg">
+        <div class="chk"><input type="checkbox" id="cf-toast"><label for="cf-toast" style="margin:0">Toast do Windows ao abrir vaga / matricular</label></div>
+        <label>Telegram — token do bot (opcional)</label><input type="text" id="cf-tgtoken" placeholder="123456:ABC...">
+        <label>Telegram — chat id</label><input type="text" id="cf-tgchat" placeholder="seu chat id">
+        <div style="display:flex;gap:8px;margin-top:12px"><button class="ck-btn" onclick="ckSalvarNotif()">Salvar</button><button class="ck-btn g" onclick="ckTestarNotif()">Testar</button></div>
+      </div>
+      <div class="ck-sec">Atuadores paralelos</div>
+      <div class="ck-cfg"><label>Quantos podem agir ao mesmo tempo (1–6)</label><input type="number" id="cf-n" min="1" max="6" value="3" onchange="ckSetN()"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ck-curso">
+  <span class="lbl">🎓 Curso</span>
+  <select id="ck-curso-sel" title="escolher um grafo já criado"></select>
+  <button id="ck-curso-novo" title="criar novo grafo a partir de um curso da UnB">＋ Novo</button>
+  <button id="ck-curso-atu" title="atualizar este grafo com dados novos do SIGAA">⟳</button>
+  <span class="est" id="ck-curso-est"></span>
+</div>
+
+<div id="ck-novo" class="oculto">
+  <div class="cx">
+    <div class="tp">Novo grafo — escolha um curso da UnB
+      <button class="x" onclick="ckNovoFechar()">✕</button></div>
+    <input id="ck-novo-q" placeholder="filtrar curso (nome)…" autocomplete="off">
+    <div class="lista" id="ck-novo-lista"><div class="vz">carregando cursos…</div></div>
+    <div class="rod">Os dados são extraídos ao vivo da estrutura curricular pública do SIGAA (~20–40s).</div>
+  </div>
+</div>
+
+<div id="ck-gload"><div><div style="font-size:26px">⛏️</div><div id="ck-gload-msg">extraindo do SIGAA…</div></div></div>
+
+<div id="ck-ag" class="col">
+  <div class="bar" onclick="ckAgToggle()">
+    <span class="tt">📅 Minha matrícula</span>
+    <span class="cnt" id="ck-ag-cnt">—</span>
+    <span class="resumo" id="ck-ag-resumo"></span>
+    <button class="atu" id="ck-ag-atu" title="Atualizar: rodar as automações agora e recarregar a grade" onclick="ckAtualizar(event)">⟳</button>
+    <span class="arrow" id="ck-ag-seta">▲ grade</span>
+  </div>
+  <div class="grade" id="ck-ag-grade"></div>
+</div>
+
+<div id="ck-mat"><div class="card">
+  <button class="fechar" onclick="ckMatFechar()">×</button>
+  <h3 id="ck-mat-cod">—</h3>
+  <div class="sub" id="ck-mat-sub">consultando turmas…</div>
+  <div id="ck-mat-turmas"></div>
+  <div class="cria">
+    <div class="row"><select id="ck-mat-modo" onchange="ckMatModo()"></select></div>
+    <div id="ck-mtroca">🔄 Trocar — qual você <b>larga</b>?<div class="row" style="margin-top:6px"><input id="ck-mlc" style="width:110px" placeholder="cód. larga"><input id="ck-mlt" style="width:70px" placeholder="turma"></div></div>
+    <div class="row"><span id="ck-mat-sel" style="font-size:12px;color:var(--ck-sf)">clique numa turma acima</span><span style="flex:1"></span>
+      <button class="ck-btn" onclick="ckMatCriar()">Criar automação</button></div>
+    <div class="ck-nota" id="ck-mat-hint"></div>
+  </div>
+</div></div>
+
+<div id="ck-modal"><div class="card">
+  <button class="fechar" onclick="ckFecharModal()">×</button>
+  <h3>Contas 🔒</h3>
+  <p class="sub">Credenciais no cofre do Windows, nunca em texto puro. A conta ativa é a que o robô usa.</p>
+  <div id="ck-acc-lista"></div>
+  <div class="form"><strong style="font-size:13px">Adicionar aluno</strong>
+    <div class="lin"><input id="ac-mat" placeholder="matrícula"><input id="ac-nome" placeholder="nome"></div>
+    <div class="lin"><input id="ac-login" placeholder="login SIGAA"><input id="ac-senha" type="password" placeholder="senha"></div>
+    <div class="lin"><input id="ac-cpf" placeholder="CPF (só números)"><input id="ac-nasc" placeholder="nascimento dd/mm/aaaa"></div>
+    <button class="ck-btn" onclick="ckAddConta()">Salvar no cofre e ativar</button>
+    <div class="ck-nota">Conta sem dados acadêmicos: checagem de pré-requisito/choque fica limitada — o robô avisa.</div>
+  </div>
+</div></div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+  let ws, tarefas={}, contas={}, contaAtiva=null, saude={}, desejos={};
+  let grafos=[], cursosUnb=[];
+  const slugAtivo=new URLSearchParams(location.search).get('grafo')||'';
+  const MODOS=[['avisar','👁 Monitorar e avisar'],['matricular','✅ Monitorar e matricular'],
+    ['trocar','🔄 Monitorar e trocar'],['ensaio','🧪 Ensaio (não matricula)'],['agora','⚡ Matricular agora']];
+  // rótulos de tipos que não vêm do dropdown (criados pelos botões da agenda);
+  // ficam fora de MODOS para não poluir o seletor de criar automação.
+  const MODO_EXTRA={largar:'🗑 Remover matrícula',trancar:'🔒 Trancar disciplina'};
+
+  function conn(c){ const e=$('#ck-conn'); e.className=''; e.classList.add(c); }
+  function log(n,m){ const el=$('#ck-log'); if(!el)return; const c=n==='ok'?'o':n==='erro'?'e':n==='alerta'?'al':n==='aviso'?'a':'';
+    const d=document.createElement('div'); d.className=c; d.textContent=(new Date()).toLocaleTimeString().slice(0,8)+'  '+m;
+    el.appendChild(d); el.scrollTop=el.scrollHeight; while(el.children.length>250) el.removeChild(el.firstChild); }
+  window.ckTab=t=>{ $$('.ck-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+    $$('.ck-pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); if(t==='hist') ckHist(); };
+
+  function abrir(){ ws=new WebSocket('ws://'+location.host+'/ws');
+    ws.onopen=()=>conn('on'); ws.onclose=()=>{conn('off');setTimeout(abrir,1500);}; ws.onerror=()=>conn('off');
+    ws.onmessage=e=>{try{trata(JSON.parse(e.data));}catch(x){}}; }
+  function envia(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
+
+  function trata(m){
+    if(m.tipo==='ola_ok'){
+      semear(m); calendario(m.calendario); window.__ckDeptos=m.deptos||{};
+      window.__ckCoreq=m.coreq_avisos||{};
+      buildAgenda(m.cursando||{}, m.curriculo||[]);
+      contas=m.contas||{}; contaAtiva=m.conta_ativa; saude=m.saude||{};
+      $('#ck-conta-nome').textContent=(contas[contaAtiva]?contas[contaAtiva].nome:'—');
+      tarefas={}; Object.values(m.tarefas||{}).forEach(t=>tarefas[t.id]=t);
+      (m.eventos||[]).forEach(e=>log(e.nivel,e.msg));
+      const nf=m.notif||{}; $('#cf-toast').checked=nf.toast!==false;
+      $('#cf-n').value=m.n_atuadores||3;
+      grafos=m.grafos||[]; renderCursoSel();
+      render(); renderSaude(); renderAcc();
+    } else if(m.tipo==='tarefa'){ tarefas[m.tarefa.id]=m.tarefa; render(); }
+    else if(m.tipo==='evento'){ log(m.nivel,m.msg); }
+    else if(m.tipo==='vagas'){ selo(m.codigo,m.livres); }
+    else if(m.tipo==='saude'){ saude[m.wid]={estado:m.estado,tarefa:m.tarefa,ultima:m.ultima}; renderSaude(); }
+    else if(m.tipo==='saude_remove'){ delete saude[m.wid]; renderSaude(); }
+    else if(m.tipo==='catalogo'){ renderCat(m.resultados,m.termo); }
+    else if(m.tipo==='turmas_materia'){ renderTurmas(m); }
+    else if(m.tipo==='grade_otimizada'){ renderGrade(m); }
+    else if(m.tipo==='historico'){ renderHist(m.eventos); }
+    else if(m.tipo==='conta_trocada'){ contaAtiva=m.matricula; $('#ck-conta-nome').textContent=(contas[contaAtiva]?contas[contaAtiva].nome:m.matricula); }
+    else if(m.tipo==='grafos'){ grafos=m.grafos||[]; renderCursoSel(); }
+    else if(m.tipo==='cursos_lista'){ cursosUnb=m.cursos||[]; renderNovoLista(); }
+    else if(m.tipo==='grafo_status'){ ckGload(true, m.msg||'extraindo do SIGAA…'); }
+    else if(m.tipo==='grafo_pronto'){ ckGload(true, 'pronto! abrindo '+esc(m.curso||m.slug)+'…');
+      log('ok','grafo '+m.slug+': '+(m.n_obrigatorias||0)+' obrig + '+(m.n_optativas||0)+' optativas');
+      setTimeout(()=>{ location.search='?grafo='+encodeURIComponent(m.slug); }, 700); }
+    else if(m.tipo==='grafo_erro'){ ckGload(false); log('erro',m.msg||'falha no grafo'); alert('Não consegui montar o grafo: '+(m.msg||'')); }
+    else if(m.tipo==='sync_status'){ if(m.fase==='inicio') ckGload(true, m.msg||'sincronizando…'); else ckGload(false); }
+    else if(m.tipo==='erro'){ log('erro',m.msg); }
+  }
+  function semear(m){ if(typeof state==='undefined'||typeof update!=='function')return;
+    state.done=(m.aprovadas||[]).slice(); state.current=Object.keys(m.cursando||{}); if(typeof save==='function')save(); update(); }
+  function calendario(c){ const el=$('#ck-cal'); const a=(c&&c.abertas||[])[0];
+    if(a){ let s=a.segundos_para_fim,d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60);
+      el.innerHTML=a.nome.replace('Matrícula ','Matr. ')+' fecha em <b>'+d+'d '+h+'h '+mi+'m</b>'; } else el.textContent='—'; }
+
+  const ATIVAS=['vigiando','alerta','na_fila','executando'];
+  function render(){
+    const lista=Object.values(tarefas).sort((a,b)=>a.criado<b.criado?1:-1);
+    const c={v:0,al:0,ag:0,ok:0};
+    lista.forEach(t=>{ if(t.estado==='vigiando')c.v++; else if(t.estado==='alerta')c.al++;
+      else if(t.estado==='executando'||t.estado==='na_fila')c.ag++; else if(t.estado==='concluida')c.ok++; });
+    $('#ck-resumo').innerHTML='<div class="ck-kpi"><div class="n">'+c.v+'</div><div class="l">vigiando</div></div>'
+      +'<div class="ck-kpi al"><div class="n">'+c.al+'</div><div class="l">alerta</div></div>'
+      +'<div class="ck-kpi ag"><div class="n">'+c.ag+'</div><div class="l">agindo</div></div>'
+      +'<div class="ck-kpi ok"><div class="n">'+c.ok+'</div><div class="l">feitas</div></div>';
+    const box=$('#ck-tasks');
+    if(!lista.length){ box.innerHTML='<div class="ck-vazio">nenhuma automação. clique numa matéria ou selecione várias.</div>'; return; }
+    box.innerHTML=lista.map(t=>{ const d=t.detalhe||{}; const nm=(MODOS.find(x=>x[0]===t.modo)||[,MODO_EXTRA[t.tipo]||t.tipo])[1];
+      const podeExec=t.estado==='alerta'&&d.pode_agir; const ativa=ATIVAS.includes(t.estado);
+      let grid='';
+      if(d.vagas!=null) grid+='<span class="k">vagas</span><span class="v"><span class="ck-vg '+(d.vagas>0?'tem':'nao')+'" title="abrir o SIGAA para matricular" style="cursor:pointer;text-decoration:underline" onclick="ckSigaa()">'+d.vagas+'</span> / '+(d.ofertadas!=null?d.ofertadas:'?')+(d.vagas>0?' ↗':'')+'</span>';
+      if(d.docente) grid+='<span class="k">docente</span><span class="v">'+esc(d.docente)+'</span>';
+      if(d.horario) grid+='<span class="k">horário</span><span class="v">'+esc(d.horario)+'</span>';
+      if(d.checado) grid+='<span class="k">última consulta</span><span class="v">'+d.checado+'</span>';
+      if(t.tipo==='trocar'&&d.larga_codigo) grid+='<span class="k">larga</span><span class="v">'+d.larga_codigo+' T'+d.larga_turma+'</span>';
+      return '<div class="ck-task"><div class="top"><span class="cod" title="ver detalhes da matéria" style="cursor:pointer" onclick="ckAbrirComp(\''+t.codigo+'\')">'+t.codigo+' T'+(t.turmas||[]).join('/')+'</span>'
+        +'<span class="ck-bd b-'+t.estado+'">'+t.estado.replace('_',' ')+'</span>'
+        +(ativa?'<button class="x" onclick="ckCancelar(\''+t.id+'\')">✕</button>':'')+'</div>'
+        +'<div class="modo">'+nm+'</div>'
+        +(d.motivo?'<div class="ck-nota">'+esc(d.motivo)+'</div>':'')
+        +(grid?'<div class="ck-grid">'+grid+'</div>':'')
+        +(podeExec?'<div class="acts"><button class="go" onclick="ckExecutar(\''+t.id+'\')">▶ executar agora</button></div>':'')+'</div>'; }).join('');
+  }
+  function renderSaude(){ const box=$('#ck-saude'); const ids=Object.keys(saude).sort();
+    if(!ids.length){ box.innerHTML='<div class="ck-vazio">—</div>'; return; }
+    box.innerHTML=ids.map(w=>{ const s=saude[w]; const cls=s.estado==='ocioso'?'':(s.estado&&s.estado.indexOf('pausa')>=0?'pausa':'ativo');
+      return '<div class="ck-w '+cls+'"><span class="d"></span>atuador '+(+w+1)+'<div class="t">'+esc(s.estado||'ocioso')
+        +(s.tarefa?(' · '+esc(s.tarefa)):'')+(s.ultima?(' · '+s.ultima):'')+'</div></div>'; }).join(''); }
+  function selo(cod,liv){ if(typeof nodeSel==='undefined')return; nodeSel.filter(d=>d.id===cod).each(function(){
+      const g=d3.select(this); g.selectAll('.ck-selo').remove(); g.append('text').attr('class','ck-selo').attr('x',10).attr('y',72)
+        .style('fill',liv>0?'#15803d':'#b23b3b').text(liv>0?(liv+' vaga'+(liv>1?'s':'')):'lotada'); }); }
+  function esc(s){ const d=document.createElement('div'); d.textContent=(s==null?'':s); return d.innerHTML; }
+  function renderCat(res,t){ const b=$('#ck-catalogo'); if(!res.length){ b.innerHTML='<div class="ck-vazio">nada para "'+esc(t)+'"</div>'; return; }
+    b.innerHTML=res.slice(0,12).map(r=>'<div onclick="ckAbrirComp(\''+esc(r.codigo)+'\')"><span class="c">'+esc(r.codigo)+'</span><span>'+esc(r.nome)+'</span></div>').join(''); }
+
+  // modal ações do robô
+  function opcoesModo(){ return MODOS.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join(''); }
+  const HINTS={avisar:'Monitora as vagas e te avisa. Não matricula.',matricular:'Monitora e, quando a vaga abrir e estiver tudo ok, matricula sozinho.',
+    trocar:'Monitora a turma desejada; quando abrir, larga a outra e entra na nova (trava de correquisito).',ensaio:'Faz o caminho completo agora e para antes de confirmar.',agora:'Tenta matricular agora, uma vez.'};
+  if(typeof openModal==='function'){ const _o=openModal; openModal=function(d){ _o(d);
+    const dep=$('#modalDeps'); if(!dep)return; const old=$('#ck-acoes'); if(old)old.remove();
+    const box=document.createElement('div'); box.id='ck-acoes';
+    box.innerHTML='<h4>Robô — '+d.id+'</h4>'
+      +'<div class="row"><button class="ck-btn" onclick="ckMateria(\''+d.id+'\')">🔎 Ver turmas &amp; criar automação</button>'
+      +'<button class="ck-btn g" onclick="ckDesejoDe(\''+d.id+'\')">+ ao otimizador</button></div>'
+      +'<div class="hint">Consulta as turmas e vagas ao vivo; você escolhe a turma e o modo.</div>';
+    dep.parentElement.after(box); }; }
+
+  window.ckBuscar=()=>{ const q=$('#ck-q').value.trim(); if(q)envia({acao:'buscar_catalogo',termo:q}); };
+  // clicar num resultado da busca / no card abre o PAINEL DE MATÉRIA com turmas
+  window.ckAbrirComp=c=>ckMateria(c);
+
+  // ---- painel de matéria: turmas consultadas automaticamente ----
+  let matAtual=null, turmaSel=null, turmasCache=[];
+  window.ckMateria=(codigo)=>{ matAtual=codigo.toUpperCase(); turmaSel=null; turmasCache=[];
+    $('#ck-mat-cod').textContent=matAtual;
+    const c=(typeof byId!=='undefined'&&byId.get(matAtual)); $('#ck-mat-sub').textContent=(c?c.name+' · ':'')+'consultando turmas…';
+    $('#ck-mat-turmas').innerHTML='<div class="ck-vazio">buscando turmas e vagas ao vivo…</div>';
+    $('#ck-mat-modo').innerHTML=MODOS.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('');
+    $('#ck-mat-sel').textContent='clique numa turma acima'; ckMatModo();
+    $('#ck-mat').classList.add('open');
+    envia({acao:'turmas_materia',codigo:matAtual}); };
+  window.ckMatFechar=()=>$('#ck-mat').classList.remove('open');
+  function renderTurmas(m){ if(m.codigo!==matAtual)return; turmasCache=m.resultados||[];
+    const c=(typeof byId!=='undefined'&&byId.get(matAtual));
+    $('#ck-mat-sub').textContent=(c?c.name+' · ':'')+(turmasCache.length?turmasCache.length+' turma(s) em 2026.2':'nenhuma turma ofertada neste semestre');
+    if(!turmasCache.length){ $('#ck-mat-turmas').innerHTML='<div class="ck-vazio">sem turmas ofertadas (ou SIGAA lento — tente reabrir).</div>'; return; }
+    $('#ck-mat-turmas').innerHTML=turmasCache.map((t,i)=>{ const liv=t.livres==null?'?':t.livres; const tem=(t.livres||0)>0;
+      const ch=t.choque; return '<div class="ck-tr'+(tem?'':' lotada')+(ch?' choca':'')+'" onclick="ckSelTurma('+i+')" id="cktr'+i+'">'
+        +'<span class="tn">T'+t.turma+'</span><div class="info">'+esc(t.horario)+'<div class="doc">'+esc(t.docente)+(t.local?(' · '+esc(t.local)):'')+'</div>'
+        +(ch?'<div class="warn">⚠ '+esc(ch)+'</div>':'')+'</div>'
+        +'<span class="vg '+(tem?'tem':'nao')+'">'+liv+'<div style="font-size:9px;color:#94a3b8">de '+(t.ofertadas!=null?t.ofertadas:'?')+'</div></span></div>'; }).join(''); }
+  window.ckSelTurma=i=>{ turmaSel=turmasCache[i]; $$('#ck-mat-turmas .ck-tr').forEach(el=>el.classList.remove('sel')); const el=$('#cktr'+i); if(el)el.classList.add('sel');
+    $('#ck-mat-sel').textContent='turma escolhida: T'+turmaSel.turma+' ('+(turmaSel.livres||0)+' vaga(s))'; };
+  const HINTS2={avisar:'Monitora as vagas e te avisa. Não matricula.',matricular:'Monitora e matricula sozinho quando abrir e estiver ok.',trocar:'Quando a turma abrir, larga a outra e entra nesta (trava de correquisito).',ensaio:'Percorre tudo agora e para antes de confirmar.',agora:'Tenta matricular nesta turma agora.'};
+  window.ckMatModo=()=>{ const md=$('#ck-mat-modo').value; $('#ck-mtroca').style.display=(md==='trocar')?'block':'none'; $('#ck-mat-hint').textContent=HINTS2[md]||''; };
+  window.ckMatCriar=()=>{ if(!turmaSel){ alert('clique numa turma primeiro'); return; } const modo=$('#ck-mat-modo').value;
+    const dados={modo,codigo:matAtual,turmas:[turmaSel.turma]};
+    if(modo==='trocar'){ dados.larga_codigo=$('#ck-mlc').value.trim().toUpperCase(); dados.larga_turma=$('#ck-mlt').value.trim(); if(!dados.larga_codigo||!dados.larga_turma){ alert('informe o que vai largar'); return; } }
+    if(modo==='agora'&&!confirm('Matricular AGORA em '+matAtual+' T'+turmaSel.turma+'? Irreversível.')) return;
+    envia({acao:'criar_tarefa',dados}); log('info','automação ('+modo+') '+matAtual+' T'+turmaSel.turma); ckMatFechar(); };
+  // abre o SIGAA (portal do discente) numa aba, para o usuário matricular na mão
+  window.ckSigaa=()=>{ try{ window.open('https://sigaa.unb.br/sigaa/verTelaLogin.do','_blank'); }catch(e){}
+    log('info','abrindo o SIGAA — vá em Ensino › Matrícula on-line › Realizar Matrícula Extraordinária'); };
+  window.ckCancelar=id=>envia({acao:'cancelar',id});
+  window.ckExecutar=id=>{ const t=tarefas[id]; const msg=t&&t.tipo==='trocar'
+      ?('Executar a TROCA agora? Larga '+t.detalhe.larga_codigo+' T'+t.detalhe.larga_turma+' e entra '+t.codigo+'. Irreversível.')
+      :('Matricular AGORA em '+t.codigo+'? Irreversível.'); if(confirm(msg)) envia({acao:'executar',id}); };
+
+  // otimizador
+  window.ckDesejoDe=cod=>{ desejos[cod]=desejos[cod]||{prioridade:2}; renderDesejos(); ckTab('otim'); };
+  window.ckAddDesejo=()=>{ const c=($('#ck-add-des').value||'').trim().toUpperCase(); if(c){ desejos[c]={prioridade:2}; $('#ck-add-des').value=''; renderDesejos(); } };
+  function renderDesejos(){ const box=$('#ck-desejos'); const ids=Object.keys(desejos);
+    if(!ids.length){ box.innerHTML='<div class="ck-vazio">nenhum desejo. adicione matérias.</div>'; return; }
+    box.innerHTML=ids.map(c=>'<div class="ck-des"><span class="cod">'+c+'</span>prioridade '
+      +'<select onchange="desejos[\''+c+'\'].prioridade=+this.value"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select>'
+      +'<button class="rm" onclick="ckRmDesejo(\''+c+'\')">✕</button></div>').join(''); }
+  window.ckRmDesejo=c=>{ delete desejos[c]; renderDesejos(); };
+  window.ckOtimizar=()=>{ const d=Object.entries(desejos).map(([codigo,x])=>({codigo,prioridade:x.prioridade}));
+    if(!d.length){ alert('adicione ao menos uma matéria'); return; } $('#ck-grade').innerHTML='<div class="ck-vazio">buscando turmas e montando…</div>'; envia({acao:'otimizar',desejos:d}); };
+  function renderGrade(m){ const box=$('#ck-grade'); let h='<div class="ck-sec">Grade sugerida</div>';
+    if(!m.escolhidas.length){ h+='<div class="ck-vazio">nenhuma combinação viável.</div>'; }
+    m.escolhidas.forEach(e=>{ h+='<div class="ck-esc"><span class="cod">'+e.codigo+' T'+e.turma+'</span> — '+esc(e.humano)+' · '+e.vagas+' vaga(s)'+(e.docente?(' · '+esc(e.docente)):'')+'</div>'; });
+    if(m.fora&&m.fora.length){ h+='<div class="ck-sec">Ficaram de fora</div>'; m.fora.forEach(c=>{ h+='<div class="ck-out"><b>'+c+'</b>: '+esc((m.motivo_fora||{})[c]||'')+'</div>'; }); }
+    if(m.escolhidas.length){ h+='<button class="ck-btn" style="width:100%;margin-top:8px" onclick="ckVigiarGrade()">👁 vigiar todas as escolhidas</button>'; window.__grade=m.escolhidas; }
+    box.innerHTML=h; }
+  window.ckVigiarGrade=()=>{ (window.__grade||[]).forEach(e=>envia({acao:'criar_tarefa',dados:{modo:'avisar',codigo:e.codigo,turmas:[e.turma]}})); log('info','vigiando a grade sugerida'); ckTab('auto'); };
+
+  // histórico
+  window.ckHist=()=>envia({acao:'historico'});
+  function renderHist(evs){ const box=$('#ck-hist'); box.innerHTML=(evs||[]).slice().reverse().map(e=>
+    '<div class="ck-ev '+e.nivel+'"><span class="ts">'+(e.ts||'').slice(11,19)+'</span><span class="m">'+esc(e.msg)+'</span></div>').join('')||'<div class="ck-vazio">sem eventos.</div>'; }
+
+  // config
+  window.ckSalvarNotif=()=>{ envia({acao:'notif_salvar',dados:{toast:$('#cf-toast').checked,telegram_token:$('#cf-tgtoken').value.trim(),telegram_chat:$('#cf-tgchat').value.trim()}}); log('info','notificações salvas'); };
+  window.ckTestarNotif=()=>envia({acao:'notif_testar'});
+  window.ckSetN=()=>envia({acao:'config_atuadores',n:+$('#cf-n').value});
+
+  // contas
+  window.ckContas=()=>{ renderAcc(); $('#ck-modal').classList.add('open'); };
+  window.ckFecharModal=()=>$('#ck-modal').classList.remove('open');
+  function renderAcc(){ const box=$('#ck-acc-lista'); const ids=Object.keys(contas);
+    if(!ids.length){ box.innerHTML='<div class="ck-vazio">nenhuma conta.</div>'; return; }
+    box.innerHTML=ids.map(mat=>{ const c=contas[mat],at=mat===contaAtiva;
+      return '<div class="ck-acc'+(at?' ativa':'')+'"><span>'+(at?'🔒':'👤')+'</span><b>'+esc(c.nome)+'</b><span class="mat">'+mat+'</span>'
+        +(at?'<span style="color:#15803d;font-weight:700;font-size:11px">ativa</span>':'<button onclick="ckAtivar(\''+mat+'\')">ativar</button>')
+        +'<button onclick="ckRemover(\''+mat+'\')">remover</button></div>'; }).join(''); }
+  window.ckAtivar=mat=>envia({acao:'conta_ativar',matricula:mat});
+  window.ckRemover=mat=>{ if(confirm('Remover a conta '+mat+'?')) envia({acao:'conta_remover',matricula:mat}); };
+  window.ckAddConta=()=>{ const d={matricula:$('#ac-mat').value.trim(),nome:$('#ac-nome').value.trim(),login:$('#ac-login').value.trim(),senha:$('#ac-senha').value,cpf:$('#ac-cpf').value.trim(),nascimento:$('#ac-nasc').value.trim(),ativar:true};
+    if(!d.matricula||!d.login||!d.senha){ alert('matrícula, login e senha obrigatórios'); return; } envia({acao:'conta_adicionar',dados:d});
+    ['ac-mat','ac-nome','ac-login','ac-senha','ac-cpf','ac-nasc'].forEach(i=>$('#'+i).value=''); };
+
+  // lote
+  const bar=document.createElement('div'); bar.id='ck-selbar';
+  bar.innerHTML='<div class="tit"><b>Automação em lote</b><span><span id="ck-seln">0</span> selecionada(s) · <span style="cursor:pointer;text-decoration:underline" onclick="ckLimparSel()">limpar</span></span></div>'
+    +'<div class="lista" id="ck-sellista"></div><div class="acoes"><select id="ck-lotemodo"><option value="avisar">👁 Monitorar e avisar</option><option value="matricular">✅ Monitorar e matricular</option><option value="ensaio">🧪 Ensaio</option></select><span class="sp"></span><button class="b" onclick="ckLote()">Criar automações</button></div>';
+  document.body.appendChild(bar); window.__ckTurmas={};
+  function renderSel(){ if(typeof selected==='undefined')return; const ids=[...selected]; $('#ck-seln').textContent=ids.length; bar.classList.toggle('show',ids.length>0); if(!ids.length)return;
+    $('#ck-sellista').innerHTML=ids.map(id=>'<div class="ck-pill"><span class="cod">'+id+'</span><input data-id="'+id+'" value="'+(window.__ckTurmas[id]||'')+'" placeholder="turma" oninput="ckSetT(\''+id+'\',this.value)"><button class="rm" onclick="ckDes(\''+id+'\')">✕</button></div>').join(''); }
+  window.ckSetT=(id,v)=>window.__ckTurmas[id]=v.trim();
+  window.ckDes=id=>{ if(typeof selected!=='undefined'){selected.delete(id); if(typeof update==='function')update();} };
+  window.ckLimparSel=()=>{ if(typeof selected!=='undefined'){selected.clear(); if(typeof update==='function')update();} };
+  window.ckLote=()=>{ const modo=$('#ck-lotemodo').value; const ids=[...(typeof selected!=='undefined'?selected:[])]; const alvos=ids.map(id=>({id,turma:(window.__ckTurmas[id]||'').trim()})); const falta=alvos.filter(a=>!a.turma);
+    if(falta.length){ $$('#ck-sellista input').forEach(i=>i.classList.toggle('falta',!i.value.trim())); alert('Informe a turma de: '+falta.map(a=>a.id).join(', ')); return; }
+    alvos.forEach(a=>envia({acao:'criar_tarefa',dados:{modo,codigo:a.id,turmas:[a.turma]}})); log('info',modo+' em lote: '+alvos.length); ckLimparSel(); window.__ckTurmas={}; };
+  if(typeof update==='function'){ const _u=update; update=function(){ _u(); renderSel(); }; }
+
+  // ---- AGENDA da matrícula (grade semanal + resumo colapsado) ----
+  const DIAS_AG=[['2','Seg'],['3','Ter'],['4','Qua'],['5','Qui'],['6','Sex'],['7','Sáb']];
+  const HORAS_AG=[8,9,10,11,12,13,14,15,16,17,18,19,20,21];
+  function slotHora(tn,s){ s=+s; if(tn==='M')return 7+s; if(tn==='T')return 12+s; return {1:19,2:19,3:20,4:21}[s]||19; }
+  function corDe(cod){ const pre=(cod.match(/^[A-Z]+/)||['X'])[0];
+    return (typeof deptColors!=='undefined'&&deptColors[pre])||'#475569'; }
+  function humanoAg(codH){ const out=[]; (codH||'').split(/\s+/).forEach(p=>{ const m=p.match(/^([2-7]+)([MTN])([1-6]+)$/); if(!m)return;
+    const dias=m[1].split('').map(d=>({2:'Seg',3:'Ter',4:'Qua',5:'Qui',6:'Sex',7:'Sáb'}[d])).join('/');
+    const ini=slotHora(m[2],m[3][0]); out.push(dias+' '+String(ini).padStart(2,'0')+'h'); }); return out.join(' · '); }
+  function buildAgenda(cursando, curriculo){
+    window.__ckCursando=cursando||{};
+    const cods=Object.keys(cursando||{}); const horasById={}; (curriculo||[]).forEach(c=>horasById[c.id]=c.hours);
+    let totalH=0; cods.forEach(c=>totalH+=(horasById[c]||0));
+    $('#ck-ag-cnt').textContent=cods.length+' matéria(s)'+(totalH?(' · '+totalH+'h'):'');
+    // resumo (colapsado, estilo SIGAA)
+    $('#ck-ag-resumo').innerHTML=cods.map(c=>{ const i=cursando[c];
+      return '<span class="chip"><span class="dot" style="background:'+corDe(c)+'"></span><span class="cd">'+c+'</span> T'+i.turma
+        +' · '+humanoAg(i.horario)+(i.local?(' · '+esc(i.local)):'')+'</span>'; }).join('')||'<span class="cnt">nenhuma matéria matriculada</span>';
+    // grade semanal (expandido)
+    const cel={}; // dia -> hora -> [ {cod, local} ]
+    cods.forEach(c=>{ const i=cursando[c]; (i.horario||'').split(/\s+/).forEach(p=>{ const m=p.match(/^([2-7]+)([MTN])([1-6]+)$/); if(!m)return;
+      m[1].split('').forEach(d=>{ m[3].split('').forEach(sl=>{ const h=slotHora(m[2],sl); (cel[d]=cel[d]||{})[h]=(cel[d][h]||[]);
+        if(!cel[d][h].some(x=>x.cod===c)) cel[d][h].push({cod:c,local:i.local,turma:i.turma}); }); }); }); });
+    let html='<table><tr><th></th>'+DIAS_AG.map(d=>'<th>'+d[1]+'</th>').join('')+'</tr>';
+    HORAS_AG.forEach(h=>{ html+='<tr><td class="h">'+String(h).padStart(2,'0')+'h</td>';
+      DIAS_AG.forEach(d=>{ const arr=(cel[d[0]]||{})[h]||[]; html+='<td>'+arr.map(x=>
+        '<div class="cl" style="background:'+corDe(x.cod)+'" title="'+x.cod+' T'+x.turma+(x.local?(' · '+x.local):'')+'">'+x.cod+'<small>T'+x.turma+(x.local?(' · '+esc(x.local)):'')+'</small></div>').join('')+'</td>'; });
+      html+='</tr>'; });
+    html+='</table>';
+    // ações por matéria (remover matrícula / trancar) — irreversíveis
+    if(cods.length){
+      html+='<div class="ag-acts"><div class="ag-acts-t">Ações por matéria '
+        +'<small>— irreversíveis, pedem confirmação</small></div>';
+      cods.forEach(c=>{ const i=cursando[c];
+        html+='<div class="ag-arow"><span class="ag-al"><span class="dot" style="background:'+corDe(c)
+          +'"></span><b>'+c+'</b> T'+i.turma+' · '+esc(i.nome||'')+'</span>'
+          +'<span class="ag-ab">'
+          +'<button class="ag-x" onclick="ckLargar(\''+c+'\',\''+i.turma+'\')">Remover matrícula</button>'
+          +'<button class="ag-t" onclick="ckTrancar(\''+c+'\',\''+i.turma+'\')">Trancar</button>'
+          +'</span></div>'; });
+      html+='</div>';
+    }
+    $('#ck-ag-grade').innerHTML=html;
+  }
+  window.ckAgToggle=()=>{ const a=$('#ck-ag'); const exp=a.classList.contains('col');
+    a.classList.toggle('col',!exp); a.classList.toggle('exp',exp); $('#ck-ag-seta').textContent=exp?'▼ fechar':'▲ grade'; };
+  // botao Atualizar: força as automações a rodarem agora e recarrega a grade
+  window.ckAtualizar=(ev)=>{ if(ev)ev.stopPropagation();
+    ckGload(true,'sincronizando sua matrícula com o SIGAA…');
+    envia({acao:'atualizar_agora'}); log('info','lendo sua matrícula real no SIGAA…'); };
+  // remover matrícula (retirada de UMA) — validada ao vivo (EPR0064)
+  window.ckLargar=(cod,turma)=>{ cod=String(cod).toUpperCase(); turma=String(turma);
+    const i=(window.__ckCursando||{})[cod]||{};
+    const af=(window.__ckCoreq||{})[cod]||[];
+    const avc=af.length?('\n\nATENÇÃO: o SIGAA pode derrubar junto o co-requisito '+af.join(', ')+'.'):'';
+    if(!confirm('Remover a MATRÍCULA em '+cod+' T'+turma+(i.nome?(' — '+i.nome):'')
+      +'?\n\nIsso RETIRA a disciplina no SIGAA (ação irreversível).'+avc+'\n\nConfirmar?')) return;
+    envia({acao:'criar_tarefa',dados:{modo:'largar',codigo:cod,turmas:[turma]}});
+    log('aviso','remover matrícula: '+cod+' T'+turma+' → enviado'); ckTab('auto'); };
+  // trancar (trancamento de disciplina) — fail-closed, ainda não validado ao vivo
+  window.ckTrancar=(cod,turma)=>{ cod=String(cod).toUpperCase(); turma=String(turma);
+    const i=(window.__ckCursando||{})[cod]||{};
+    const af=(window.__ckCoreq||{})[cod]||[];
+    const avc=af.length?('\n• ATENÇÃO: o SIGAA pode derrubar junto o co-requisito '+af.join(', ')+'.'):'';
+    if(!confirm('Solicitar TRANCAMENTO de '+cod+' T'+turma+(i.nome?(' — '+i.nome):'')
+      +'?\n\n• O trancamento de disciplina costuma abrir só no meio do semestre; fora do período o robô avisa e NÃO faz nada.'
+      +'\n• Diferente da retirada, este fluxo ainda não foi validado numa tela real — o robô ABORTA se a tela não bater, sem clicar nada errado.'
+      +'\n• Quando confirmado de verdade, é irreversível.'+avc+'\n\nConfirmar?')) return;
+    envia({acao:'criar_tarefa',dados:{modo:'trancar',codigo:cod,turmas:[turma]}});
+    log('aviso','trancamento: '+cod+' T'+turma+' → enviado'); ckTab('auto'); };
+
+  // ---- SELETOR DE CURSO / GRAFO ----
+  function renderCursoSel(){
+    const sel=$('#ck-curso-sel'); if(!sel) return;
+    const opts=['<option value="">Mecatrônica (padrão)</option>']
+      .concat(grafos.map(g=>'<option value="'+esc(g.slug)+'"'+(g.slug===slugAtivo?' selected':'')
+        +'>'+esc(g.curso)+(g.estruturaAno?(' · '+g.estruturaAno):'')+'</option>'));
+    sel.innerHTML=opts.join('');
+    sel.value=slugAtivo;
+    const meta=(typeof window!=='undefined'&&window.__GRAFO_META__)||null;
+    const atu=$('#ck-curso-atu');
+    if(meta){ $('#ck-curso-est').textContent='estrutura '+(meta.estrutura||'?')
+        +(meta.atualizado_em?(' · atualizado '+String(meta.atualizado_em).slice(0,10)):'');
+      atu.style.display=''; }
+    else { $('#ck-curso-est').textContent='fluxo padrão'; atu.style.display='none'; }
+  }
+  $('#ck-curso-sel').onchange=e=>{ const v=e.target.value;
+    location.search = v ? ('?grafo='+encodeURIComponent(v)) : ''; };
+  $('#ck-curso-atu').onclick=()=>{ if(!slugAtivo) return;
+    const g=grafos.find(x=>x.slug===slugAtivo);
+    if(!confirm('Atualizar o grafo de '+((g&&g.curso)||slugAtivo)+' com dados novos do SIGAA?\n\nVai reler a estrutura curricular pública (~20–40s).')) return;
+    ckGload(true,'atualizando '+((g&&g.curso)||slugAtivo)+'…'); envia({acao:'grafo_atualizar',slug:slugAtivo}); };
+  $('#ck-curso-novo').onclick=()=>{ $('#ck-novo').classList.remove('oculto');
+    if(!cursosUnb.length){ envia({acao:'cursos_listar'}); } else renderNovoLista(); };
+  window.ckNovoFechar=()=>$('#ck-novo').classList.add('oculto');
+  function renderNovoLista(){
+    const q=($('#ck-novo-q').value||'').trim().toLowerCase();
+    const temSlug=new Set(grafos.map(g=>String(g.cursoId)));
+    const filt=cursosUnb.filter(c=>!q||c.nome.toLowerCase().includes(q)).slice(0,120);
+    $('#ck-novo-lista').innerHTML = filt.length? filt.map(c=>{
+      const tem=temSlug.has(String(c.id));
+      return '<div class="row'+(tem?' tem':'')+'" onclick="ckCriarGrafo(\''+c.id+'\',\''
+        +esc(c.nome).replace(/'/g,"\\'")+'\')"><span><span class="n">'+esc(c.nome)+'</span> '
+        +'<span class="g">'+esc(c.grau||'')+(c.modalidade?(' · '+esc(c.modalidade)):'')+'</span></span>'
+        +(tem?'<span class="badge">já criado</span>':'<span class="g">criar →</span>')+'</div>';
+    }).join('') : '<div class="vz">nenhum curso encontrado</div>';
+  }
+  window.ckCriarGrafo=(cursoId,nome)=>{
+    if(!confirm('Criar o grafo de "'+nome+'"?\n\nOs dados serão extraídos ao vivo da estrutura curricular pública do SIGAA (~20–40s).')) return;
+    ckNovoFechar(); ckGload(true,'extraindo '+nome+' do SIGAA…');
+    envia({acao:'grafo_criar',cursoId:String(cursoId),nome:nome}); };
+  function ckGload(on,msg){ const el=$('#ck-gload'); if(!el) return;
+    if(msg) $('#ck-gload-msg').textContent=msg; el.classList.toggle('on',!!on); }
+  $('#ck-novo-q').addEventListener('input',renderNovoLista);
+
+  $('#ck-aba').onclick=()=>$('#ck-dock').classList.toggle('oculto');
+  $('#ck-q').addEventListener('keydown',e=>{ if(e.key==='Enter')ckBuscar(); });
+  abrir(); setTimeout(renderSel,300);
+})();
+</script>
+
+</body>
+</html>

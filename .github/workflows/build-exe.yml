@@ -1,0 +1,66 @@
+name: build-exe
+
+# Gera um executável Windows único (.exe) da ÚLTIMA versão e anexa ao Release.
+# Dispare criando uma tag (ex.: `git tag v1.0 && git push --tags`) ou pelo
+# botão "Run workflow" (workflow_dispatch) na aba Actions.
+#
+# EXPERIMENTAL: PyInstaller + Playwright é sensível. O Chromium é embutido no
+# pacote (PLAYWRIGHT_BROWSERS_PATH=0 + --collect-all playwright), então o .exe
+# fica grande (~300 MB). Para uso pleno com persistência, a rota suportada é
+# clonar + setup.bat (ver README).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # para anexar o .exe ao Release
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Baixar o Chromium para DENTRO do pacote playwright
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: "0"
+        run: python -m playwright install chromium
+
+      - name: Montar o cockpit (fluxograma + addon)
+        run: python build_cockpit.py
+
+      - name: Build do .exe (onefile)
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: "0"
+        run: >
+          pyinstaller --onefile --name MatriculaUnB run_exe.py
+          --collect-all playwright
+          --collect-submodules uvicorn
+          --collect-submodules fastapi
+          --hidden-import servidor
+          --hidden-import webview
+          --add-data "gui;gui"
+          --add-data "dados;dados"
+
+      - name: Publicar como artefato do build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MatriculaUnB-windows
+          path: dist/MatriculaUnB.exe
+
+      - name: Anexar ao Release (quando for tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MatriculaUnB.exe
