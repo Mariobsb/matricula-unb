@@ -963,6 +963,39 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
   body.ckMobile #ck-modal .form input, body.ckMobile #ck-novo #ck-novo-q{ font-size:16px }
   /* o fluxograma recebe o toque (pan/zoom do D3) em vez de rolar a página */
   body.ckMobile #graph svg, body.ckMobile #graph{ touch-action:none }
+
+  /* --- TOPO: barra de curso (linha 1) + toolbar do fluxograma (linha 2), sem sobrepor --- */
+  body.ckMobile #ck-curso{ left:6px; right:6px; top:6px; flex-wrap:nowrap; gap:5px; padding:5px 7px; align-items:center }
+  body.ckMobile #ck-curso .lbl, body.ckMobile #ck-curso .est{ display:none }
+  body.ckMobile #ck-curso select{ flex:1 1 auto; min-width:0; max-width:none }
+  body.ckMobile #ck-curso button{ white-space:nowrap; padding:7px 9px }   /* não quebrar "＋ Novo" */
+  body.ckMobile #toolbar{ top:56px; left:6px; right:6px; padding:6px 8px; gap:6px }
+  body.ckMobile #toolbar strong{ display:none }            /* título redundante */
+  body.ckMobile #toolbar #search{ display:none }           /* busca já existe no painel */
+  body.ckMobile #toolbar .hide-sm{ display:none }          /* limpar progresso / exportar */
+  body.ckMobile #toolbar select, body.ckMobile #toolbar button{ font-size:13px; padding:8px 9px }
+  /* --- LEGENDA: escondida por padrão; vira painel inferior quando ligada --- */
+  body.ckMobile #side{ display:none }
+  body.ckMobile #side.ck-leg-on{ display:block; position:fixed; left:8px; right:8px;
+    top:auto; bottom:8px; width:auto; max-height:66vh; z-index:45 }
+  #ck-legbtn{ display:none }
+  body.ckMobile #ck-legbtn{ display:flex; position:fixed; left:14px; bottom:64px; z-index:46;
+    width:50px; height:50px; border-radius:50%; align-items:center; justify-content:center;
+    background:#fff; border:1px solid var(--ck-ln); color:var(--ck-ac); font-size:22px;
+    box-shadow:0 6px 18px rgba(15,23,42,.28); cursor:pointer }
+  /* --- AGENDA vertical (cards) no celular --- */
+  body.ckMobile #ck-ag-grade{ padding:8px 10px }
+  body.ckMobile .ag-lista{ display:flex; flex-direction:column; gap:8px }
+  body.ckMobile .ag-card{ border:1px solid var(--ck-ln); border-left:4px solid #ccc; border-radius:10px; padding:9px 11px; background:#fff }
+  body.ckMobile .ag-ch{ display:flex; align-items:baseline; gap:7px; flex-wrap:wrap }
+  body.ckMobile .ag-ch b{ font-family:ui-monospace,monospace; font-size:14px }
+  body.ckMobile .ag-ch .t{ font-size:11px; color:var(--ck-sf); font-weight:700 }
+  body.ckMobile .ag-ch .nm{ flex:1 1 100%; font-size:12.5px; color:#334155 }
+  body.ckMobile .ag-ci{ font-size:12.5px; color:var(--ck-sf); margin:7px 0 9px }
+  body.ckMobile .ag-cb{ display:flex; gap:8px }
+  body.ckMobile .ag-cb button{ flex:1; padding:11px 6px; border-radius:8px; font-size:12.5px; font-weight:600; border:1px solid var(--ck-ln); background:#fff; cursor:pointer }
+  body.ckMobile .ag-cb .ag-t{ color:#9a3412; border-color:#fed7aa }
+  body.ckMobile .ag-vazio{ padding:18px; text-align:center; color:var(--ck-sf) }
   /* seletor de modo de layout (aba Config) */
   #ck-layout{ display:flex; gap:6px; margin-top:6px }
   #ck-layout button{ flex:1; border:1px solid var(--ck-ln); background:#fff; border-radius:7px;
@@ -1053,6 +1086,8 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
 </div>
 
 <div id="ck-gload"><div><div style="font-size:26px">⛏️</div><div id="ck-gload-msg">extraindo do SIGAA…</div></div></div>
+
+<button id="ck-legbtn" title="legenda e filtros" onclick="ckLegenda()">ⓘ</button>
 
 <div id="ck-ag" class="col">
   <div class="bar" onclick="ckAgToggle()">
@@ -1318,17 +1353,37 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
   function humanoAg(codH){ const out=[]; (codH||'').split(/\s+/).forEach(p=>{ const m=p.match(/^([2-7]+)([MTN])([1-6]+)$/); if(!m)return;
     const dias=m[1].split('').map(d=>({2:'Seg',3:'Ter',4:'Qua',5:'Qui',6:'Sex',7:'Sáb'}[d])).join('/');
     const ini=slotHora(m[2],m[3][0]); out.push(dias+' '+String(ini).padStart(2,'0')+'h'); }); return out.join(' · '); }
+  let _agCache=null;
   function buildAgenda(cursando, curriculo){
-    window.__ckCursando=cursando||{};
-    const cods=Object.keys(cursando||{}); const horasById={}; (curriculo||[]).forEach(c=>horasById[c.id]=c.hours);
+    if(cursando!==undefined) _agCache={cursando:cursando||{}, curriculo:curriculo||[]};
+    if(!_agCache) return;
+    cursando=_agCache.cursando; curriculo=_agCache.curriculo;
+    window.__ckCursando=cursando;
+    const cods=Object.keys(cursando); const horasById={}; (curriculo||[]).forEach(c=>horasById[c.id]=c.hours);
     let totalH=0; cods.forEach(c=>totalH+=(horasById[c]||0));
     $('#ck-ag-cnt').textContent=cods.length+' matéria(s)'+(totalH?(' · '+totalH+'h'):'');
     // resumo (colapsado, estilo SIGAA)
     $('#ck-ag-resumo').innerHTML=cods.map(c=>{ const i=cursando[c];
       return '<span class="chip"><span class="dot" style="background:'+corDe(c)+'"></span><span class="cd">'+c+'</span> T'+i.turma
         +' · '+humanoAg(i.horario)+(i.local?(' · '+esc(i.local)):'')+'</span>'; }).join('')||'<span class="cnt">nenhuma matéria matriculada</span>';
-    // grade semanal (expandido)
-    const cel={}; // dia -> hora -> [ {cod, local} ]
+    // expandido: no CELULAR vira lista vertical de cards; no PC, grade semanal
+    $('#ck-ag-grade').innerHTML = document.body.classList.contains('ckMobile')
+      ? _agLista(cods,cursando) : _agGrade(cods,cursando);
+  }
+  function _agBotoes(c,i){
+    return '<button class="ag-x" onclick="ckLargar(\''+c+'\',\''+i.turma+'\')">🗑 Remover matrícula</button>'
+      +'<button class="ag-t" onclick="ckTrancar(\''+c+'\',\''+i.turma+'\')">🔒 Trancar</button>';
+  }
+  function _agLista(cods,cursando){        // CELULAR: um card por matéria (vertical)
+    if(!cods.length) return '<div class="ag-vazio">nenhuma matéria matriculada</div>';
+    return '<div class="ag-lista">'+cods.map(c=>{ const i=cursando[c];
+      return '<div class="ag-card" style="border-left-color:'+corDe(c)+'">'
+        +'<div class="ag-ch"><b>'+c+'</b><span class="t">T'+i.turma+'</span><span class="nm">'+esc(i.nome||'')+'</span></div>'
+        +'<div class="ag-ci">🕘 '+humanoAg(i.horario)+(i.local?('&nbsp;&nbsp;📍 '+esc(i.local)):'')+'</div>'
+        +'<div class="ag-cb">'+_agBotoes(c,i)+'</div></div>'; }).join('')+'</div>';
+  }
+  function _agGrade(cods,cursando){        // PC: grade semanal + ações
+    const cel={};
     cods.forEach(c=>{ const i=cursando[c]; (i.horario||'').split(/\s+/).forEach(p=>{ const m=p.match(/^([2-7]+)([MTN])([1-6]+)$/); if(!m)return;
       m[1].split('').forEach(d=>{ m[3].split('').forEach(sl=>{ const h=slotHora(m[2],sl); (cel[d]=cel[d]||{})[h]=(cel[d][h]||[]);
         if(!cel[d][h].some(x=>x.cod===c)) cel[d][h].push({cod:c,local:i.local,turma:i.turma}); }); }); }); });
@@ -1338,20 +1393,13 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
         '<div class="cl" style="background:'+corDe(x.cod)+'" title="'+x.cod+' T'+x.turma+(x.local?(' · '+x.local):'')+'">'+x.cod+'<small>T'+x.turma+(x.local?(' · '+esc(x.local)):'')+'</small></div>').join('')+'</td>'; });
       html+='</tr>'; });
     html+='</table>';
-    // ações por matéria (remover matrícula / trancar) — irreversíveis
     if(cods.length){
-      html+='<div class="ag-acts"><div class="ag-acts-t">Ações por matéria '
-        +'<small>— irreversíveis, pedem confirmação</small></div>';
+      html+='<div class="ag-acts"><div class="ag-acts-t">Ações por matéria <small>— irreversíveis, pedem confirmação</small></div>';
       cods.forEach(c=>{ const i=cursando[c];
-        html+='<div class="ag-arow"><span class="ag-al"><span class="dot" style="background:'+corDe(c)
-          +'"></span><b>'+c+'</b> T'+i.turma+' · '+esc(i.nome||'')+'</span>'
-          +'<span class="ag-ab">'
-          +'<button class="ag-x" onclick="ckLargar(\''+c+'\',\''+i.turma+'\')">Remover matrícula</button>'
-          +'<button class="ag-t" onclick="ckTrancar(\''+c+'\',\''+i.turma+'\')">Trancar</button>'
-          +'</span></div>'; });
+        html+='<div class="ag-arow"><span class="ag-al"><span class="dot" style="background:'+corDe(c)+'"></span><b>'+c+'</b> T'+i.turma+' · '+esc(i.nome||'')+'</span><span class="ag-ab">'+_agBotoes(c,i)+'</span></div>'; });
       html+='</div>';
     }
-    $('#ck-ag-grade').innerHTML=html;
+    return html;
   }
   window.ckAgToggle=()=>{ const a=$('#ck-ag'); const exp=a.classList.contains('col');
     a.classList.toggle('col',!exp); a.classList.toggle('exp',exp); $('#ck-ag-seta').textContent=exp?'▼ fechar':'▲ grade'; };
@@ -1432,18 +1480,27 @@ addEventListener('resize',()=>svg.attr('viewBox',[0,0,innerWidth,innerHeight]));
   let _ckModoAnt=null;
   function ckAplicarModo(){
     let forc=''; try{ forc=localStorage.getItem('ckModo')||''; }catch(e){}
-    const auto = window.matchMedia('(max-width:768px)').matches;
+    // detecção robusta: largura OU (toque + tela física pequena). Assim funciona
+    // mesmo quando o navegador do celular reporta uma largura de layout grande.
+    const coarse = window.matchMedia('(pointer:coarse)').matches;
+    const telaFisica = Math.min(window.screen?window.screen.width:9999, 9999);
+    const auto = window.matchMedia('(max-width:768px)').matches || (coarse && telaFisica<=820);
     const mob = forc==='mobile' ? true : forc==='desktop' ? false : auto;
+    const troca = mob!==_ckModoAnt;
     document.body.classList.toggle('ckMobile', mob);
     // position:fixed não funciona dentro de um ancestral com transform (o dock).
     // No mobile o botão ROBÔ (FAB) precisa ficar fora do dock, direto no body.
     const dock=$('#ck-dock'), aba=$('#ck-aba');
     if(mob){ if(aba.parentElement!==document.body) document.body.appendChild(aba); }
     else if(aba.parentElement!==dock){ dock.insertBefore(aba, dock.firstChild); }
-    if(mob!==_ckModoAnt){ dock.classList.toggle('oculto', mob); _ckModoAnt=mob; }
+    if(troca){ dock.classList.toggle('oculto', mob); _ckModoAnt=mob;
+      try{ buildAgenda(); }catch(e){}          // grade↔lista ao trocar de modo
+      const sd=document.getElementById('side'); if(sd) sd.classList.remove('ck-leg-on'); }
     $$('#ck-layout button').forEach(b=>b.classList.toggle('on', b.dataset.m===forc));
     _ckFab();
   }
+  // botão flutuante da legenda (só no celular): mostra/esconde o painel do base
+  window.ckLegenda=()=>{ const sd=document.getElementById('side'); if(sd) sd.classList.toggle('ck-leg-on'); };
   window.ckSetLayout=m=>{ try{ m?localStorage.setItem('ckModo',m):localStorage.removeItem('ckModo'); }catch(e){}
     _ckModoAnt=null; ckAplicarModo(); };
   try{ window.matchMedia('(max-width:768px)').addEventListener('change', ckAplicarModo); }catch(e){}
