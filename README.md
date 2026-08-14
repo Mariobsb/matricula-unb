@@ -5,6 +5,8 @@ troca, remove/tranca disciplina, monta a agenda semanal a partir do seu Atestado
 de Matrícula e gera o **fluxograma (grafo curricular) de qualquer curso da UnB**
 lendo a estrutura curricular pública. Interface gráfica; roda em `127.0.0.1`.
 
+📖 **[Guia de uso completo, função por função → GUIA.md](GUIA.md)**
+
 > ⚠️ **Cada aluno roda na própria máquina, sob a própria responsabilidade.** As
 > credenciais ficam **só no seu computador** (cofre do Windows / keyring, ou um
 > `.env` local que nunca é versionado). O robô só faz o que você faria à mão — e
