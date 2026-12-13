@@ -488,6 +488,514 @@ caso("ementa preserva quebras e entidades",
      _pq._texto_multilinha(_td) == "1. Introdução\nHistórico; Aprendizado\n\n2. Redes\nPerceptron",
      repr(_pq._texto_multilinha(_td)))
 
+print("== calendario: extração dos PDFs da SAA (texto real guardado)")
+import calendario as _cal   # noqa: E402
+import calendario_saa as _cs   # noqa: E402
+from datetime import datetime as _DT, timedelta as _TD   # noqa: E402
+_txt = lambda n: (_cs.DIR_TXT / n).read_text(encoding="utf-8")   # noqa: E731
+_e262 = {j["tipo"]: j for j in _cs.extrair([_txt("2026_2_Calend_Mat_Grad_25_06_2026.txt")], "2026.2")["janelas"]}
+caso("2026.2: 1ª etapa 27/07 07h a 29/07 23h59 (as datas que o robô já usava)",
+     (_e262["solicitacao"]["inicio"], _e262["solicitacao"]["fim"]) == ("2026-07-27T07:00", "2026-07-29T23:59"))
+caso("2026.2: rematrícula 03/08 07h a 04/08 23h59",
+     (_e262["rematricula"]["inicio"], _e262["rematricula"]["fim"]) == ("2026-08-03T07:00", "2026-08-04T23:59"))
+caso("2026.2: extraordinária 07/08 10h a 14/08 23h59",
+     (_e262["extraordinaria"]["inicio"], _e262["extraordinaria"]["fim"]) == ("2026-08-07T10:00", "2026-08-14T23:59"))
+_r271 = _cs.extrair([_txt("2027_1_Calend_Mat_Grad_11_12_2026.txt"),
+                     _txt("2027_1_Calend_Atv_Grad_11_12_2026.txt")], "2027.1")
+_e271 = {j["tipo"]: j for j in _r271["janelas"]}
+caso("2027.1: o PDF diz '01/03/2026' por engano -> 1ª etapa termina em 01/03/2027",
+     _e271["solicitacao"]["fim"] == "2027-03-01T23:59", str(_e271.get("solicitacao")))
+caso("2027.1: extraordinária abre às 14h (não 10h) de 10/03",
+     _e271["extraordinaria"]["inicio"] == "2027-03-10T14:00")
+caso("2027.1: aulas 15/03 a 16/07, trancamento parcial até 15/05",
+     _e271["aulas"]["inicio"].startswith("2027-03-15") and _e271["aulas"]["fim"].startswith("2027-07-16")
+     and _e271["trancamento_parcial"]["fim"].startswith("2027-05-15"))
+caso("2027.1: os dois PDFs concordam e nada fora de ordem", _r271["problemas"] == [], str(_r271["problemas"]))
+caso("validação: falta extraordinária e ordem trocada são apontadas",
+     len(_cs.validar([{"tipo": "solicitacao", "inicio": "2027-03-06T07:00", "fim": "2027-03-07T23:59"},
+                      {"tipo": "rematricula", "inicio": "2027-03-01T07:00", "fim": "2027-03-02T23:59"},
+                      {"tipo": "aulas", "inicio": "2027-03-15T00:00", "fim": "2027-07-16T23:59"}], "2027.1")) >= 2)
+_lst = _cs.listar('<a href="https://saa.unb.br/wp-content/uploads/2026/06/2026_2_Calend_Mat_Grad_15_06_2026.pdf">a</a>'
+                  '<a href="https://saa.unb.br/wp-content/uploads/2026/06/2026_2_Calend_Mat_Grad_25_06_2026.pdf">b</a>'
+                  '<a href="https://saa.unb.br/wp-content/uploads/2025/09/2023_2_Calend_Mat_Grad_05_07_2023_v2.pdf">c</a>'
+                  '<a href="https://saa.unb.br/wp-content/uploads/2025/09/2024_1_Calend_Ativ_Grad_23_09_24.pdf">d</a>')
+caso("listar: fica a versão mais nova; aceita _v2 e ano com 2 dígitos",
+     _lst[("2026.2", "mat")]["versao"] == "2026-06-25" and _lst[("2023.2", "mat")]["versao"] == "2023-07-05v2"
+     and _lst[("2024.1", "atv")]["versao"] == "2024-09-23")
+
+print("== calendario: modo do robô e alertas de prazo (datas fixas)")
+_sv_dir = _cal.DIR
+try:
+    _cal.DIR = _pl.Path(tempfile.mkdtemp())
+    _cal.salvar({"periodo": "2027.1", "fontes": [], "conferido": False, "problemas": [],
+                 "janelas": _r271["janelas"]})
+    _s = _cal.situacao(_DT(2026, 12, 13, 15, 0))
+    caso("13/12/2026: modo planejamento, próxima é a 1ª etapa de 2027.1",
+         _s["modo"] == "planejamento" and _s["proxima_matricula"]["tipo"] == "solicitacao"
+         and _s["periodo_matricula"] == "2027.1" and _s["conferir"] == ["2027.1"], str(_s["proxima_matricula"]))
+    _s = _cal.situacao(_DT(2027, 2, 25, 9, 0))
+    caso("25/02/2027: 1ª etapa aberta -> modo matrícula", _s["modo"] == "matricula"
+         and _s["abertas"][0]["tipo"] == "solicitacao")
+    _s = _cal.situacao(_DT(2027, 3, 3, 15, 0))
+    caso("03/03/2027: entre etapas -> planejamento, próxima é a rematrícula",
+         _s["modo"] == "planejamento" and _s["proxima_matricula"]["tipo"] == "rematricula"
+         and "entre etapas" in _s["fase"], _s["fase"])
+    _s = _cal.situacao(_DT(2027, 3, 10, 13, 59))
+    caso("10/03 13h59: extraordinária ainda fechada", _s["modo"] == "planejamento")
+    _s = _cal.situacao(_DT(2027, 3, 10, 14, 0))
+    caso("10/03 14h00: extraordinária aberta", _s["modo"] == "matricula"
+         and _s["abertas"][0]["tipo"] == "extraordinaria")
+    _s = _cal.situacao(_DT(2027, 4, 1))
+    caso("abril/2027: sem próxima matrícula -> aviso de calendário não publicado",
+         _s["modo"] == "planejamento" and _s["proxima_matricula"] is None and _s["aviso"])
+    _env = set()
+    _a = _cal.alertas_devidos(_DT(2027, 2, 17, 8, 0), _env)
+    caso("7 dias antes: 1 alerta (7d) da 1ª etapa",
+         len(_a) == 1 and _a[0]["chave"].endswith("|7d") and "solicitacao" in _a[0]["chave"], str([x["chave"] for x in _a]))
+    _env |= {_a[0]["chave"]}
+    caso("o mesmo alerta não repete", _cal.alertas_devidos(_DT(2027, 2, 17, 9, 0), _env) == [])
+    _a = _cal.alertas_devidos(_DT(2027, 2, 24, 6, 30), set())
+    caso("robô religado 30 min antes: só o aviso de 1h sai (7d e 1d ficam calados)",
+         len(_a) == 1 and _a[0]["chave"].endswith("|1h") and len(_a[0]["calar"]) == 2)
+    _a = _cal.alertas_devidos(_DT(2027, 2, 24, 7, 5), set())
+    caso("na abertura: alerta 'abriu'", any(x["quando"] == "abriu" for x in _a))
+    _a = _cal.alertas_devidos(_DT(2027, 3, 1, 23, 10), set())
+    caso("1h antes do fim da 1ª etapa: alerta 'fecha'", any(x["quando"] == "fecha" for x in _a))
+    _a = _cal.alertas_devidos(_DT(2027, 3, 3, 12, 30), set())
+    caso("resultado da matrícula: alerta 'saiu'", any(x["quando"] == "saiu" for x in _a))
+    _tit, _tx = _cal.texto_alerta(next(x for x in _cal.alertas_devidos(_DT(2027, 3, 10, 13, 0), set())
+                                       if x["quando"] == "antes"))
+    caso("texto do alerta: nome, hora certa e aviso de datas não conferidas",
+         "Extraordinária" in _tit and "14h" in _tx and "não conferidas" in _tx, _tit + " | " + _tx)
+    _ics = _cal.ics("2027.1")
+    caso(".ics: 1ª etapa às 07h de 24/02/2027, com lembrete",
+         "DTSTART;TZID=America/Sao_Paulo:20270224T070000" in _ics and "VALARM" in _ics)
+    try:
+        _cal.confirmar("2027.1", [{"tipo": "solicitacao", "inicio": "2027-03-02T07:00", "fim": "2027-03-01T23:59"}])
+        caso("confirmar recusa início depois do fim", False)
+    except ValueError:
+        caso("confirmar recusa início depois do fim", True)
+    _jj = [dict(j) for j in _r271["janelas"]]
+    _cal.confirmar("2027.1", _jj)
+    _c = _cal.carregar("2027.1")
+    caso("conferir sem mudar nada: conferido, sem marca de correção manual",
+         _c["conferido"] and not _c.get("fonte_manual"))
+    _jj[0] = {**_jj[0], "inicio": "2027-02-24T08:00"}
+    _cal.confirmar("2027.1", _jj)
+    caso("corrigir uma data: fica marcado como correção manual", _cal.carregar("2027.1").get("fonte_manual") is True)
+
+    # orquestrador: o laço do calendário notifica uma vez e grava o que enviou
+    _sv_ps = (_ps.evento,)
+    _ps.evento = lambda tid, niv, msg: {"ts": "", "tarefa_id": tid, "nivel": niv, "msg": msg}
+    _o = _oq.Orquestrador.__new__(_oq.Orquestrador)
+    _o._ESTADO_CAL = _cal.DIR / "estado.json"
+    _notifs, _emit = [], []
+    _o._notificar = lambda t, x: _notifs.append(t)
+
+    async def _em2(m):
+        _emit.append(m)
+    _o._emitir = _em2
+    _aio.run(_o._tick_calendario(_DT(2027, 2, 23, 8, 0), checar_saa=False))
+    _aio.run(_o._tick_calendario(_DT(2027, 2, 23, 8, 1), checar_saa=False))
+    caso("laço: alerta de 1 dia sai uma vez só, e a GUI recebe o calendário novo",
+         len(_notifs) == 1 and "1ª etapa" in _notifs[0] and any(m.get("tipo") == "calendario" for m in _emit),
+         str(_notifs))
+    _ps.evento = _sv_ps[0]
+finally:
+    _cal.DIR = _sv_dir
+
+print("== docentes: nomes do SIGAA x nome que o aluno marcou")
+from dominio import docentes as _dc   # noqa: E402
+caso("separa vários docentes e tira a carga",
+     _dc.separar("FULANO DE TAL (30h), CICLANO SILVA (30h)") == ["FULANO DE TAL", "CICLANO SILVA"]
+     and _dc.separar("ARTUR NOGUEIRA DE SAO JOSE (60h)") == ["ARTUR NOGUEIRA DE SAO JOSE"])
+caso("'Artur São José' casa com 'ARTUR NOGUEIRA DE SAO JOSE'",
+     _dc.casa("Artur São José", "ARTUR NOGUEIRA DE SAO JOSE"))
+caso("'Artur' sozinho NÃO pega todo Artur", not _dc.casa("Artur", "ARTUR NOGUEIRA DE SAO JOSE"))
+caso("nome diferente não casa", not _dc.casa("Artur Souza", "ARTUR NOGUEIRA DE SAO JOSE"))
+caso("vetar vence evitar na mesma turma",
+     _dc.nivel(["A B", "C D"], {"c d": "evitar", "a b": "vetar"})[0] == "vetar")
+
+print("== planejador: arranjos, travas e professores")
+from dominio import planejador as _pj   # noqa: E402
+_T, _M, _P = _pj.Turma, _pj.Materia, _pj.Preferencias
+
+
+def _base():
+    return [
+        _M("AAA0001", peso=3, ch=60, turmas=[_T("AAA0001", "01", "24M12", ["FULANO BOMBA"]),
+                                            _T("AAA0001", "02", "35M12", ["BELTRANO BOM"]),
+                                            _T("AAA0001", "03", "24T23", ["CICLANO"])]),
+        _M("BBB0001", peso=2, ch=60, turmas=[_T("BBB0001", "01", "24M12", ["X Y"]),
+                                            _T("BBB0001", "02", "6M1234", ["Z W"])]),
+        _M("CCC0001", peso=1, ch=60, turmas=[_T("CCC0001", "01", "35M12", ["K L"])]),
+    ]
+
+
+def _sem_choque(arr):
+    m = 0
+    for t in arr["turmas"]:
+        mk = _pj.mascara(t["horario"])
+        if m & mk:
+            return False
+        m |= mk
+    return True
+
+
+_r = _pj.montar(_base())
+caso("todos os arranjos sem choque", _r["arranjos"] and all(_sem_choque(a) for a in _r["arranjos"]))
+caso("o melhor tem as 3 matérias", len(_r["arranjos"][0]["materias"]) == 3, str(_r["arranjos"][0]["materias"]))
+caso("no máximo 12 arranjos e até 3 variações por conjunto",
+     len(_r["arranjos"]) <= 12 and max(sum(1 for a in _r["arranjos"] if a["materias"] == b["materias"])
+                                        for b in _r["arranjos"]) <= 3)
+caso("ordenados do melhor para o pior",
+     all(_r["arranjos"][i]["score"] >= _r["arranjos"][i + 1]["score"] for i in range(len(_r["arranjos"]) - 1)))
+_r = _pj.montar(_base(), _P(professores={"Fulano Bomba": "vetar"}))
+caso("professor vetado nunca aparece",
+     not any(t["codigo"] == "AAA0001" and t["turma"] == "01" for a in _r["arranjos"] for t in a["turmas"]))
+_b = _base(); _b[0].travada = "01"
+_r = _pj.montar(_b, _P(professores={"Fulano Bomba": "vetar"}))
+caso("turma travada vence o veto (e avisa)",
+     all(t["turma"] == "01" for a in _r["arranjos"] for t in a["turmas"] if t["codigo"] == "AAA0001")
+     and any("vetado" in x for x in _r["arranjos"][0]["avisos"]), str(_r["arranjos"][0]["avisos"]))
+caso("turma travada não oferece reserva",
+     all(not t["reservas"] for a in _r["arranjos"] for t in a["turmas"] if t["codigo"] == "AAA0001"))
+_b = [_M("AAA0001", peso=3, ch=60, turmas=[_T("AAA0001", "01", "24M12", ["FULANO BOMBA"]),
+                                           _T("AAA0001", "02", "24T23", ["CICLANO"])])]
+_r = _pj.montar(_b, _P(professores={"Fulano Bomba": "evitar"}))
+caso("'evitar': com alternativa, o melhor arranjo usa a outra turma",
+     _r["arranjos"][0]["turmas"][0]["turma"] == "02")
+_b[0].excluidas = {"02"}
+_r = _pj.montar(_b, _P(professores={"Fulano Bomba": "evitar"}))
+caso("'evitar': sem alternativa, entra com aviso",
+     _r["arranjos"][0]["turmas"][0]["turma"] == "01" and _r["arranjos"][0]["turmas"][0]["evitar"]
+     and any("evitar" in x for x in _r["arranjos"][0]["avisos"]))
+_r = _pj.montar(_base(), _P(proibidos=[{"dias": "24", "turno": "M"}]))
+caso("horário proibido nunca entra",
+     not any(t["horario"] == "24M12" for a in _r["arranjos"] for t in a["turmas"]))
+_b = _base(); _b[0].preciso = True; _b[1].preciso = True; _b[0].travada = "01"; _b[1].travada = "01"
+_r = _pj.montar(_b)
+caso("travas que chocam: diagnóstico claro e o plano não some",
+     any("chocam" in e for e in _r["erros"]) and _r["arranjos"], str(_r["erros"]))
+caso("...e as 'preciso' viram opcionais com aviso",
+     any("não cabem juntas" in e for e in _r["erros"]))
+_b = _base() + [_M("DDD0001", peso=2, ch=30, coreqs=["EEE0001"],
+                   turmas=[_T("DDD0001", "01", "6T12", [])]),
+                _M("EEE0001", peso=1, ch=30, turmas=[_T("EEE0001", "01", "6T34", [])])]
+_r = _pj.montar(_b)
+caso("co-requisito: todo arranjo com DDD tem EEE",
+     all("EEE0001" in a["materias"] for a in _r["arranjos"] if "DDD0001" in a["materias"])
+     and any("DDD0001" in a["materias"] for a in _r["arranjos"]))
+_r = _pj.montar(_b[:4])
+caso("co-requisito fora do plano: matéria sai com o motivo",
+     "co-requisito" in _r["fora"].get("DDD0001", ""), _r["fora"].get("DDD0001", ""))
+_b = _base(); _b[1].grupo = "g1"; _b[2].grupo = "g1"
+_r = _pj.montar(_b)
+caso("equivalentes: nunca as duas no mesmo arranjo",
+     not any({"BBB0001", "CCC0001"} <= set(a["materias"]) for a in _r["arranjos"]))
+_r = _pj.montar(_base(), _P(ch_max=120))
+caso("CH máxima: no máximo 120h", all(a["ch"] <= 120 for a in _r["arranjos"]))
+_b = [_M("AAA0001", peso=2, ch=60, turmas=[_T("AAA0001", "01", "2M12 4M12"), _T("AAA0001", "02", "2T12 4T12")]),
+      _M("BBB0001", peso=2, ch=60, turmas=[_T("BBB0001", "01", "3M12 5M12"), _T("BBB0001", "02", "2M34 4M34")])]
+_r = _pj.montar(_b)
+caso("menos dias no campus vem primeiro (seg/qua em vez de 4 dias)",
+     _r["arranjos"][0]["n_dias"] == 2 and _r["arranjos"][0]["dias"] == ["Seg", "Qua"], str(_r["arranjos"][0]["dias"]))
+_r = _pj.montar(_b, _P(turnos={"M": -1}, peso_dias=0))
+caso("preferência de turno: evitando a manhã, AAA vai para a tarde",
+     next(t for t in _r["arranjos"][0]["turmas"] if t["codigo"] == "AAA0001")["turma"] == "02")
+_r = _pj.montar(_base(), _P(max_nos=5))
+caso("limite de busca: avisa que cortou", _r["truncado"])
+_r = _pj.montar([_M("SEM0001", ch=60, turmas=[_T("SEM0001", "01", "")]), _base()[0]])
+caso("turma sem horário entra com aviso",
+     "SEM0001" in _r["arranjos"][0]["materias"] and any("sem horário" in x for x in _r["arranjos"][0]["avisos"]))
+_r = _pj.montar([_M("NAD0001"), _M("FAL0001", consulta_falhou=True), _base()[0]])
+caso("sem oferta x consulta que falhou têm motivos diferentes",
+     "sem oferta" in _r["fora"]["NAD0001"] and "falhou" in _r["fora"]["FAL0001"])
+_b = [_M("AAA0001", turmas=[_T("AAA0001", "01", "24M12")]), _M("BBB0001", turmas=[_T("BBB0001", "01", "4M2")])]
+_r = _pj.montar(_b)
+caso("par que nunca cabe junto é apontado (e cada uma aparece em arranjo separado)",
+     _r["incompativeis"] == [["AAA0001", "BBB0001"]]
+     and not any({"AAA0001", "BBB0001"} <= set(a["materias"]) for a in _r["arranjos"]), str(_r["incompativeis"]))
+_r = _pj.montar(_base())
+_a0 = _r["arranjos"][0]
+_bb = next(t for t in _a0["turmas"] if t["codigo"] == "BBB0001")
+caso("reservas: só turmas que cabem no resto do arranjo",
+     all(not (_pj.mascara(rv["horario"]) & sum(_pj.mascara(t["horario"]) for t in _a0["turmas"] if t["codigo"] != "BBB0001"))
+         for rv in _bb["reservas"]))
+import itertools as _it, random as _rd   # noqa: E402,E401
+
+
+def _forca_bruta(mats, pref):
+    """Spec: todas as combinações válidas; por conjunto as `variacoes` melhores; top K."""
+    proib = _pj.mascara_regras(pref.proibidos)
+    viav = []
+    for m in mats:
+        ops, mot, _ = _pj._opcoes(m, pref, proib)
+        if ops:
+            viav.append((m, ops))
+    w = _pj.P_DIA * pref.peso_dias
+    por = {}
+    for esc in _it.product(*[[None] + ops for _m2, ops in viav]):
+        sel = [(m, o) for (m, _), o in zip(viav, esc) if o is not None]
+        if not sel or any(m.preciso and o is None for (m, _), o in zip(viav, esc)):
+            continue
+        cods = {m.codigo for m, _ in sel}
+        gr = [m.grupo for m, _ in sel if m.grupo]
+        if len(gr) != len(set(gr)) or (pref.ch_max and sum(m.ch for m, _ in sel) > pref.ch_max):
+            continue
+        if any(c not in cods for m, _ in sel for c in m.coreqs):
+            continue
+        mk = 0
+        ok = True
+        for _m3, o in sel:
+            if mk & o.mask:
+                ok = False
+                break
+            mk |= o.mask
+        if not ok:
+            continue
+        nd = sum(1 for d in _pj._DIAS if mk & _pj.MASCARA_DIA[d])
+        sc = sum(m.peso * _pj.P_MATERIA + o.pts for m, o in sel) - w * nd
+        por.setdefault(frozenset(cods), []).append(round(sc, 6))
+    todos = sorted((s for v in por.values() for s in sorted(v, reverse=True)[:pref.variacoes]), reverse=True)
+    return todos[:pref.k]
+
+
+_rd.seed(7)
+_ruins = []
+for _caso in range(40):
+    _ms = []
+    for _i in range(_rd.randint(3, 6)):
+        _ts = [_T(f"R{_i}", f"{_j:02d}", f"{''.join(sorted(_rd.sample('23456', 2)))}{_rd.choice('MTN')}{_rd.choice(['12', '34', '23'])}",
+                  [_rd.choice(["PROF BOMBA", "PROF BOM", "PROF OK"])]) for _j in range(1, _rd.randint(2, 4) + 1)]
+        _ms.append(_M(f"R{_i}", peso=_rd.randint(1, 3), ch=_rd.choice([30, 60, 90]), turmas=_ts,
+                      grupo=_rd.choice([None, None, None, "g"]), preciso=_rd.random() < .15))
+    if _rd.random() < .3 and len(_ms) > 2:
+        _ms[0].coreqs = [_ms[1].codigo]
+    _pf = _P(turnos={"M": _rd.choice([-1, 0, 1]), "N": _rd.choice([-1, 0])}, peso_dias=_rd.choice([0, 1, 2]),
+             ch_max=_rd.choice([None, 180, 240]), professores={"Prof Bomba": _rd.choice(["evitar", "vetar"])},
+             proibidos=_rd.choice([[], [{"dias": "6", "turno": "N"}]]), k=8, variacoes=2)
+    _esp = _forca_bruta(_ms, _pf)
+    _got = _pj.montar(_ms, _pf)
+    if not _esp and any(m.preciso for m in _ms):
+        continue                          # o motor cai no modo "sem preciso" (testado acima)
+    _sc = [round(a["score"], 1) for a in _got["arranjos"]]
+    if _sc != [round(x, 1) for x in _esp]:
+        _ruins.append((_caso, _sc, [round(x, 1) for x in _esp]))
+caso("40 casos aleatórios: os arranjos batem com a força bruta (top K, até N por conjunto)",
+     not _ruins, str(_ruins[:2]))
+
+print("== planejamento: aluno projetado, estado salvo e plano armado (sem rede)")
+import planejamento as _pl   # noqa: E402
+_sv_pl = (_pl.ARQ, _pl.ARQ_PROF, _pl.ARQ_COMP, _pl.turmas_depto, _pl._vigente, _pl.componente)
+try:
+    _tmpp = _pl_dir = _pl.Path(tempfile.mkdtemp())
+    _pl.ARQ, _pl.ARQ_PROF, _pl.ARQ_COMP = _tmpp / "p.json", _tmpp / "prof.json", _tmpp / "comp.json"
+    _pl._vigente = lambda: (2026, 2)
+    _pl.componente = lambda cod, rede=True: None
+    _al = Aluno.__new__(Aluno)
+    _al.dados = {"aprovadas": ["ENE0067", "MAT0025"], "cursando": {"ENE0066": {}}}
+    _al.aprovadas, _al.cursando = {"ENE0067", "MAT0025"}, {"ENE0066": {"turma": "01", "horario": "35M12"}}
+    _al.equivalencias = {"ENE0067": ["CIC0242"]}
+    _al.corequisitos, _al.horarios_proibidos, _al.interesses = {}, [], []
+    _grafo = {"nodes": [
+        {"id": "ENE0304", "name": "CIRCUITOS", "hours": 60, "tipo": "obrigatoria", "level": 4,
+         "prereq_expr": "( ( ENE0066 E ENE0067 ) OU ( ENE0066 E CIC0242 ) )"},
+        {"id": "ENE0282", "name": "LAB", "hours": 30, "tipo": "obrigatoria", "level": 4,
+         "prereq_expr": "( CIC0242 )"},
+        {"id": "ENE0900", "name": "AVANCADA", "hours": 60, "tipo": "obrigatoria", "level": 8,
+         "prereq_expr": "( ENE0304 )"},
+        {"id": "ENE0777", "name": "OPTATIVA", "hours": 60, "tipo": "optativa", "level": 0, "prereq_expr": "-"}]}
+    _est = _pl.atualizar("2027.1", {"materias": [{"codigo": "ene0304", "peso": 9}, {"codigo": "xx"},
+                                                 {"codigo": "ENE0282"}, {"codigo": "ENE0900"},
+                                                 {"codigo": "ENE0777", "travada": "02"},
+                                                 {"codigo": "ENE0066"}]})
+    caso("estado salvo: código normalizado, lixo fora, peso limitado a 3",
+         [m["codigo"] for m in _est["materias"]] == ["ENE0304", "ENE0282", "ENE0900", "ENE0777", "ENE0066"]
+         and _est["materias"][0]["peso"] == 3)
+    _linhas = [
+        {"codigo": "ENE0304", "turma": "01", "horario": "35M12", "docente": "FULANO BOMBA (60h)", "ofertadas": 40},
+        {"codigo": "ENE0304", "turma": "02", "horario": "24T23", "docente": "BELTRANO (60h)", "ofertadas": 40},
+        {"codigo": "ENE0282", "turma": "01", "horario": "6M12", "docente": "A B (30h)", "ofertadas": 20},
+        {"codigo": "ENE0282", "turma": "01", "horario": "6M34", "docente": "C D (30h)", "ofertadas": 20},
+        {"codigo": "ENE0900", "turma": "01", "horario": "2M12", "docente": "E F (60h)", "ofertadas": 20},
+        {"codigo": "ENE0777", "turma": "01", "horario": "4M12", "docente": "G H (60h)", "ofertadas": 20},
+        {"codigo": "ENE0777", "turma": "02", "horario": "4N12", "docente": "I J (60h)", "ofertadas": 20}]
+    _pl.turmas_depto = lambda dep, per, rede=True, **k: (_linhas, True)
+    _mats, _info, _docs = _pl.preparar("2027.1", _al, _grafo, _pl.estado("2027.1"), {}, rede=False)
+    caso("ENE0304: condicional a passar em ENE0066 (em curso, marcada 'vou passar')",
+         any("ENE0066" in x for x in _info["ENE0304"]["avisos"]) and not _info["ENE0304"]["bloqueio"],
+         str(_info["ENE0304"]))
+    caso("ENE0282: pré-requisito só por equivalência vira aviso (o SIGAA pode recusar)",
+         any("equivalência" in x for x in _info["ENE0282"]["avisos"]) and not _info["ENE0282"]["bloqueio"])
+    caso("ENE0900: depende de ENE0304 (do mesmo plano) -> falta pré-requisito",
+         "ENE0304" in (_info["ENE0900"]["bloqueio"] or ""))
+    caso("ENE0066 (em curso, 'vou passar'): não entra no plano de 2027.1",
+         "cursando" in (_info["ENE0066"]["bloqueio"] or ""))
+    caso("linhas repetidas da mesma turma: horário e docentes unidos",
+         _info["ENE0282"]["turmas"][0]["horario"] == "6M12 6M34"
+         and _info["ENE0282"]["turmas"][0]["docentes"] == ["A B", "C D"])
+    caso("optativa ganha aviso de prioridade da 1ª etapa",
+         any("1ª etapa" in x for x in _info["ENE0777"]["avisos"]))
+    _pl.atualizar("2027.1", {"vou_passar": {"ENE0066": False}})
+    _mats, _info, _docs = _pl.preparar("2027.1", _al, _grafo, _pl.estado("2027.1"), {}, rede=False)
+    caso("desmarcar 'vou passar' em ENE0066: ENE0304 fica sem pré-requisito, e ENE0066 pode ser refeita",
+         "ENE0066" in (_info["ENE0304"]["bloqueio"] or "") and not _info["ENE0066"]["bloqueio"])
+    _pl.atualizar("2027.1", {"vou_passar": {"ENE0066": True}})
+    _r = _pl.montar("2027.1", _al, _grafo, rede=False)
+    _a0 = _r["resultado"]["arranjos"][0]
+    caso("montar: melhor arranjo com ENE0304, ENE0282 e a optativa travada em T02",
+         set(_a0["materias"]) == {"ENE0304", "ENE0282", "ENE0777"}
+         and next(t for t in _a0["turmas"] if t["codigo"] == "ENE0777")["turma"] == "02", str(_a0["materias"]))
+    try:
+        _pl.salvar_plano("2027.1", "A", 99)
+        caso("salvar arranjo inexistente é recusado", False)
+    except ValueError:
+        caso("salvar arranjo inexistente é recusado", True)
+    _pl.salvar_plano("2027.1", "a", 0)
+    try:
+        _pl.armar("2027.1", "A")
+        caso("armar sem conta ativa é recusado", False)
+    except ValueError:
+        caso("armar sem conta ativa é recusado", True)
+    _pl.armar("2027.1", "A", conta="teste")
+    _arm = _pl.armado_de("2027.1")
+    caso("o plano armado fica preso à conta que armou", _arm.get("conta") == "teste")
+    caso("armar: obrigatórias primeiro, optativa por último, reservas depois da principal",
+         [i["codigo"] for i in _arm["itens"]][-1] == "ENE0777"
+         and all(i["turmas"][0] == next(t["turma"] for t in _a0["turmas"] if t["codigo"] == i["codigo"])
+                 for i in _arm["itens"]), str(_arm["itens"]))
+    caso("resumo do plano para o alerta", _pl.resumo_para_alerta("2027.1").startswith("Plano A: ENE0282 T01"),
+         _pl.resumo_para_alerta("2027.1"))
+    _pp = _pl.salvar_professores([{"nome": "Fulano Bomba", "nivel": "vetar"}, {"nome": "x", "nivel": "vetar"},
+                                  {"nome": "fulano  bomba", "nivel": "evitar"}, {"nome": "Ciclano", "nivel": "odiar"}])
+    caso("professores: nome curto, repetido ou nível inválido ficam fora", _pp == [{"nome": "Fulano Bomba", "nivel": "vetar", "obs": ""}])
+    _r = _pl.montar("2027.1", _al, _grafo, rede=False)
+    caso("professor vetado some da montagem (ENE0304 vai para a T02)",
+         next(t for t in _r["resultado"]["arranjos"][0]["turmas"] if t["codigo"] == "ENE0304")["turma"] == "02")
+
+    # equivalência em curso respeita o 'vou passar' da matéria que de fato está em curso
+    _al2 = Aluno.__new__(Aluno)
+    _al2.dados = {"aprovadas": [], "cursando": {"AAA0001": {}}}
+    _al2.aprovadas, _al2.cursando = set(), {"AAA0001": {"turma": "01", "horario": "2M12"}}
+    _al2.equivalencias = {"AAA0001": ["BBB0001"]}
+    _al2.corequisitos, _al2.horarios_proibidos, _al2.interesses = {"CCC0001": ["AAA0001"]}, [], []
+    _g2 = {"nodes": [{"id": c, "name": c, "hours": 60, "tipo": "obrigatoria", "level": 1, "prereq_expr": "-"}
+                     for c in ("BBB0001", "CCC0001")]}
+    _e2 = {"materias": _pl._limpa_materias([{"codigo": "BBB0001"}, {"codigo": "CCC0001"}]),
+           "vou_passar": {"AAA0001": False}, "prefs": _pl._limpa_prefs({}), "planos": {}, "armado": None}
+    _m2, _i2, _d2 = _pl.preparar("2027.1", _al2, _g2, _e2, {}, rede=False)
+    caso("equivalente da matéria em curso que você marcou que NÃO vai passar pode entrar no plano",
+         "cursando" not in (_i2["BBB0001"]["bloqueio"] or ""), str(_i2["BBB0001"]))
+    _e2["vou_passar"] = {"AAA0001": True}
+    _m2, _i2, _d2 = _pl.preparar("2027.1", _al2, _g2, _e2, {}, rede=False)
+    caso("... e fica bloqueado se você vai passar nela", "cursando" in (_i2["BBB0001"]["bloqueio"] or ""))
+    _sv_vig = _pl._vigente
+    _pl._vigente = lambda: (2027, 1)          # planejando o PRÓPRIO semestre vigente
+    _m2, _i2, _d2 = _pl.preparar("2027.1", _al2, _g2, _e2, {}, rede=False)
+    caso("semestre vigente: co-requisito que você já cursa não precisa entrar junto",
+         _i2["CCC0001"]["coreqs"] == [], str(_i2["CCC0001"]))
+    _pl._vigente = _sv_vig
+    try:
+        _pl.atualizar("2027.1", [1])
+        caso("estado malformado do cliente levanta erro (o servidor responde plano_erro)", False)
+    except ValueError:
+        caso("estado malformado do cliente levanta erro (o servidor responde plano_erro)", True)
+    caso("peso infinito vindo do cliente não estoura", _pl._limpa_materias([{"codigo": "ENE0304", "peso": float("inf")}])[0]["peso"] == 2)
+
+    print("== plano armado: execução na abertura da extraordinária (simulada)")
+    _sv_dir2 = _cal.DIR
+    _cal.DIR = _tmpp / "cal"
+    _cal.salvar({"periodo": "2027.1", "fontes": [], "conferido": False, "problemas": [],
+                 "janelas": _r271["janelas"]})
+    _o = _oq.Orquestrador.__new__(_oq.Orquestrador)
+    _o._ESTADO_CAL = _tmpp / "estado_cal.json"
+    _o.conta, _o.aluno, _o.tarefas = "teste", _al, {}
+    _o._acordar_vigia = _aio.Event()
+    _notifs, _criadas, _cancel = [], [], []
+    _o._notificar = lambda t, x: _notifs.append((t, x))
+
+    async def _nada(*a, **k):
+        return {}
+
+    _sync = {"ok": False, "erro": "login_falhou"}
+    _syncs = []
+
+    async def _sincronizar():
+        _syncs.append(dict(_sync))
+        return dict(_sync)
+
+    async def _criar(d):
+        t = {"id": f"t{len(_criadas)}", "estado": "vigiando", "codigo": d["codigo"], "detalhe": {},
+             "periodo": d["periodo"], "conta": "teste"}
+        _criadas.append(d)
+        _o.tarefas[t["id"]] = t
+        return t
+
+    async def _canc(tid):
+        _cancel.append(tid)
+        _o.tarefas[tid]["estado"] = "cancelada"
+    _o._emitir, _o._evento, _o.sincronizar_matricula = _em2, _nada, _sincronizar
+    _o.criar_tarefa, _o.cancelar = _criar, _canc
+    _sv_ev = _ps.evento
+    _ps.evento = lambda tid, niv, msg: {"ts": "", "tarefa_id": tid, "nivel": niv, "msg": msg}
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 1)))
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 2)))
+    caso("datas não conferidas: NÃO executa e avisa uma vez só",
+         not _criadas and len([n for n in _notifs if "não executado" in n[0]]) == 1, str(_notifs))
+    try:
+        _cal.confirmar("2027.1", [{"tipo": "extraordinaria", "inicio": "2027-03-10T14:00:00+00:00",
+                                   "fim": "2027-03-15T23:59"}])
+        caso("data com fuso é recusada (o robô compara com a hora local)", False)
+    except ValueError:
+        caso("data com fuso é recusada (o robô compara com a hora local)", True)
+    _cal.confirmar("2027.1")
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 13, 59)))
+    caso("antes das 14h: nada acontece", not _criadas)
+    _al.cursando = {"ENE0282": {"turma": "01", "horario": "6M12"}, "XYZ0001": {"turma": "01", "horario": "24T23"}}
+    _o.conta = "outra"
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 0)))
+    caso("conta ativa diferente da que armou: NÃO executa (e nem tenta ler a matrícula)",
+         not _criadas and not _syncs and any("outra conta" in n[1] for n in _notifs), str(_notifs[-1:]))
+    _o.conta = "teste"
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 0)))
+    caso("sem conseguir ler a matrícula no SIGAA: NÃO age e não gasta o plano",
+         not _criadas and len(_syncs) == 1 and "executado" not in (_pl.armado_de("2027.1") or {}))
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 1)))
+    caso("nova tentativa só depois de 2 min (não martela o login)", len(_syncs) == 1)
+    _sync = {"ok": True}
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 2)))
+    caso("na abertura: cria 'monitorar e matricular' só do que você ainda não tem",
+         [d["codigo"] for d in _criadas] == ["ENE0304", "ENE0777"]
+         and all(d["modo"] == "matricular" and d["periodo"] == "2027.1" for d in _criadas), str(_criadas))
+    caso("reserva que choca com a matrícula real é descartada (ENE0304 T02 x XYZ0001)",
+         "02" not in _criadas[0]["turmas"], str(_criadas[0]["turmas"]))
+    caso("o vigia é acordado na hora", _o._acordar_vigia.is_set())
+    _n0 = len(_criadas)
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 5)))
+    caso("o mesmo plano armado nunca roda duas vezes", len(_criadas) == _n0)
+    _o._ESTADO_CAL.rename(_o._ESTADO_CAL.with_suffix(".bak"))
+    _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 9)))
+    caso("nem se o arquivo de estado do calendário sumir (o plano guarda que já rodou)",
+         len(_criadas) == _n0)
+    _o._ESTADO_CAL.with_suffix(".bak").rename(_o._ESTADO_CAL)
+    _aio.run(_o._plano_armado(_DT(2027, 3, 16, 0, 5)))
+    caso("janela fechou: as automações do plano que sobraram são canceladas",
+         sorted(_cancel) == sorted(t for t in _o.tarefas if t.startswith("t")), str(_cancel))
+    _ps.evento = _sv_ev
+    _cal.DIR = _sv_dir2
+finally:
+    _pl.ARQ, _pl.ARQ_PROF, _pl.ARQ_COMP, _pl.turmas_depto, _pl._vigente, _pl.componente = _sv_pl
+
+_mm = [_M(f"M{i:02d}0001", peso=1 + i % 3, ch=60,
+          turmas=[_T(f"M{i:02d}0001", f"0{j}", f"{2 + (i + j) % 5}{'MTN'[j % 3]}{1 + (i % 3)}{2 + (i % 3)}")
+                  for j in range(1, 6)]) for i in range(10)]
+import time as _tm   # noqa: E402
+_t0 = _tm.time()
+_r = _pj.montar(_mm)
+caso("10 matérias x 5 turmas responde rápido (< 5 s)", _tm.time() - _t0 < 5 and _r["arranjos"],
+     f"{_tm.time() - _t0:.2f}s, {_r['nos']} nós, truncado={_r['truncado']}")
+
 print()
 print("FALHAS:", falhas if falhas else "nenhuma")
 sys.exit(1 if falhas else 0)

@@ -24,6 +24,15 @@ dados/ementas.json
 dados/ementas.tmp
 dados/periodo.json
 dados/periodo_vigente.json
+# planejamento pessoal (matérias, travas, professores) e estado dos alertas
+dados/planejamento.json
+dados/professores.json
+dados/calendario_estado.json
+dados/cache_componentes.json
+dados/*.tmp
+# PDFs da SAA: baixados sob demanda (o texto extraído e o .json ficam no git)
+dados/calendarios/pdf/
+dados/calendarios/*.tmp
 
 # --- estado de execucao ---
 matricula.db

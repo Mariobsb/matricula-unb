@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import credenciais
@@ -151,6 +151,7 @@ class Orquestrador:
             self.saude[wid] = {"estado": "ocioso", "tarefa": None, "ultima": None}
             asyncio.create_task(self._worker_atuador(wid))
         asyncio.create_task(self._laco_vigia())
+        asyncio.create_task(self._laco_calendario())
 
     def set_atuadores(self, n: int) -> None:
         """Redimensiona o pool. So cria worker para wid que NAO esta vivo (evita
@@ -264,6 +265,8 @@ class Orquestrador:
         if tipo == "trocar":
             t["detalhe"]["larga_codigo"] = (dados.get("larga_codigo") or "").upper()
             t["detalhe"]["larga_turma"] = str(dados.get("larga_turma") or "")
+        if dados.get("plano"):
+            t["detalhe"]["plano"] = str(dados["plano"])[:80]   # veio do plano armado
         # semestre das turmas desta tarefa: o que a GUI mostrou ao escolher a
         # turma; sem isso, o período alvo. Remover/trancar é SEMPRE do vigente
         # (é o que você cursa) — sem rede, para não segurar o pedido. Fica
@@ -901,6 +904,270 @@ class Orquestrador:
         alguma tarefa 'auto' tiver vaga limpa, ela age nesta passada."""
         await self._evento(None, "info", "atualização manual → verificando vagas agora")
         self._acordar_vigia.set()
+
+    # ------------------------------------------------------- calendário
+    _ESTADO_CAL = RAIZ / "dados" / "calendario_estado.json"
+    _CHECAR_SAA_S = 24 * 3600
+
+    def _ler_estado_cal(self) -> dict:
+        import json
+        try:
+            d = json.loads(self._ESTADO_CAL.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return d if isinstance(d, dict) else {}
+
+    def _gravar_estado_cal(self, est: dict) -> None:
+        import json
+        self._ESTADO_CAL.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self._ESTADO_CAL.with_suffix(".tmp")
+        tmp.write_text(json.dumps(est, ensure_ascii=False, indent=1), encoding="utf-8")
+        tmp.replace(self._ESTADO_CAL)
+
+    async def _laco_calendario(self):
+        """A cada minuto: alertas de prazo (e, no futuro, o plano armado).
+        Uma vez por dia: confere na SAA se saiu calendário novo."""
+        while self._rodando:
+            try:
+                await self._tick_calendario(datetime.now())
+            except Exception as e:  # noqa: BLE001
+                await self._evento(None, "erro", f"calendário: {type(e).__name__}: {e}")
+            await asyncio.sleep(60)
+
+    async def _tick_calendario(self, agora: datetime, checar_saa: bool = True):
+        import calendario
+        est = self._ler_estado_cal()
+        enviados = set(est.get("enviados", []))
+        novos = []
+        for a in calendario.alertas_devidos(agora, enviados):
+            tit, txt = calendario.texto_alerta(a)
+            extra = self._resumo_plano_alerta(a)
+            if extra:
+                txt += " " + extra
+            self._notificar(tit, txt)
+            await self._evento(None, "alerta", f"📅 {tit} — {txt}")
+            await self._emitir({"tipo": "alerta_prazo", "titulo": tit, "texto": txt})
+            novos += [a["chave"], *a["calar"]]
+        if novos:
+            # guarda só as chaves de janelas recentes (o arquivo não cresce sem fim)
+            enviados |= set(novos)
+
+            def _ano(k: str) -> str:                # chave: per|tipo|inicio|qual
+                p = k.split("|")
+                return p[2][:4] if len(p) > 2 else "9999"
+            est["enviados"] = sorted(k for k in enviados if _ano(k) >= str(agora.year - 1))
+            self._gravar_estado_cal(est)
+            await self._emitir({"tipo": "calendario", "situacao": calendario.situacao()})
+        await self._plano_armado(agora)
+        est = self._ler_estado_cal()
+        ult = est.get("ultima_checagem_saa")
+        try:
+            desde = (agora - datetime.fromisoformat(ult)).total_seconds() if ult else None
+        except (TypeError, ValueError):
+            desde = None
+        if checar_saa and (desde is None or desde >= self._CHECAR_SAA_S):
+            # marca antes (não repete a cada minuto se travar); se falhar, a
+            # próxima tentativa é em 1 h, não em 24 h
+            est["ultima_checagem_saa"] = agora.isoformat(timespec="seconds")
+            self._gravar_estado_cal(est)
+            if await self.atualizar_calendario(manual=False) is None:
+                est = self._ler_estado_cal()
+                est["ultima_checagem_saa"] = (agora - timedelta(seconds=self._CHECAR_SAA_S - 3600)
+                                              ).isoformat(timespec="seconds")
+                self._gravar_estado_cal(est)
+
+    def _resumo_plano_alerta(self, a: dict) -> str:
+        """Nas janelas de matrícula, o alerta já traz o seu plano."""
+        import calendario
+        j = a["janela"]
+        if j["tipo"] not in calendario.MATRICULA and j["tipo"] not in calendario.PONTUAIS:
+            return ""
+        try:
+            import planejamento
+            txt = planejamento.resumo_para_alerta(j["periodo"])
+            arm = planejamento.armado_de(j["periodo"])
+        except Exception:  # noqa: BLE001
+            return ""
+        if j["tipo"] == "extraordinaria":
+            txt += (" O robô vai executar o plano armado na abertura." if arm
+                    else " Nenhum plano armado: o robô só avisa.")
+        elif j["tipo"] in ("solicitacao", "rematricula") and txt:
+            txt += " Peça essas turmas no SIGAA (Ensino > Matrícula on-line)."
+        elif j["tipo"] in calendario.PONTUAIS and txt:
+            txt += " Depois clique ⟳ no robô para ele ler sua matrícula."
+        return txt
+
+    # ------------------------------------------------- plano armado (extraordinária)
+    _RETRY_SYNC_S = (120, 900)      # nova tentativa de ler a matrícula: 2 min; após 15 falhas, 15 min
+
+    async def _plano_armado(self, agora: datetime) -> None:
+        """Na abertura da extraordinária, executa o plano ARMADO do mesmo período e
+        da MESMA conta que o armou: lê a matrícula real no SIGAA e cria 'monitorar e
+        matricular' para cada matéria que você ainda não tem, com as turmas reserva
+        na ordem. Sem conseguir ler a matrícula, NÃO age (tenta de novo depois).
+        Uma vez só por plano armado. Quando a janela fecha, cancela o que sobrou."""
+        import calendario
+        import planejamento
+        from dominio import horarios
+        est = self._ler_estado_cal()
+        execs = est.setdefault("executados", {})
+        if not isinstance(execs, dict):
+            execs = est["executados"] = {}
+        # janela fechou: o que sobrou do plano para de vigiar
+        for chave, info in list(execs.items()):
+            try:
+                fechou = not info.get("encerrado") and datetime.fromisoformat(info["fim"]) <= agora
+            except (AttributeError, KeyError, TypeError, ValueError):
+                continue                    # entrada malformada: não trava o resto
+            if not fechou:
+                continue
+            for tid in info.get("tarefas", []):
+                t = self.tarefas.get(tid)
+                if t and t["estado"] in ("vigiando", "alerta"):
+                    await self.cancelar(tid)
+            info["encerrado"] = True
+            self._gravar_estado_cal(est)
+            await self._evento(None, "info", f"extraordinária fechou: plano {chave} encerrado")
+
+        j = calendario.janela_aberta("extraordinaria", agora=agora)
+        if not j:
+            return
+        per = j["periodo"]
+        arm = planejamento.armado_de(per)
+        if not arm or arm.get("periodo") != per:
+            return
+        chave = f"{per}|{arm.get('nome')}|{arm.get('armado_em')}"
+        # registro duplo (estado do calendário + o próprio plano): apagar um dos
+        # arquivos não faz o plano rodar de novo
+        if chave in execs or arm.get("executado") == chave:
+            return
+        avisados = est.setdefault("enviados", [])
+
+        async def avisar_uma_vez(k: str, titulo: str, msg: str) -> None:
+            if k in avisados:
+                return
+            avisados.append(k)
+            self._gravar_estado_cal(est)
+            self._notificar(titulo, msg)
+            await self._evento(None, "alerta", msg)
+
+        if arm.get("conta") != self.conta:
+            await avisar_uma_vez(
+                f"outraconta|{chave}|{self.conta}", "Plano não executado",
+                f"O plano {arm.get('nome')} de {per} foi armado em outra conta; a conta ativa "
+                f"agora é outra — o robô NÃO agiu. Volte para a conta que armou, ou arme de novo.")
+            return
+        cal = calendario.carregar(per) or {}
+        if not cal.get("conferido"):
+            await avisar_uma_vez(
+                f"naoconferido|{per}", "Plano não executado",
+                f"Plano {arm.get('nome')} armado, mas as datas de {per} não foram "
+                f"conferidas na Config — o robô NÃO agiu.")
+            return
+        # sem a matrícula real, as checagens ("já tem", choque com o que você já
+        # pegou) ficariam com dados velhos: não age, tenta de novo daqui a pouco
+        tent = est.setdefault("tentativas_plano", {}).setdefault(chave, {"n": 0})
+        if tent.get("ultima"):
+            try:
+                espera = self._RETRY_SYNC_S[0 if tent["n"] < 15 else 1]
+                if (agora - datetime.fromisoformat(tent["ultima"])).total_seconds() < espera:
+                    return
+            except (TypeError, ValueError):
+                pass
+        try:
+            sync = await self.sincronizar_matricula()
+        except Exception as e:  # noqa: BLE001
+            sync = {"ok": False, "erro": type(e).__name__}
+        if not (isinstance(sync, dict) and sync.get("ok")):
+            est = self._ler_estado_cal()    # o sync pode ter levado minutos
+            tent = est.setdefault("tentativas_plano", {}).setdefault(chave, {"n": 0})
+            tent["n"] = tent.get("n", 0) + 1
+            tent["ultima"] = agora.isoformat(timespec="seconds")
+            self._gravar_estado_cal(est)
+            erro = (sync or {}).get("erro", "?") if isinstance(sync, dict) else "?"
+            await self._evento(None, "aviso", f"plano {arm.get('nome')}: não consegui ler sua "
+                                              f"matrícula no SIGAA ({erro}); tento de novo")
+            if tent["n"] in (1, 5, 15) or tent["n"] % 30 == 0:
+                self._notificar("Plano ainda não executado",
+                                f"A extraordinária de {per} abriu, mas não consegui ler sua matrícula "
+                                f"no SIGAA ({erro}). Vou tentando sozinho; se puder, matricule à mão.")
+            return
+        est = self._ler_estado_cal()
+        execs = est.setdefault("executados", {})
+        if chave in execs:
+            return
+        # marca ANTES de criar as automações: um plano armado nunca roda duas vezes
+        execs[chave] = {"fim": j["fim"], "tarefas": [], "inicio": agora.isoformat(timespec="seconds")}
+        self._gravar_estado_cal(est)
+        try:
+            planejamento.marcar_executado(per, chave)
+        except Exception:  # noqa: BLE001
+            pass
+        await self._evento(None, "alerta", f"extraordinária {per} aberta → executando o plano {arm.get('nome')}")
+        criadas, puladas = [], []
+        ativas = {(t["codigo"], t.get("periodo")) for t in self.tarefas.values()
+                  if t["estado"] in ("vigiando", "alerta", "na_fila", "executando")
+                  and t.get("conta") == self.conta}
+        for it in arm.get("itens", []):
+            cod = str((it or {}).get("codigo") or "?")
+            try:
+                st = self.aluno.status(cod)
+                if st:
+                    puladas.append(f"{cod} (já {st})")
+                    continue
+                if (cod, per) in ativas:
+                    puladas.append(f"{cod} (já há automação)")
+                    continue
+                grade = self.aluno.grade
+                turmas = [tn for tn in it.get("turmas", [])
+                          if not horarios.contra_grade(it.get("horarios", {}).get(tn, ""), grade)]
+                if not turmas:
+                    puladas.append(f"{cod} (todas as turmas chocam com sua matrícula)")
+                    continue
+                t = await self.criar_tarefa({"modo": "matricular", "codigo": cod, "turmas": turmas,
+                                             "periodo": per, "plano": chave,
+                                             "nota": f"plano {arm.get('nome')}"})
+            except Exception as e:  # noqa: BLE001  (uma matéria com problema não derruba as outras)
+                puladas.append(f"{cod} (erro: {type(e).__name__})")
+                continue
+            if t["estado"] != "recusada":
+                criadas.append(f"{cod} T{'/'.join(turmas)}")
+                execs[chave]["tarefas"].append(t["id"])
+                self._gravar_estado_cal(est)        # já registra: a limpeza no fim da janela a acha
+            else:
+                puladas.append(f"{cod} ({t['detalhe'].get('motivo', 'recusada')})")
+        self._gravar_estado_cal(est)
+        self._acordar_vigia.set()
+        msg = ("criei: " + (", ".join(criadas) or "nada")
+               + (" · pulei: " + "; ".join(puladas) if puladas else ""))
+        self._notificar(f"Plano {arm.get('nome')} em execução", msg)
+        await self._evento(None, "ok" if criadas else "aviso", f"plano {arm.get('nome')}: {msg}")
+
+    async def atualizar_calendario(self, manual: bool = True) -> list[dict] | None:
+        """Confere a página da SAA; importa calendário novo e avisa.
+        None = não consegui consultar (rede/SAA fora)."""
+        import calendario
+        import calendario_saa
+        try:
+            mud = await asyncio.to_thread(calendario_saa.atualizar)
+        except Exception as e:  # noqa: BLE001
+            if manual:
+                await self._evento(None, "erro",
+                                   f"não consegui ler o calendário da SAA: {type(e).__name__}")
+            return None
+        for m in mud:
+            if m["mudou"]:
+                tit = (f"Calendário {m['periodo']} publicado" if m["novo"]
+                       else f"Calendário {m['periodo']} mudou")
+                txt = "A SAA publicou datas novas de matrícula. Confira na aba Config do robô."
+                if m["problemas"]:
+                    txt += " Atenção: " + "; ".join(m["problemas"][:3])
+                self._notificar(tit, txt)
+                await self._evento(None, "alerta", f"📅 {tit} — {txt}")
+        if manual and not any(m["mudou"] for m in mud):
+            await self._evento(None, "info", "calendário da SAA: nada novo")
+        await self._emitir({"tipo": "calendario", "situacao": calendario.situacao()})
+        return mud
 
     async def sincronizar_matricula(self) -> dict:
         """Le a matricula REAL do SIGAA (Atestado de Matricula) e atualiza o

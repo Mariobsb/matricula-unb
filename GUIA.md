@@ -22,11 +22,11 @@ Manual completo da plataforma. Se você só quer instalar, veja o
 7. [Automações: os modos](#7-automações-os-modos)
 8. [O painel de automações](#8-o-painel-de-automações)
 9. [Seleção em lote pelo fluxograma](#9-seleção-em-lote-pelo-fluxograma)
-10. [Otimizador de grade](#10-otimizador-de-grade)
+10. [Planejar a matrícula (modo planejamento)](#10-planejar-a-matrícula-modo-planejamento)
 11. [Remover matrícula e Trancar](#11-remover-matrícula-e-trancar)
 12. [Trocar de turma](#12-trocar-de-turma)
 13. [Fluxograma adaptável (qualquer curso)](#13-fluxograma-adaptável)
-14. [Notificações (toast e Telegram)](#14-notificações)
+14. [Notificações e calendário de matrícula](#14-notificações-e-calendário-de-matrícula)
 15. [Atuadores, paralelismo e saúde](#15-atuadores-paralelismo-e-saúde)
 16. [Histórico](#16-histórico)
 17. [Restrição de horário](#17-restrição-de-horário)
@@ -94,7 +94,7 @@ A tela tem estas regiões:
 | **Fluxograma** | centro | O grafo do curso: disciplinas por semestre, ligadas por pré-requisito. Você clica nelas. |
 | **🎓 Curso** | topo-esquerdo | Trocar de curso/grafo, criar um novo ou atualizar (ver §13). |
 | **📅 Minha matrícula** | rodapé | Sua agenda semanal + ações por matéria + o botão **Atualizar** (ver §5 e §11). |
-| **Painel do ROBÔ** | direita | O cérebro: automações, otimizador, histórico, config. Abre/fecha pela aba lateral **ROBÔ**. |
+| **Painel do ROBÔ** | direita | O cérebro: automações, planejamento, histórico, config. Abre/fecha pela aba lateral **ROBÔ**. |
 | **Legenda e filtros** | à esquerda do painel do robô | Cores dos status, tipos de linha (contínua = obrigatórias, pontilhada = optativa), % do curso e filtro por departamento. Feche no **×** e reabra pelo botão **ⓘ Legenda** da barra do fluxograma. Em janela estreita ela começa recolhida, para não cobrir o grafo. |
 
 Nenhuma região fica por cima da outra. A legenda se posiciona ao lado do painel
@@ -106,10 +106,11 @@ passar por baixo dos botões do card. O nome completo aparece ao passar o mouse
 e no ⚙.
 
 O **painel do ROBÔ** (à direita) tem, de cima para baixo:
+- A **faixa do calendário**: modo (planejamento ou matrícula) e quanto falta para o próximo prazo (clique para abrir as datas na Config).
 - A **conta ativa** com um cadeado 🔒 (clique para gerenciar contas).
 - Quatro **indicadores (KPIs)**: **vigiando**, **alerta**, **agindo**, **feitas**.
 - Cartões de **saúde dos atuadores** (quantos "braços" o robô tem e o que cada um faz).
-- Quatro abas: **Automações**, **Otimizador**, **Histórico**, **Config**.
+- Quatro abas: **Automações**, **Planejar**, **Histórico**, **Config**.
 - Um **log** ao vivo na parte de baixo.
 
 ---
@@ -219,7 +220,7 @@ O título do painel diz de qual semestre são as turmas (ex.: "2 turma(s) em
   do semestre vigente.
 - **Choque de horário:** para uma turma do semestre seguinte, a grade que você
   cursa agora não conta, porque vai acabar. Só valem os seus horários proibidos
-  (§17). O otimizador segue a mesma regra.
+  (§17). O planejamento (§10) segue a mesma regra.
 - **Turmas de semestres já encerrados não aparecem.** A consulta pública do
   SIGAA só lista o semestre vigente e os futuros. Para saber o que um professor
   já deu, use a página pública dele no SIGAA (Docentes › Disciplinas
@@ -278,24 +279,92 @@ automações de uma vez. Selecione as matérias no grafo; aparece uma **barra de
 seleção** onde você informa a turma de cada uma e dispara o mesmo modo para todas.
 Útil para montar a vigília do semestre inteiro em segundos.
 
-O otimizador (§10) também tem um atalho "vigiar a grade sugerida", que cria
-automações de **avisar** para todas as turmas da grade que ele montou.
+Na mesma barra, **📋 Pôr no planejamento** leva as selecionadas para a aba
+**Planejar** (§10).
 
 ---
 
-## 10. Otimizador de grade
+## 10. Planejar a matrícula (modo planejamento)
 
-Na aba **Otimizador** você lista **desejos** (disciplinas que quer), com
-**prioridade**, e o robô monta a **melhor grade possível sem choque**, respeitando
-suas **restrições de horário** (§17) e o que você já cursa.
+O robô conhece o **calendário de matrícula** da SAA (§14). Fora das janelas de
+matrícula ele fica em **modo planejamento**: a faixa do topo do painel mostra
+"PLANEJAMENTO 2027.1 · 1ª etapa abre em …", e o painel abre na aba **Planejar**.
+Durante uma janela, a faixa fica vermelha ("MATRÍCULA") com o tempo até fechar.
 
-- Adicione um desejo pelo campo **add código (ex.: EPR0064)** → **+ desejo**.
-- Ajuste prioridade/obrigatoriedade.
-- Ele busca as turmas ao vivo, resolve por *backtracking* (com poda) e devolve a
-  combinação que maximiza prioridade e folga de vagas, sem conflito de horário.
-- Um clique transforma a grade sugerida em automações de vigília.
+A ideia: **você escolhe as matérias antes, com calma; o robô monta os arranjos
+de turmas e executa o plano quando o prazo abrir.**
 
----
+**1. Em curso: vou passar?** Para o semestre seguinte, as matérias que você cursa
+agora contam como cumpridas (para pré-requisito). Desmarque as que acha que vai
+perder: o que depende delas passa a aparecer como "falta pré-requisito".
+
+**2. Matérias que quero cursar.** Adicione pelo código, por **+ sugeridas** (as
+do curso cujo pré-requisito você já cumpre, com a oferta do semestre), pelo
+botão **📋 + ao planejamento** no cartão da matéria, ou selecionando cards no
+fluxograma e clicando **📋 Pôr no planejamento** na barra de seleção. Em cada
+matéria:
+- **★★★ peso**: quanto você quer (a montagem tenta pôr as de peso maior);
+- **preciso**: tem de entrar em qualquer arranjo;
+- um **selo**: quantas turmas servem, *condicional* (depende de passar numa em
+  curso), *por equivalência* (o SIGAA pode recusar: a equivalência não libera
+  pré-requisito), *exige co-requisito*, *sem oferta*, *falta pré-requisito*;
+- clicando, a lista de turmas com horário, vagas ofertadas e professor:
+  **🔒 travar** (só esta turma; vence o veto) e **✕ excluir**.
+
+**3. Professores ("prof. bomba").** Dois níveis:
+- **vetar**: as turmas dele nunca entram, a não ser que você trave uma;
+- **evitar**: só entram se não houver outra saída, e o arranjo avisa.
+
+Clique no nome do professor na lista de turmas (1º clique = evitar, 2º = vetar,
+3º = desmarca) ou use a lista **Professores marcados**. O nome casa sem acento e
+por palavras ("Fulano Silva" pega "FULANO DE TAL SILVA"; um nome só casa se for
+o nome inteiro).
+
+**4. Preferências.** Turno (prefiro / tanto faz / evito, por manhã, tarde e
+noite), o peso de **menos dias no campus** e a carga horária mínima/máxima. São
+preferências: os **horários proibidos** (§17) continuam proibidos.
+
+**5. ⚙ Montar arranjos.** Abre uma janela com até 12 arranjos, do melhor para o
+pior: primeiro mais matérias (pelo peso), depois menos dias, depois o turno e o
+professor "evitar". Cada um mostra a grade da semana, os dias, a carga horária, o
+ganho no % do curso, as turmas, as **reservas** de cada matéria (turmas que
+também cabem, para a extraordinária) e os avisos. No topo aparece o porquê do que
+ficou de fora (ex.: "nenhuma turma sobra: 1 vetada, 1 proibida") e os pares de
+matérias que **nunca cabem juntas**.
+
+**6. Salvar e destacar.** **Salvar como A** (e um B de reserva). O plano salvo
+aparece em **Planos salvos**; **destacar no fluxograma** contorna as matérias
+dele em verde.
+
+**7. Na matrícula.**
+- **1ª etapa e rematrícula:** o SIGAA processa por prioridade (obrigatória >
+  optativa > eletiva; depois quem tem menos carga horária a cumprir; depois IRA),
+  então chegar primeiro não ajuda. O robô **avisa** (7 dias, 1 dia, 1 hora e 10 min
+  antes, na abertura e 1 h antes de fechar), e o quadro do topo da aba mostra a
+  lista do plano na ordem para você pedir no SIGAA, com o botão **abrir SIGAA**.
+- **Extraordinária** (ordem de chegada): se você **armar** um plano (botão
+  *armar p/ extraordinária*, com confirmação), na abertura o robô sincroniza a
+  sua matrícula e cria, para cada matéria que você ainda não tem, uma automação
+  **Monitorar e matricular** com a turma principal e as reservas, na ordem
+  (obrigatórias primeiro). Reserva que choca com o que você já tem é descartada.
+  O que não entrar fica vigiado até a janela fechar; aí as automações do plano
+  são canceladas.
+- O plano armado **só roda uma vez**, só no período dele, só na **conta que o
+  armou** e só se você tiver **conferido as datas** na Config. Se o robô não
+  conseguir ler a sua matrícula no SIGAA na abertura, ele **não age**: tenta de
+  novo a cada 2 min (15 min depois de muitas falhas) e avisa — nessa hora vale
+  matricular à mão. Valem todas as proteções de sempre (semestre vigente
+  confirmado, checagem antes do navegador, etc.). Sem plano armado, o robô só
+  avisa.
+- Se a busca de arranjos ficar grande demais (muitas matérias com muitas
+  turmas), ela para no limite e completa a lista com arranjos montados de forma
+  gulosa — todos cabem, mas podem não ser os melhores; a tela avisa.
+
+Os arquivos do planejamento (`dados/planejamento.json`, `dados/professores.json`)
+ficam só no seu PC e fora do git.
+
+**Ainda não confirmado:** o limite de carga horária por semestre do regulamento
+(provável 225 h–420 h). Acima de 420 h o arranjo só **avisa**.
 
 ## 11. Remover matrícula e Trancar
 
@@ -431,7 +500,7 @@ disciplina comum a vários grafos é baixada uma vez só.
 
 ---
 
-## 14. Notificações
+## 14. Notificações e calendário de matrícula
 
 Na aba **Config** você liga:
 - **Toast do Windows** — um aviso na área de trabalho quando abre vaga / uma ação
@@ -441,6 +510,19 @@ Na aba **Config** você liga:
 
 Você é avisado quando: abre vaga numa turma vigiada, uma matrícula é feita, uma
 troca dá certo/errado, ou uma retirada fica em estado incerto.
+
+**Prazos de matrícula.** O robô lê o calendário de matrícula nos PDFs oficiais da
+SAA (saa.unb.br, *Calendário Acadêmico de Graduação*). Ele procura versão nova
+uma vez por dia e avisa quando sai ou muda. As datas aparecem em **Config ›
+Calendário de matrícula**. Confira com o PDF e clique **✓ Conferi as datas**.
+Corrija à mão o que estiver errado: o importador lê o texto do PDF, e a SAA já
+publicou PDF com ano trocado. Sem a conferência, os avisos saem com a nota
+"datas ainda não conferidas" e o plano armado **não executa**.
+
+Avisos de prazo: 7 dias, 1 dia, 1 hora e 10 minutos antes de cada janela de
+matrícula, na abertura, 1 hora antes de fechar e quando sai o resultado. Cada
+aviso sai uma vez só e traz o seu plano. **📅 Exportar prazos (.ics)** gera um
+arquivo para importar na sua agenda (Google, Outlook), com lembrete 1 hora antes.
 
 ---
 
@@ -470,7 +552,7 @@ acontecendo agora; o histórico é a memória de longo prazo.
 ## 17. Restrição de horário
 
 Você pode marcar faixas **proibidas** (ex.: "terça e quinta à tarde, impossível").
-O otimizador e as checagens de choque **respeitam** essas faixas: uma turma que
+O planejamento e as checagens de choque **respeitam** essas faixas: uma turma que
 caia num horário proibido é tratada como conflito, mesmo que tecnicamente "caiba"
 na grade. Isso faz o robô pesar o horário pela **viabilidade de comparecer**, não
 só pela ausência de sobreposição.

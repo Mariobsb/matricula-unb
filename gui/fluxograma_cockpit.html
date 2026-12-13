@@ -873,7 +873,18 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   .ck-h .top{display:flex; align-items:center; justify-content:space-between; gap:8px}
   .ck-h strong{font-size:15px} #ck-conn{width:9px;height:9px;border-radius:50%;background:#cbd5e1}
   #ck-conn.on{background:var(--ck-go)} #ck-conn.off{background:var(--ck-stop)}
-  #ck-cal{font-size:11px; color:var(--ck-sf); font-variant-numeric:tabular-nums} #ck-cal b{color:var(--ck-stop)}
+  .ck-fase{margin-top:8px; display:flex; align-items:center; gap:8px; border-radius:9px; padding:6px 9px; font-size:12px;
+    cursor:pointer; border:1px solid #99f6e4; background:#f0fdfa; color:#134e4a}
+  .ck-fase .md{font-size:9.5px; font-weight:800; letter-spacing:.08em; padding:2px 7px; border-radius:6px; background:#115e59; color:#fff; white-space:nowrap}
+  .ck-fase .tx{flex:1; min-width:0} .ck-fase b{font-variant-numeric:tabular-nums}
+  .ck-fase .cf{color:#b45309; font-size:10.5px; font-weight:700; white-space:nowrap}
+  .ck-fase.mat{border-color:#fecaca; background:#fef2f2; color:#7f1d1d} .ck-fase.mat .md{background:var(--ck-stop)}
+  .ck-fase.nada{border-color:var(--ck-ln); background:#f8fafc; color:var(--ck-sf)} .ck-fase.nada .md{background:#94a3b8}
+  #cf-cal-tab{display:grid; grid-template-columns:1fr auto auto; gap:4px 6px; align-items:center; margin-top:8px; font-size:12px}
+  #cf-cal-tab .h{font-size:10px; text-transform:uppercase; letter-spacing:.06em; color:var(--ck-sf); font-weight:700}
+  #cf-cal-tab input{border:1px solid var(--ck-ln); border-radius:6px; padding:3px 4px; font-size:11.5px; font-family:inherit; width:150px}
+  #cf-cal-tab .mt{font-weight:700} .ck-cal-prob{color:#b45309; font-size:11px; margin-top:6px}
+  .ck-cal-ok{color:var(--ck-go); font-weight:700} .ck-cal-pend{color:#b45309; font-weight:700}
   .ck-conta{margin-top:8px; display:flex; align-items:center; gap:8px; font-size:12px;
     background:#f1f5f9; border:1px solid var(--ck-ln); border-radius:9px; padding:6px 9px}
   .ck-conta b{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
@@ -938,14 +949,112 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   #ck-acoes input{border:1px solid var(--ck-ln); border-radius:7px; padding:6px 8px; font-size:12px}
   #ck-troca{display:none; background:#fef3c7; border:1px solid #fcd34d; border-radius:8px; padding:8px; margin-bottom:8px}
   #ck-acoes .hint{font-size:11px; color:var(--ck-sf)}
-  /* otimizador */
-  .ck-des{display:flex; align-items:center; gap:6px; border:1px solid var(--ck-ln); border-radius:9px; padding:6px 9px; margin-bottom:6px; font-size:12px}
-  .ck-des .cod{font-family:ui-monospace,monospace; font-weight:700; flex:1}
-  .ck-des select{border:1px solid var(--ck-ln); border-radius:6px; padding:4px} .ck-des .rm{border:0;background:none;color:#94a3b8;cursor:pointer;font-size:14px}
-  #ck-grade{margin-top:10px}
-  .ck-esc{border:1px solid var(--ck-go); background:#f0fdf4; border-radius:9px; padding:8px 10px; margin-bottom:6px; font-size:12.5px}
-  .ck-esc .cod{font-family:ui-monospace,monospace; font-weight:700; color:var(--ck-go)}
-  .ck-out{border:1px solid var(--ck-ln); background:#f8fafc; border-radius:9px; padding:8px 10px; margin-bottom:6px; font-size:12px; color:var(--ck-sf)}
+  /* planejar */
+  .pl-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:12px; color:var(--ck-sf)}
+  .pl-top b{color:var(--ck-ac)} .pl-top .sp{flex:1}
+  .pl-rot{border:1px solid #99f6e4; background:#f0fdfa; color:#134e4a; border-radius:10px; padding:8px 10px; margin-top:8px; font-size:12px; line-height:1.45}
+  .pl-rot.arm{border-color:#fecaca; background:#fef2f2; color:#7f1d1d}
+  .pl-rot ol{margin:4px 0 2px 18px; padding:0} .pl-rot li{font-variant-numeric:tabular-nums}
+  .pl-rot .cod{font-family:ui-monospace,monospace; font-weight:700}
+  .pl-rot .row{display:flex; gap:6px; margin-top:6px; flex-wrap:wrap}
+  .pl-chips{display:flex; flex-wrap:wrap; gap:6px}
+  .pl-chip{display:inline-flex; align-items:center; gap:5px; border:1px solid #5eead4; border-radius:999px; padding:4px 10px; font-size:11.5px; cursor:pointer; background:#f0fdfa; color:#134e4a; user-select:none}
+  .pl-chip .cod{font-family:ui-monospace,monospace; font-weight:700}
+  .pl-chip.off{background:#fff7ed; border-color:#fed7aa; color:#9a3412}
+  .pl-chip.off .cod{text-decoration:line-through}
+  .pl-mat{border:1px solid var(--ck-ln); border-radius:10px; margin-bottom:6px; background:#fff}
+  .pl-mat.bl{background:#fafafa}
+  .pl-mat .hd{display:flex; align-items:center; gap:6px; padding:7px 9px; cursor:pointer}
+  .pl-mat .seta{color:#94a3b8; font-size:10px; width:10px}
+  .pl-mat.open .seta{transform:rotate(90deg)}
+  .pl-mat .cod{font-family:ui-monospace,Consolas,monospace; font-weight:700; font-size:12.5px}
+  .pl-mat .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:11.5px; color:#475569}
+  .pl-star{border:0; background:none; cursor:pointer; font-size:13px; padding:0; color:#cbd5e1; line-height:1}
+  .pl-star.on{color:#d97706}
+  .pl-pre{font-size:9.5px; font-weight:800; border:1px solid var(--ck-ln); border-radius:6px; padding:2px 6px; cursor:pointer; color:var(--ck-sf); background:#fff; text-transform:uppercase; letter-spacing:.04em}
+  .pl-pre.on{background:var(--ck-ac); color:#fff; border-color:var(--ck-ac)}
+  .pl-x{border:0; background:none; color:#94a3b8; cursor:pointer; font-size:14px; padding:0 2px}
+  .pl-selo{font-size:10px; font-weight:700; border-radius:6px; padding:2px 7px; white-space:nowrap}
+  .s-ok{background:#dcfce7; color:#166534} .s-av{background:#fef3c7; color:#92400e}
+  .s-bl{background:#fee2e2; color:#991b1b} .s-nd{background:#f1f5f9; color:#64748b} .s-tv{background:#ccfbf1; color:#115e59}
+  .pl-mat .bd{display:none; border-top:1px dashed var(--ck-ln); padding:6px 9px 8px}
+  .pl-mat.open .bd{display:block}
+  .pl-av{font-size:11px; color:#92400e; margin:2px 0} .pl-bl{font-size:11px; color:#991b1b; margin:2px 0}
+  .pl-tr{display:grid; grid-template-columns:30px 1fr auto; gap:1px 8px; align-items:center; padding:5px 4px; border-bottom:1px solid #f1f5f9; font-size:11.5px}
+  .pl-tr:last-child{border-bottom:0}
+  .pl-tr .tn{font-family:ui-monospace,monospace; font-weight:800}
+  .pl-tr .hr{font-variant-numeric:tabular-nums} .pl-tr .of{color:var(--ck-sf); font-size:10.5px}
+  .pl-tr.ex{opacity:.45} .pl-tr.ex .hr{text-decoration:line-through}
+  .pl-tr.tv{background:#f0fdfa; border-radius:7px}
+  .pl-tr.pr .hr{color:#b91c1c}
+  .pl-tr .acts{display:flex; gap:4px; grid-row:span 2}
+  .pl-tr .acts button{border:1px solid var(--ck-ln); background:#fff; border-radius:6px; padding:2px 7px; font-size:11px; cursor:pointer}
+  .pl-tr .acts button.on{background:var(--ck-ac); color:#fff; border-color:var(--ck-ac)}
+  .pl-tr .docs{grid-column:2}
+  .pl-doc{display:inline-block; border-radius:5px; padding:0 5px; margin:1px 3px 1px 0; cursor:pointer; border:1px dashed #e2e8f0; color:#475569; font-size:11px}
+  .pl-doc:hover{border-color:#94a3b8}
+  .pl-doc.evitar{background:#fef3c7; border-color:#fcd34d; color:#92400e}
+  .pl-doc.vetar{background:#fee2e2; border-color:#fca5a5; color:#991b1b; text-decoration:line-through}
+  .pl-add{display:flex; gap:6px; margin-top:6px}
+  .pl-add input{flex:1; border:1px solid var(--ck-ln); border-radius:8px; padding:7px 9px; font-size:12px}
+  .pl-sug{max-height:230px; overflow-y:auto; border:1px solid var(--ck-ln); border-radius:9px; margin-top:6px}
+  .pl-sug div{display:flex; align-items:center; gap:7px; padding:5px 8px; border-bottom:1px solid #f1f5f9; font-size:11.5px}
+  .pl-sug div:last-child{border-bottom:0}
+  .pl-sug .cod{font-family:ui-monospace,monospace; font-weight:700}
+  .pl-sug .nm{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pl-sug .no{opacity:.5}
+  .pl-sug button{border:1px solid var(--ck-ln); background:#fff; border-radius:6px; padding:1px 8px; cursor:pointer; font-weight:700}
+  .pl-pref{display:grid; grid-template-columns:auto 1fr; gap:7px 10px; align-items:center; font-size:12px}
+  .pl-pref .k{color:var(--ck-sf)}
+  .pl-pref input[type=number]{width:74px; border:1px solid var(--ck-ln); border-radius:7px; padding:4px 6px; font-size:12px}
+  .pl-pref input[type=range]{width:150px; vertical-align:middle}
+  .pl-seg{display:inline-flex; border:1px solid var(--ck-ln); border-radius:7px; overflow:hidden; margin-right:6px}
+  .pl-seg span{padding:3px 6px; font-size:10.5px; font-weight:700; color:var(--ck-sf); background:#f8fafc; border-right:1px solid var(--ck-ln)}
+  .pl-seg button{border:0; background:#fff; padding:3px 7px; font-size:10.5px; cursor:pointer; color:var(--ck-sf)}
+  .pl-seg button.on{background:var(--ck-ac); color:#fff}
+  .pl-prof{display:flex; align-items:center; gap:6px; padding:4px 2px; border-bottom:1px solid #f1f5f9; font-size:12px}
+  .pl-prof b{flex:1; font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pl-plano{border:1px solid var(--ck-ln); border-radius:10px; padding:8px 10px; margin-bottom:6px; font-size:12px; background:#fff}
+  .pl-plano.arm{border-color:#fca5a5; background:#fef2f2}
+  .pl-plano .tt{display:flex; align-items:center; gap:7px}
+  .pl-plano .tt b{font-size:13px} .pl-plano .tt .sp{flex:1}
+  .pl-plano .ls{font-family:ui-monospace,monospace; font-size:11px; color:#334155; margin:4px 0; line-height:1.5}
+  .pl-plano .row{display:flex; gap:6px; flex-wrap:wrap}
+  .pl-plano button,.arr .acts button{border:1px solid var(--ck-ln); background:#fff; border-radius:7px; padding:4px 10px; font-size:11.5px; font-weight:600; cursor:pointer}
+  .pl-plano button.arm{border-color:var(--ck-stop); color:var(--ck-stop)}
+  .pl-plano button.arm.on{background:var(--ck-stop); color:#fff}
+  .pl-ld{color:var(--ck-sf); font-size:11.5px; padding:4px 2px}
+  /* janela dos arranjos */
+  #ck-arr{display:none; position:fixed; inset:0; background:rgba(15,23,42,.55); z-index:63; align-items:center; justify-content:center; padding:16px}
+  #ck-arr.open{display:flex}
+  #ck-arr .card{width:min(1220px,97vw); background:#f1f5f9; border-radius:16px; max-height:92vh; display:flex; flex-direction:column; overflow:hidden; font-family:system-ui,-apple-system,Segoe UI,sans-serif; font-size:12.5px}
+  #ck-arr .tp{padding:12px 18px; border-bottom:1px solid var(--ck-ln); background:#fff; display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+  #ck-arr .tp h3{margin:0; font-size:16px} #ck-arr .tp .sub{color:var(--ck-sf); font-size:12px; flex:1}
+  #ck-arr .tp .fechar{border:0; background:none; font-size:22px; cursor:pointer; color:#94a3b8}
+  #ck-arr .corpo{overflow:auto; padding:14px 18px 18px}
+  .arr-diag{background:#fff; border:1px solid var(--ck-ln); border-radius:11px; padding:9px 12px; margin-bottom:12px; font-size:12px; line-height:1.5}
+  .arr-diag .er{color:#991b1b} .arr-diag .fo{color:#475569} .arr-diag .ic{color:#92400e}
+  .arr-diag b{font-family:ui-monospace,monospace}
+  .arr-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(350px,1fr)); gap:12px}
+  .arr{background:#fff; border:1px solid var(--ck-ln); border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:7px}
+  .arr.melhor{border-color:#0d9488; box-shadow:0 0 0 1px #0d9488}
+  .arr .h{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap}
+  .arr .h .n{font-weight:800; font-size:14px} .arr .h .tag{font-size:10px; font-weight:800; color:#0f766e; text-transform:uppercase; letter-spacing:.06em}
+  .arr .kpis{display:flex; gap:12px; font-size:11.5px; color:var(--ck-sf); font-variant-numeric:tabular-nums; flex-wrap:wrap}
+  .arr .kpis b{color:var(--ck-ac); font-size:13px}
+  .arr .lt{font-size:11.5px; line-height:1.45}
+  .arr .lt .r{display:flex; gap:6px; align-items:baseline}
+  .arr .lt .cod{font-family:ui-monospace,monospace; font-weight:700; white-space:nowrap}
+  .arr .lt .dc{color:var(--ck-sf); flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .arr .lt .rv{color:#0f766e; font-size:10.5px; white-space:nowrap}
+  .arr .lt .ev{color:#92400e; font-weight:700}
+  .arr .sem{color:#64748b; font-size:11px}
+  .arr details{font-size:11px; color:#92400e} .arr details summary{cursor:pointer; font-weight:600}
+  .arr details ul{margin:4px 0 0 16px; padding:0}
+  .arr .acts{display:flex; gap:6px; flex-wrap:wrap; margin-top:auto}
+  .node.planejada>rect:not(.selection-glow){stroke:#0d9488; stroke-width:3.5}
+  body.ckMobile #ck-arr{padding:6px} body.ckMobile #ck-arr .card{width:98vw; max-height:94vh}
+  body.ckMobile .arr-grid{grid-template-columns:1fr}
   /* config */
   .ck-cfg label{display:block; margin:10px 0 4px; font-size:12px; font-weight:600}
   .ck-cfg input[type=text],.ck-cfg input[type=number]{width:100%; border:1px solid var(--ck-ln); border-radius:8px; padding:8px 10px; font-size:12px}
@@ -1021,12 +1130,19 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   #ck-ag .chip .dot{width:9px;height:9px;border-radius:3px;flex:none}
   #ck-ag .arrow{font-size:13px;color:var(--ck-sf)} #ck-ag .cnt{font-size:11px;color:var(--ck-sf);white-space:nowrap}
   #ck-ag .grade{height:calc(100% - 52px);overflow:auto;padding:10px 14px}
-  #ck-ag table{border-collapse:collapse;width:100%;min-width:560px}
-  #ck-ag th,#ck-ag td{border:1px solid var(--ck-ln);padding:0;text-align:center;font-size:11px}
-  #ck-ag th{background:#f8fafc;font-weight:700;padding:5px 4px;color:var(--ck-sf);position:sticky;top:0}
-  #ck-ag td.h{background:#f8fafc;color:var(--ck-sf);font-family:ui-monospace,monospace;font-weight:700;width:44px;white-space:nowrap;padding:0 6px}
-  #ck-ag td .cl{border-radius:5px;margin:1px;padding:3px 4px;color:#fff;font-weight:700;line-height:1.15;font-size:10.5px}
-  #ck-ag td .cl small{font-weight:500;opacity:.9;font-size:9px;display:block}
+  /* grade semanal (agenda e arranjos do planejamento) */
+  .ck-sem{border-collapse:collapse;width:100%}
+  #ck-ag .ck-sem{min-width:560px}
+  .ck-sem th,.ck-sem td{border:1px solid var(--ck-ln);padding:0;text-align:center;font-size:11px}
+  .ck-sem th{background:#f8fafc;font-weight:700;padding:5px 4px;color:var(--ck-sf);position:sticky;top:0}
+  .ck-sem td.h{background:#f8fafc;color:var(--ck-sf);font-family:ui-monospace,monospace;font-weight:700;width:44px;white-space:nowrap;padding:0 6px}
+  .ck-sem td .cl{border-radius:5px;margin:1px;padding:3px 4px;color:#fff;font-weight:700;line-height:1.15;font-size:10.5px}
+  .ck-sem td .cl small{font-weight:500;opacity:.9;font-size:9px;display:block}
+  .ck-sem.mini th{padding:3px 2px;font-size:10px;position:static}
+  .ck-sem.mini td{font-size:9.5px;height:17px}
+  .ck-sem.mini td.h{width:30px;padding:0 3px;font-size:9.5px}
+  .ck-sem.mini td .cl{padding:1px 2px;font-size:9px;border-radius:3px}
+  .ck-sem.mini td .cl small{display:none}
   #ck-ag .atu{flex:none;border:1px solid var(--ck-ln);background:#fff;border-radius:8px;
     width:30px;height:30px;font-size:16px;cursor:pointer;color:var(--ck-ac);line-height:1}
   #ck-ag .atu:hover{background:#eef2ff}
@@ -1178,13 +1294,14 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
 <div id="ck-dock">
   <button id="ck-aba">ROBÔ</button>
   <div class="ck-h">
-    <div class="top"><span id="ck-conn"></span><strong>Robô de Matrícula</strong><span id="ck-cal">—</span></div>
+    <div class="top"><span id="ck-conn"></span><strong>Robô de Matrícula</strong><span></span></div>
+    <div id="ck-fase" class="ck-fase nada" onclick="ckCalAbrir()" title="calendário de matrícula (Config)"><span class="md">…</span><span class="tx">lendo o calendário…</span></div>
     <div class="ck-conta"><span>🔒</span><b id="ck-conta-nome">—</b><button onclick="ckContas()">contas</button></div>
     <div id="ck-integ" class="ck-integ" style="display:none"></div>
   </div>
   <div class="ck-tabs">
     <button class="on" data-t="auto" onclick="ckTab('auto')">Automações</button>
-    <button data-t="otim" onclick="ckTab('otim')">Otimizador</button>
+    <button data-t="plan" onclick="ckTab('plan')">Planejar</button>
     <button data-t="hist" onclick="ckTab('hist')">Histórico</button>
     <button data-t="cfg" onclick="ckTab('cfg')">Config</button>
   </div>
@@ -1203,14 +1320,30 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
       <div class="ck-sec">Log ao vivo</div>
       <div id="ck-log"></div>
     </div>
-    <!-- OTIMIZADOR -->
-    <div class="ck-pane" id="pane-otim">
-      <div class="ck-sec">Melhor combinação de turmas</div>
-      <p class="ck-nota">Selecione matérias no fluxograma (ou adicione pela busca) e defina a prioridade. O robô busca as turmas ao vivo e monta a grade sem conflito, respeitando sua grade fixa e horários bloqueados.</p>
-      <div id="ck-desejos"></div>
-      <div class="ck-search" style="margin-top:8px"><input id="ck-add-des" placeholder="add código (ex.: EPR0064)"><button class="ck-btn g" onclick="ckAddDesejo()">+ desejo</button></div>
-      <button class="ck-btn" style="width:100%;margin-top:10px" onclick="ckOtimizar()">⚙ Montar melhor grade</button>
-      <div id="ck-grade"></div>
+    <!-- PLANEJAR -->
+    <div class="ck-pane" id="pane-plan">
+      <div class="pl-top" id="pl-top"><span>carregando o planejamento…</span></div>
+      <div id="pl-rot"></div>
+      <div id="pl-cur-sec" style="display:none">
+        <div class="ck-sec">Em curso — vou passar?</div>
+        <div class="pl-chips" id="pl-cur"></div>
+        <div class="ck-nota">Clique para desmarcar o que acha que vai perder: o pré-requisito que depende dela deixa de contar.</div>
+      </div>
+      <div class="ck-sec" id="pl-mats-t">Matérias que quero cursar</div>
+      <div id="pl-mats"></div>
+      <div class="pl-add"><input id="pl-cod" list="pl-dl" placeholder="código (ex.: ENE0304)" onkeydown="if(event.key==='Enter')ckPlAdd()"><button class="ck-btn g" onclick="ckPlAdd()">+ matéria</button><button class="ck-btn g" onclick="ckPlSugerir()" title="matérias do curso cujo pré-requisito você já cumpre">+ sugeridas</button></div>
+      <datalist id="pl-dl"></datalist>
+      <div id="pl-sug"></div>
+      <button class="ck-btn" style="width:100%;margin-top:12px" onclick="ckPlMontar()">⚙ Montar arranjos</button>
+      <div class="ck-sec">Planos salvos</div>
+      <div id="pl-planos"></div>
+      <div class="ck-sec">Preferências</div>
+      <div class="pl-pref" id="pl-pref"></div>
+      <div class="ck-sec">Professores marcados</div>
+      <div id="pl-profs"></div>
+      <div class="pl-add"><input id="pl-prof-n" list="pl-dl-doc" placeholder="nome do professor"><select id="pl-prof-l" style="border:1px solid var(--ck-ln);border-radius:8px;padding:6px;font-size:12px"><option value="vetar">vetar</option><option value="evitar">evitar</option></select><button class="ck-btn g" onclick="ckPlProfAdd()">+</button></div>
+      <datalist id="pl-dl-doc"></datalist>
+      <div class="ck-nota"><b>Vetar</b>: as turmas dele nunca entram, a não ser que você trave uma. <b>Evitar</b>: só entram se não houver outra saída, com aviso. Também dá para clicar no nome do professor na lista de turmas.</div>
     </div>
     <!-- HISTÓRICO -->
     <div class="ck-pane" id="pane-hist">
@@ -1226,6 +1359,18 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
         <label>Telegram — token do bot (opcional)</label><input type="text" id="cf-tgtoken" placeholder="123456:ABC...">
         <label>Telegram — chat id</label><input type="text" id="cf-tgchat" placeholder="seu chat id">
         <div style="display:flex;gap:8px;margin-top:12px"><button class="ck-btn" onclick="ckSalvarNotif()">Salvar</button><button class="ck-btn g" onclick="ckTestarNotif()">Testar</button></div>
+      </div>
+      <div class="ck-sec" id="cf-cal-sec">Calendário de matrícula</div>
+      <div class="ck-cfg">
+        <div class="ck-nota" id="cf-cal-nota">Datas lidas dos PDFs oficiais da SAA. Confira antes de o robô contar com elas.</div>
+        <select id="cf-cal-per" onchange="ckCalDet(this.value,1)" style="width:100%;border:1px solid var(--ck-ln);border-radius:8px;padding:7px 8px;font-size:13px;background:#fff;margin-top:6px"></select>
+        <div id="cf-cal-tab"></div>
+        <div id="cf-cal-prob"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button class="ck-btn" onclick="ckCalConfirmar()">✓ Conferi as datas</button>
+          <button class="ck-btn g" onclick="ckCalAtualizar()">↻ Buscar na SAA</button>
+          <a class="ck-btn g" id="cf-cal-ics" href="/calendario.ics" download style="text-decoration:none">📅 Exportar prazos (.ics)</a>
+        </div>
       </div>
       <div class="ck-sec">Período das turmas</div>
       <div class="ck-cfg"><label for="cf-per">Em qual semestre procurar turmas e vagas</label>
@@ -1293,6 +1438,11 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   </div>
 </div></div>
 
+<div id="ck-arr" onclick="if(event.target===this)ckArrFechar()"><div class="card">
+  <div class="tp"><h3 id="arr-tit">Arranjos</h3><span class="sub" id="arr-sub"></span><button class="fechar" onclick="ckArrFechar()">×</button></div>
+  <div class="corpo" id="arr-corpo"></div>
+</div></div>
+
 <div id="ck-modal"><div class="card">
   <button class="fechar" onclick="ckFecharModal()">×</button>
   <h3>Contas 🔒</h3>
@@ -1310,7 +1460,7 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
 <script>
 (function(){
   const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-  let ws, tarefas={}, contas={}, contaAtiva=null, saude={}, desejos={};
+  let ws, tarefas={}, contas={}, contaAtiva=null, saude={}, primeiraVez=true;
   let grafos=[], cursosUnb=[];
   const slugAtivo=new URLSearchParams(location.search).get('grafo')||'';
   const MODOS=[['avisar','👁 Monitorar e avisar'],['matricular','✅ Monitorar e matricular'],
@@ -1324,7 +1474,9 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
     const d=document.createElement('div'); d.className=c; d.textContent=(new Date()).toLocaleTimeString().slice(0,8)+'  '+m;
     el.appendChild(d); el.scrollTop=el.scrollHeight; while(el.children.length>250) el.removeChild(el.firstChild); }
   window.ckTab=t=>{ $$('.ck-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-    $$('.ck-pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); if(t==='hist') ckHist(); };
+    $$('.ck-pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+t)); if(t==='hist') ckHist();
+    if(t==='cfg') ckCalDet((calDet&&calDet.periodo)||(calSit&&calSit.periodo_matricula)||'');
+    if(t==='plan'&&!plano) envia({acao:'plano_estado'}); };
 
   function abrir(){ ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
     ws.onopen=()=>conn('on'); ws.onclose=()=>{conn('off');setTimeout(abrir,1500);}; ws.onerror=()=>conn('off');
@@ -1332,6 +1484,7 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   function envia(o){ if(ws&&ws.readyState===1) ws.send(JSON.stringify(o)); }
 
   function trata(m){
+    if(plTrata(m)) return;
     if(m.tipo==='ola_ok'){
       // antes de semear: o fluxograma usa estes dados no update()
       window.__ckPrevistas=m.previstas||[]; window.__ckGrupos=m.grupos_equivalencia||[];
@@ -1346,7 +1499,9 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
       const nf=m.notif||{}; $('#cf-toast').checked=nf.toast!==false;
       $('#cf-n').value=m.n_atuadores||3;
       grafos=m.grafos||[]; renderCursoSel();
-      render(); renderSaude(); renderAcc(); perSeq=-1; envia({acao:'periodos'});
+      render(); renderSaude(); renderAcc(); perSeq=-1; envia({acao:'periodos'}); envia({acao:'plano_estado'});
+      // fora da janela de matrícula o robô abre no planejamento (uma vez, ao carregar)
+      if(primeiraVez&&m.calendario&&m.calendario.modo==='planejamento') ckTab('plan'); primeiraVez=false;
     } else if(m.tipo==='tarefa'){ tarefas[m.tarefa.id]=m.tarefa; render(); }
     else if(m.tipo==='evento'){ log(m.nivel,m.msg); }
     else if(m.tipo==='vagas'){ selo(m.codigo,m.livres); }
@@ -1355,7 +1510,6 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
     else if(m.tipo==='catalogo'){ renderCat(m.resultados,m.termo); }
     else if(m.tipo==='turmas_materia'){ renderTurmas(m); }
     else if(m.tipo==='periodos'){ if(m.seq!=null){ if(m.seq<perSeq) return; perSeq=m.seq; } mostrarPeriodos(m.info); }
-    else if(m.tipo==='grade_otimizada'){ renderGrade(m); }
     else if(m.tipo==='historico'){ renderHist(m.eventos); }
     else if(m.tipo==='conta_trocada'){ contaAtiva=m.matricula; $('#ck-conta-nome').textContent=(contas[contaAtiva]?contas[contaAtiva].nome:m.matricula); }
     else if(m.tipo==='grafos'){ grafos=m.grafos||[]; renderCursoSel(); }
@@ -1370,6 +1524,9 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
     else if(m.tipo==='ementas_status'){ if(!m.feitas) log('info','baixando ementas do curso do SIGAA ('+(m.total||'?')+' fichas, ~1 por segundo)…'); }
     else if(m.tipo==='ementas_pronto'){ log('ok','ementas: '+m.baixadas+' baixada(s)'+(m.ja_tinha?(', '+m.ja_tinha+' já no cache'):'')+(m.falhas&&m.falhas.length?(' · falharam: '+m.falhas.join(', ')):'')); }
     else if(m.tipo==='ementas_erro'){ log('erro',m.msg||'falha ao baixar ementas'); }
+    else if(m.tipo==='calendario'){ calendario(m.situacao); if(calDet&&!calSujo&&$('#pane-cfg').classList.contains('on')) ckCalDet(calDet.periodo); }
+    else if(m.tipo==='calendario_detalhe'){ renderCalDet(m); }
+    else if(m.tipo==='alerta_prazo'){ const el=$('#ck-fase'); if(el&&el.animate){ el.animate([{transform:'scale(1)'},{transform:'scale(1.03)'},{transform:'scale(1)'}],{duration:600,iterations:3}); } }
     else if(m.tipo==='erro'){ log('erro',m.msg); }
   }
   function semear(m){ if(typeof state==='undefined'||typeof update!=='function')return;
@@ -1389,9 +1546,55 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
       +'<div class="ig-nota">se passar nas matérias em curso: '+f(x.percentual)+'%</div>'
       +(semCh.length?'<div class="ig-nota ig-av">'+semCh.length+' eletiva(s) sem carga horária conhecida ('+semCh.join(', ')+') contadas como 0h — o % real pode ser maior</div>':'')
       +(est?'<div class="ig-nota ig-av">estimativa: os requisitos deste curso no SIGAA não fecham com o total mínimo</div>':''); }
-  function calendario(c){ const el=$('#ck-cal'); const a=(c&&c.abertas||[])[0];
-    if(a){ let s=a.segundos_para_fim,d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60);
-      el.innerHTML=a.nome.replace('Matrícula ','Matr. ')+' fecha em <b>'+d+'d '+h+'h '+mi+'m</b>'; } else el.textContent='—'; }
+  // ---- calendário: modo do robô (planejamento x matrícula) e prazos
+  let calSit=null, calDet=null, calSujo=false;   // calSujo: há datas editadas e não confirmadas
+  document.addEventListener('input',e=>{ if(e.target&&e.target.closest&&e.target.closest('#cf-cal-tab')) calSujo=true; });
+  const TIPOS_MAT=['solicitacao','rematricula','extraordinaria'];
+  function calendario(c){ calSit=c||null; pintaFase(); if(plano) renderRoteiro(); }
+  function _falta(iso){ const s=Math.max(0,(new Date(iso)-new Date())/1000), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), mi=Math.floor(s%3600/60);
+    return d?d+'d '+h+'h':(h?h+'h '+String(mi).padStart(2,'0')+'m':mi+'m'); }
+  function _quando(iso){ const d=new Date(iso), D=['dom','seg','ter','qua','qui','sex','sáb'];
+    return D[d.getDay()]+' '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):''); }
+  function pintaFase(){ const el=$('#ck-fase'); if(!el) return; const c=calSit;
+    if(!c){ el.className='ck-fase nada'; el.innerHTML='<span class="md">?</span><span class="tx">sem calendário</span>'; return; }
+    const agora=new Date();
+    const ab=(c.abertas||[]).find(a=>TIPOS_MAT.includes(a.tipo)&&new Date(a.fim)>=agora);
+    const px=c.proxima_matricula&&new Date(c.proxima_matricula.inicio)>agora?c.proxima_matricula:null;
+    const conf=(c.conferir||[]).length?'<span class="cf">⚠ conferir datas</span>':'';
+    window.__ckModo=ab?'matricula':'planejamento';
+    if(ab){ el.className='ck-fase mat';
+      el.innerHTML='<span class="md">MATRÍCULA</span><span class="tx">'+esc(ab.nome)+' aberta · fecha em <b>'+_falta(ab.fim)+'</b></span>'+conf; }
+    else if(px){ el.className='ck-fase';
+      el.innerHTML='<span class="md">PLANEJAMENTO '+esc(px.periodo)+'</span><span class="tx" title="'+esc(px.nome+': '+_quando(px.inicio)+' até '+_quando(px.fim))+'">'
+        +esc(px.nome.replace(' '+px.periodo,''))+' abre em <b>'+_falta(px.inicio)+'</b> · '+_quando(px.inicio)+'</span>'+conf; }
+    else { el.className='ck-fase nada';
+      el.innerHTML='<span class="md">PLANEJAMENTO</span><span class="tx">'+esc(c.aviso||c.fase||'sem prazos à vista')+'</span>'+conf; } }
+  setInterval(pintaFase, 30000);
+  setInterval(()=>envia({acao:'calendario_situacao'}), 600000);
+  window.ckCalAbrir=()=>{ ckTab('cfg'); const s=$('#cf-cal-sec'); if(s) s.scrollIntoView({block:'start'}); };
+  window.ckCalDet=(per,trocou)=>{ if(trocou) calSujo=false; envia({acao:'calendario_detalhe',periodo:per||''}); };
+  function renderCalDet(m){
+    // não apaga o que você está editando: só redesenha a tabela depois de confirmar ou trocar de semestre
+    if(calSujo&&calDet&&m.periodo===calDet.periodo) return;
+    calSujo=false; calDet=m; const sel=$('#cf-cal-per'); if(!sel) return;
+    const pers=(m.periodos||[]).slice().reverse();
+    sel.innerHTML=pers.map(p=>'<option value="'+p+'"'+(p===m.periodo?' selected':'')+'>'+p+'</option>').join('')||'<option>nenhum</option>';
+    const cal=m.cal, tab=$('#cf-cal-tab'), pr=$('#cf-cal-prob'), nota=$('#cf-cal-nota');
+    const ics=$('#cf-cal-ics'); if(ics) ics.href='/calendario.ics'+(m.periodo?'?periodo='+encodeURIComponent(m.periodo):'');
+    if(!cal){ tab.innerHTML='<div class="ck-vazio" style="grid-column:1/-1">sem calendário de '+esc(m.periodo||'?')+' — clique em Buscar na SAA</div>'; pr.innerHTML=''; return; }
+    const T=m.tipos||{}, f=v=>v?v.slice(0,16):'';
+    tab.innerHTML='<span class="h">fase</span><span class="h">início</span><span class="h">fim</span>'
+      +(cal.janelas||[]).map((j,i)=>'<span class="'+(TIPOS_MAT.includes(j.tipo)?'mt':'')+'" title="'+esc((T[j.tipo]||[])[1]||'')+'">'+esc((T[j.tipo]||[j.tipo])[0])+'</span>'
+        +'<input type="datetime-local" data-i="'+i+'" data-c="inicio" value="'+f(j.inicio)+'">'
+        +'<input type="datetime-local" data-i="'+i+'" data-c="fim" value="'+f(j.fim)+'">').join('');
+    const fontes=(cal.fontes||[]).map(x=>x.nome).join(', ');
+    nota.innerHTML=(cal.conferido?'<span class="ck-cal-ok">✓ conferido</span>':'<span class="ck-cal-pend">⚠ ainda não conferido</span>')
+      +' · fonte: '+esc(fontes||'preenchido à mão')+(cal.fonte_manual?' (com correção sua)':'');
+    pr.innerHTML=(cal.problemas||[]).length?'<div class="ck-cal-prob">Atenção na leitura do PDF: '+cal.problemas.map(esc).join('; ')+'</div>':''; }
+  window.ckCalConfirmar=()=>{ if(!calDet||!calDet.cal) return; const jan=(calDet.cal.janelas||[]).map(j=>({...j}));
+    $$('#cf-cal-tab input').forEach(inp=>{ const j=jan[+inp.dataset.i]; if(j) j[inp.dataset.c]=inp.value||null; });
+    calSujo=false; envia({acao:'calendario_confirmar',periodo:calDet.periodo,janelas:jan}); };
+  window.ckCalAtualizar=()=>{ envia({acao:'calendario_atualizar'}); log('info','conferindo o calendário na página da SAA…'); };
 
   const ATIVAS=['vigiando','alerta','na_fila','executando'];
   function render(){
@@ -1431,7 +1634,10 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   function selo(cod,liv){ if(typeof nodeSel==='undefined')return; nodeSel.filter(d=>d.id===cod).each(function(){
       const g=d3.select(this); g.selectAll('.ck-selo').remove(); g.append('text').attr('class','ck-selo').attr('x',10).attr('y',72)
         .style('fill',liv>0?'#15803d':'#b23b3b').text(liv>0?(liv+' vaga'+(liv>1?'s':'')):'lotada'); }); }
-  function esc(s){ const d=document.createElement('div'); d.textContent=(s==null?'':s); return d.innerHTML; }
+  function esc(s){ const d=document.createElement('div'); d.textContent=(s==null?'':s);
+    return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  // argumento de onclick="f(...)": literal JS (JSON) escapado para atributo entre aspas duplas
+  function jsArg(s){ return esc(JSON.stringify(String(s==null?'':s))); }
   function renderCat(res,t){ const b=$('#ck-catalogo'); if(!res.length){ b.innerHTML='<div class="ck-vazio">nada para "'+esc(t)+'"</div>'; return; }
     b.innerHTML=res.slice(0,12).map(r=>'<div onclick="ckAbrirComp(\''+esc(r.codigo)+'\')"><span class="c">'+esc(r.codigo)+'</span><span>'+esc(r.nome)+'</span></div>').join(''); }
 
@@ -1464,7 +1670,7 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
     const box=document.createElement('div'); box.id='ck-acoes';
     box.innerHTML='<h4>Robô — '+d.id+'</h4>'
       +'<div class="row"><button class="ck-btn" onclick="ckMateria(\''+d.id+'\')">🔎 Ver turmas &amp; criar automação</button>'
-      +'<button class="ck-btn g" onclick="ckDesejoDe(\''+d.id+'\')">+ ao otimizador</button></div>'
+      +'<button class="ck-btn g" onclick="ckPlNoPlano('+jsArg(d.id)+')">📋 + ao planejamento</button></div>'
       +'<div class="hint">Consulta as turmas e vagas ao vivo; você escolhe a turma e o modo.</div>';
     dep.parentElement.after(box); }; }
 
@@ -1529,24 +1735,251 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
       ?('Executar a TROCA agora? Larga '+t.detalhe.larga_codigo+' T'+t.detalhe.larga_turma+' e entra '+t.codigo+' T'+(t.turmas||[]).join('/')+(t.periodo?(' ('+t.periodo+')'):'')+'. Irreversível.')
       :('Matricular AGORA em '+t.codigo+' T'+(t.turmas||[]).join('/')+(t.periodo?(' ('+t.periodo+')'):'')+'? Irreversível.'); if(confirm(msg)) envia({acao:'executar',id}); };
 
-  // otimizador
-  window.ckDesejoDe=cod=>{ desejos[cod]=desejos[cod]||{prioridade:2}; renderDesejos(); ckTab('otim'); };
-  window.ckAddDesejo=()=>{ const c=($('#ck-add-des').value||'').trim().toUpperCase(); if(c){ desejos[c]={prioridade:2}; $('#ck-add-des').value=''; renderDesejos(); } };
-  function renderDesejos(){ const box=$('#ck-desejos'); const ids=Object.keys(desejos);
-    if(!ids.length){ box.innerHTML='<div class="ck-vazio">nenhum desejo. adicione matérias.</div>'; return; }
-    box.innerHTML=ids.map(c=>'<div class="ck-des"><span class="cod">'+c+'</span>prioridade '
-      +'<select onchange="desejos[\''+c+'\'].prioridade=+this.value"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select>'
-      +'<button class="rm" onclick="ckRmDesejo(\''+c+'\')">✕</button></div>').join(''); }
-  window.ckRmDesejo=c=>{ delete desejos[c]; renderDesejos(); };
-  window.ckOtimizar=()=>{ const d=Object.entries(desejos).map(([codigo,x])=>({codigo,prioridade:x.prioridade}));
-    if(!d.length){ alert('adicione ao menos uma matéria'); return; } $('#ck-grade').innerHTML='<div class="ck-vazio">buscando turmas e montando…</div>'; envia({acao:'otimizar',desejos:d}); };
-  function renderGrade(m){ const box=$('#ck-grade'); let h='<div class="ck-sec">Grade sugerida'+(m.periodo?(' — '+esc(m.periodo)):'')+'</div>'; window.__gradePer=m.periodo||null;
-    if(!m.escolhidas.length){ h+='<div class="ck-vazio">nenhuma combinação viável.</div>'; }
-    m.escolhidas.forEach(e=>{ h+='<div class="ck-esc"><span class="cod">'+e.codigo+' T'+e.turma+'</span> — '+esc(e.humano)+' · '+e.vagas+' vaga(s)'+(e.docente?(' · '+esc(e.docente)):'')+'</div>'; });
-    if(m.fora&&m.fora.length){ h+='<div class="ck-sec">Ficaram de fora</div>'; m.fora.forEach(c=>{ h+='<div class="ck-out"><b>'+c+'</b>: '+esc((m.motivo_fora||{})[c]||'')+'</div>'; }); }
-    if(m.escolhidas.length){ h+='<button class="ck-btn" style="width:100%;margin-top:8px" onclick="ckVigiarGrade()">👁 vigiar todas as escolhidas</button>'; window.__grade=m.escolhidas; }
-    box.innerHTML=h; }
-  window.ckVigiarGrade=()=>{ (window.__grade||[]).forEach(e=>{ const d={modo:'avisar',codigo:e.codigo,turmas:[e.turma]}; if(window.__gradePer) d.periodo=window.__gradePer; envia({acao:'criar_tarefa',dados:d}); }); log('info','vigiando a grade sugerida'); ckTab('auto'); };
+  // ===================== PLANEJAR =====================
+  // `plano`: o que está salvo no servidor (plano_estado). `plRes`: a última
+  // montagem (turmas de cada matéria + arranjos). Toda edição grava na hora e
+  // pede uma montagem nova (as turmas ficam 10 min em cache no servidor).
+  let plano=null, plRes=null, plReq=0, plEspera=0, plSug=null, plTimer=null, plPlanejadas=new Set();
+  const plAbertas=new Set(), PL_COD=/^[A-Z]{2,5}\d{3,5}$/, PL_PART=new Set(['de','da','do','das','dos','e','d']);
+  const PL_TURNO={M:'manhã',T:'tarde',N:'noite'};
+  function plNorm(s){ return String(s||'').replace(/\(\s*\d+\s*h\s*\)/gi,' ').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
+  function plTok(s){ return new Set(plNorm(s).split(' ').filter(t=>t&&!PL_PART.has(t))); }
+  function plCasa(marcado,doc){ const a=plTok(marcado), b=plTok(doc); if(!a.size||!b.size) return false;   // = docentes.casa
+    if(a.size===b.size&&[...a].every(t=>b.has(t))) return true; return a.size>=2&&[...a].every(t=>b.has(t)); }
+  function plNivel(doc){ let pior=null; ((plano&&plano.professores)||[]).forEach(p=>{ if(plCasa(p.nome,doc)){ if(p.nivel==='vetar') pior='vetar'; else if(!pior) pior='evitar'; } }); return pior; }
+  function plMat(cod){ return plano?plano.estado.materias.find(m=>m.codigo===cod):null; }
+  function plInfo(cod){ return plRes&&plRes.materias?plRes.materias[cod]:null; }
+  function plNome(cod){ const i=plInfo(cod); if(i&&i.nome) return i.nome;
+    if(plano&&plano.nomes&&plano.nomes[cod]) return plano.nomes[cod];
+    const d=(typeof byId!=='undefined'&&byId.get)?byId.get(cod):null; return d?d.name:''; }
+  function plSalvar(parcial){ if(!plano) return; envia({acao:'plano_salvar',periodo:plano.periodo,parcial}); plAgendar(); }
+  function plSalvarMats(){ plSalvar({materias:plano.estado.materias}); renderPlano(); }
+  function plAgendar(){ clearTimeout(plTimer); plTimer=setTimeout(()=>plPedir(),700); }
+  function plPedir(){ if(!plano||!plano.estado.materias.length) return; plEspera=++plReq;
+    envia({acao:'plano_montar',periodo:plano.periodo,req:plReq}); renderPlano(); }
+  window.ckPlCarregar=()=>envia({acao:'plano_estado'});
+
+  function plSelo(m){ const i=plInfo(m.codigo);
+    if(!i) return ['s-nd', plEspera?'buscando…':'—'];
+    if(i.bloqueio){ const b=i.bloqueio;
+      return ['s-bl', /pré-requisito/.test(b)?'falta pré-requisito':/já tem/.test(b)?'já cumprida':/cursando/.test(b)?'em curso':/unidade/.test(b)?'código?':'bloqueada']; }
+    if(!i.consulta_ok) return ['s-bl','consulta falhou'];
+    if(!i.turmas.length) return ['s-bl','sem oferta'];
+    if(m.travada) return ['s-tv','🔒 T'+m.travada];
+    if(i.coreqs&&i.coreqs.length) return ['s-av','exige '+i.coreqs.join(', ')];
+    if(i.avisos.some(a=>/condicional/.test(a))) return ['s-av','condicional'];
+    if(i.avisos.some(a=>/equivalência/.test(a))) return ['s-av','por equivalência'];
+    const livres=i.turmas.filter(t=>!(m.excluidas||[]).includes(t.turma)&&!t.proibido&&t.prof!=='vetar').length;
+    return livres?['s-ok',livres+(livres>1?' turmas':' turma')]:['s-bl','nenhuma turma serve']; }
+
+  function renderPlano(){ if(!plano) return; const e=plano.estado;
+    const nAr=plRes&&plRes.resultado?plRes.resultado.arranjos.length:null;
+    $('#pl-top').innerHTML='<span>Planejando <b>'+esc(plano.periodo)+'</b>'+(plano.futuro?' · vigente '+esc(plano.vigente):'')+'</span><span class="sp"></span>'
+      +(plEspera?'<span class="pl-ld">buscando turmas…</span>':(nAr!=null?'<span>'+nAr+' arranjo(s)</span>':''));
+    renderRoteiro();
+    // em curso
+    $('#pl-cur-sec').style.display=(plano.cursando||[]).length?'':'none';
+    $('#pl-cur').innerHTML=(plano.cursando||[]).map(c=>'<span class="pl-chip'+(c.vou_passar?'':' off')+'" title="'+esc(c.nome)+(c.vou_passar?' — conta como cumprida em '+esc(plano.periodo):' — NÃO conta (você acha que vai perder)')+'" onclick="ckPlVou('+jsArg(c.codigo)+')">'+(c.vou_passar?'☑':'☐')+' <span class="cod">'+esc(c.codigo)+'</span></span>').join('');
+    // matérias
+    const ch=e.materias.reduce((s,m)=>{ const i=plInfo(m.codigo); return s+(i&&!i.bloqueio?(i.ch||0):0); },0);
+    $('#pl-mats-t').textContent='Matérias que quero cursar'+(e.materias.length?' ('+e.materias.length+(ch?' · até '+ch+'h':'')+')':'');
+    $('#pl-mats').innerHTML=e.materias.length?e.materias.map(plRenderMat).join('')
+      :'<div class="ck-vazio">Nenhuma ainda. Adicione pelo código, por "+ sugeridas", pelo cartão da matéria no fluxograma ou selecionando cards no fluxograma.</div>';
+    // planos salvos
+    const ps=Object.values(e.planos||{}).sort((a,b)=>a.nome.localeCompare(b.nome));
+    $('#pl-planos').innerHTML=ps.length?ps.map(plRenderPlano).join('')
+      :'<div class="ck-vazio">Monte os arranjos e salve o melhor como Plano A (e um B de reserva).</div>';
+    renderPrefs(); renderProfs(); }
+
+  function plRenderMat(m){ const i=plInfo(m.codigo), [cls,txt]=plSelo(m), cod=m.codigo, ab=plAbertas.has(cod);
+    let h='<div class="pl-mat'+(ab?' open':'')+(i&&i.bloqueio?' bl':'')+'"><div class="hd" onclick="ckPlAbre('+jsArg(cod)+')">'
+      +'<span class="seta">▶</span><span class="cod">'+esc(cod)+'</span><span class="nm" title="'+esc(plNome(cod))+'">'+esc(plNome(cod))+'</span>'
+      +'<span class="pl-selo '+cls+'">'+esc(txt)+'</span>'
+      +'<span onclick="event.stopPropagation()" title="peso: quanto você quer esta matéria">'+[1,2,3].map(n=>'<button class="pl-star'+(m.peso>=n?' on':'')+'" onclick="ckPlPeso('+jsArg(cod)+','+n+')">★</button>').join('')+'</span>'
+      +'<button class="pl-pre'+(m.preciso?' on':'')+'" title="preciso: tem de entrar em qualquer arranjo" onclick="event.stopPropagation();ckPlPreciso(\''+cod+'\')">preciso</button>'
+      +'<button class="pl-x" title="tirar do plano" onclick="event.stopPropagation();ckPlRm(\''+cod+'\')">✕</button></div>';
+    h+='<div class="bd">';
+    if(!i){ h+='<div class="pl-ld">'+(plEspera?'buscando as turmas…':'monte os arranjos para ver as turmas')+'</div>'; return h+'</div></div>'; }
+    h+='<div class="ck-nota" style="margin:0 0 4px">'+(i.ch?i.ch+'h · ':'')+esc(i.tipo||'')+(i.nivel?' · '+i.nivel+'º semestre do fluxo':'')+'</div>';
+    if(i.bloqueio) h+='<div class="pl-bl">⛔ '+esc(i.bloqueio)+'</div>';
+    if(i.coreqs&&i.coreqs.length) h+='<div class="pl-av">🔗 co-requisito: '+esc(i.coreqs.join(', '))+' tem de entrar no mesmo arranjo'+(i.coreqs.some(c=>!plMat(c))?' — adicione ao plano':'')+'</div>';
+    (i.avisos||[]).forEach(a=>{ h+='<div class="pl-av">⚠ '+esc(a)+'</div>'; });
+    if(!i.consulta_ok) h+='<div class="pl-bl">o SIGAA não respondeu à consulta de turmas — tente montar de novo</div>';
+    else if(!i.turmas.length) h+='<div class="ck-vazio">nenhuma turma publicada em '+esc(plano.periodo)+'</div>';
+    i.turmas.forEach(t=>{ const ex=(m.excluidas||[]).includes(t.turma), tv=m.travada===t.turma;
+      h+='<div class="pl-tr'+(ex?' ex':'')+(tv?' tv':'')+(t.proibido?' pr':'')+'"><span class="tn">T'+esc(t.turma)+'</span>'
+        +'<span><span class="hr">'+esc(t.humano||t.horario||'sem horário')+'</span>'+(t.ofertadas!=null?' <span class="of">· '+t.ofertadas+' vagas</span>':'')
+        +(t.proibido?' <span class="of" style="color:#b91c1c">· horário proibido</span>':'')+'</span>'
+        +'<span class="acts"><button class="'+(tv?'on':'')+'" title="travar: só esta turma (vence o veto)" onclick="ckPlTrava('+jsArg(cod)+','+jsArg(t.turma)+')">🔒</button>'
+        +'<button class="'+(ex?'on':'')+'" title="excluir esta turma" onclick="ckPlExclui('+jsArg(cod)+','+jsArg(t.turma)+')">✕</button></span>'
+        +'<span class="docs">'+(t.docentes.length?t.docentes.map(d=>{ const n=plNivel(d);
+          return '<span class="pl-doc'+(n?' '+n:'')+'" title="clique: '+(n==='vetar'?'desmarcar':n==='evitar'?'vetar':'evitar')+'" data-doc="'+esc(d)+'" onclick="ckPlDoc(this.dataset.doc)">'+esc(d)+'</span>'; }).join('')
+          :'<span class="of">professor a definir</span>')+'</span></div>'; });
+    return h+'</div></div>'; }
+
+  function plOrdem(ts){ return [...ts].sort((a,b)=>((a.tipo!=='obrigatoria')-(b.tipo!=='obrigatoria'))||String(a.codigo).localeCompare(b.codigo)); }
+  function plRenderPlano(p){ const arm=plano.estado.armado&&plano.estado.armado.nome===p.nome;
+    return '<div class="pl-plano'+(arm?' arm':'')+'"><div class="tt"><b>Plano '+esc(p.nome)+'</b>'
+      +'<span class="ck-nota" style="margin:0">'+(p.ch||0)+'h · '+((p.dias||[]).join('/')||'—')+'</span><span class="sp"></span>'
+      +(arm?'<span class="pl-selo s-bl">ARMADO</span>':'')+'</div>'
+      +'<div class="ls">'+plOrdem(p.turmas||[]).map(t=>esc(t.codigo)+' T'+esc(t.turma)+((t.reservas||[]).length?'<span style="color:#0f766e"> (+'+t.reservas.map(r=>'T'+esc(r.turma)).join(' ')+')</span>':'')).join(' · ')+'</div>'
+      +'<div class="row"><button onclick="ckPlVer('+jsArg(p.nome)+')">ver grade</button><button onclick="ckPlDestacarPlano('+jsArg(p.nome)+')">destacar no fluxograma</button>'
+      +(arm?'<button class="arm on" onclick="ckPlDesarmar()">desarmar</button>':'<button class="arm" onclick="ckPlArmar('+jsArg(p.nome)+')">armar p/ extraordinária</button>')
+      +'<button onclick="ckPlRemover('+jsArg(p.nome)+')" title="apagar este plano">✕</button></div></div>'; }
+
+  function renderRoteiro(){ const box=$('#pl-rot'); if(!plano){ box.innerHTML=''; return; }
+    const e=plano.estado, c=calSit||{}, agora=new Date();
+    const p=(e.armado&&e.planos[e.armado.nome])||e.planos.A||Object.values(e.planos||{})[0];
+    const et=(c.periodo_matricula===plano.periodo?(c.etapas||[]):[]);
+    const ab=et.find(j=>TIPOS_MAT.includes(j.tipo)&&new Date(j.inicio)<=agora&&new Date(j.fim)>=agora);
+    const px=et.find(j=>TIPOS_MAT.includes(j.tipo)&&new Date(j.inicio)>agora);
+    const extra=et.find(j=>j.tipo==='extraordinaria');
+    let h='';
+    if(ab) h+='<b>'+esc(ab.nome)+' ABERTA</b> — fecha em '+_falta(ab.fim)+' ('+_quando(ab.fim)+').';
+    else if(px) h+='Próximo prazo: <b>'+esc(px.nome.replace(' '+plano.periodo,''))+'</b> abre '+_quando(px.inicio)+' (em '+_falta(px.inicio)+').';
+    else if(!et.length) h+='Calendário de matrícula de '+esc(plano.periodo)+' ainda não importado.';
+    if(p){ const etapa=ab||px;
+      if(etapa&&etapa.tipo!=='extraordinaria') h+='<br>'+(ab?'Peça no SIGAA agora, nesta ordem':'Na '+esc(etapa.nome.replace(' '+plano.periodo,''))+', peça no SIGAA')+' (Plano '+esc(p.nome)+'):';
+      else h+='<br>Plano '+esc(p.nome)+':';
+      h+='<ol>'+plOrdem(p.turmas||[]).map(t=>'<li><span class="cod">'+esc(t.codigo)+' T'+esc(t.turma)+'</span> '+esc(t.humano||'')+(t.tipo&&t.tipo!=='obrigatoria'?' <i>('+esc(t.tipo)+')</i>':'')+'</li>').join('')+'</ol>'; }
+    if(extra){ h+=e.armado?'Plano '+esc(e.armado.nome)+' <b>armado</b>: na abertura da extraordinária ('+_quando(extra.inicio)+') o robô cria as automações e matricula sozinho, com as reservas.'
+      :'Extraordinária: '+_quando(extra.inicio)+'. Arme um plano para o robô matricular sozinho na abertura.';
+      if(!extra.conferido) h+=' <span class="ck-cal-pend">⚠ confira as datas na Config — sem isso o robô não executa.</span>'; }
+    h+='<div class="row">'+((ab||px)&&p?'<button class="ck-btn g" onclick="ckSigaa()">abrir SIGAA</button>':'')+'</div>';
+    box.className='pl-rot'+(e.armado?' arm':''); box.innerHTML=h; }
+
+  function renderPrefs(){ const p=plano.estado.prefs;
+    const seg=k=>'<span class="pl-seg"><span>'+PL_TURNO[k]+'</span>'+[[1,'prefiro'],[0,'tanto faz'],[-1,'evito']].map(([v,l])=>'<button class="'+((p.turnos[k]||0)===v?'on':'')+'" onclick="ckPlTurno('+jsArg(k)+','+v+')">'+l+'</button>').join('')+'</span>';
+    $('#pl-pref').innerHTML='<span class="k">Turnos</span><span>'+seg('M')+seg('T')+seg('N')+'</span>'
+      +'<span class="k">Menos dias no campus</span><span><input type="range" min="0" max="3" step="0.5" value="'+p.peso_dias+'" onchange="ckPlPref(\'peso_dias\',+this.value)"> <span class="ck-nota" style="display:inline">'+(p.peso_dias==0?'não importa':p.peso_dias<1?'pouco':p.peso_dias<=1?'normal':p.peso_dias<=2?'muito':'máximo')+'</span></span>'
+      +'<span class="k">Carga horária</span><span>mín <input type="number" min="0" step="15" value="'+(p.ch_min==null?'':p.ch_min)+'" placeholder="—" onchange="ckPlPref(\'ch_min\',this.value)"> máx <input type="number" min="15" step="15" value="'+(p.ch_max==null?'':p.ch_max)+'" placeholder="—" onchange="ckPlPref(\'ch_max\',this.value)"></span>'; }
+  function renderProfs(){ const l=(plano&&plano.professores)||[];
+    $('#pl-profs').innerHTML=l.length?l.map((p,i)=>'<div class="pl-prof"><b title="'+esc(p.nome)+'">'+esc(p.nome)+'</b>'
+      +'<span class="pl-seg">'+['vetar','evitar'].map(n=>'<button class="'+(p.nivel===n?'on':'')+'" onclick="ckPlProfNivel('+i+','+jsArg(n)+')">'+n+'</button>').join('')+'</span>'
+      +'<button class="pl-x" onclick="ckPlProfRm('+i+')">✕</button></div>').join('')
+      :'<div class="ck-vazio">ninguém marcado.</div>';
+    const docs=(plRes&&plRes.docentes_oferta)||[];
+    $('#pl-dl-doc').innerHTML=docs.map(d=>'<option value="'+esc(d)+'">').join(''); }
+  function plDatalist(){ if(typeof courseData==='undefined') return;
+    $('#pl-dl').innerHTML=courseData.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>').join(''); }
+
+  // --- ações do painel
+  window.ckPlAbre=cod=>{ plAbertas.has(cod)?plAbertas.delete(cod):plAbertas.add(cod); renderPlano(); };
+  window.ckPlVou=cod=>{ const c=(plano.cursando||[]).find(x=>x.codigo===cod); if(!c) return; c.vou_passar=!c.vou_passar;
+    const vp={}; plano.cursando.forEach(x=>vp[x.codigo]=x.vou_passar); plano.estado.vou_passar=vp; plSalvar({vou_passar:vp}); renderPlano(); };
+  window.ckPlPeso=(cod,n)=>{ const m=plMat(cod); if(m){ m.peso=n; plSalvarMats(); } };
+  window.ckPlPreciso=cod=>{ const m=plMat(cod); if(m){ m.preciso=!m.preciso; plSalvarMats(); } };
+  window.ckPlRm=cod=>{ plano.estado.materias=plano.estado.materias.filter(m=>m.codigo!==cod); plAbertas.delete(cod); plSalvarMats(); };
+  window.ckPlTrava=(cod,t)=>{ const m=plMat(cod); if(!m) return; m.travada=m.travada===t?null:t;
+    if(m.travada) m.excluidas=(m.excluidas||[]).filter(x=>x!==t); plSalvarMats(); };
+  window.ckPlExclui=(cod,t)=>{ const m=plMat(cod); if(!m) return; const ex=new Set(m.excluidas||[]);
+    ex.has(t)?ex.delete(t):ex.add(t); m.excluidas=[...ex]; if(m.travada===t) m.travada=null; plSalvarMats(); };
+  function plAdd(cods){ if(!plano) return 0; let n=0;
+    cods.forEach(c=>{ c=String(c||'').trim().toUpperCase(); if(PL_COD.test(c)&&!plMat(c)){ plano.estado.materias.push({codigo:c,peso:2,preciso:false,travada:null,excluidas:[]}); plAbertas.add(c); n++; } });
+    if(n) plSalvarMats(); return n; }
+  window.ckPlAdd=()=>{ const v=($('#pl-cod').value||'').trim().toUpperCase().split(/\s+/)[0];
+    if(!PL_COD.test(v)){ alert('Digite o código da matéria (ex.: ENE0304).'); return; }
+    if(!plAdd([v])) log('info',v+' já está no plano'); $('#pl-cod').value=''; };
+  let plPend=[];       // pedidos de "+ ao plano" antes de o estado chegar
+  window.ckPlNoPlano=cods=>{ cods=[].concat(cods); ckTab('plan');
+    if(!plano){ plPend.push(...cods); envia({acao:'plano_estado'}); return; }
+    const n=plAdd(cods); log(n?'ok':'info',n?(n+' matéria(s) no planejamento de '+plano.periodo):(cods.join(', ')+' já estava(m) no plano')); };
+  window.ckPlSugerir=()=>{ $('#pl-sug').innerHTML='<div class="pl-ld">procurando matérias que você já pode cursar e que têm oferta…</div>'; envia({acao:'plano_sugerir'}); };
+  function renderSug(m){ plSug=m.lista||[]; const box=$('#pl-sug');
+    const vis=plSug.filter(s=>!plMat(s.codigo));
+    if(!vis.length){ box.innerHTML='<div class="ck-vazio">nenhuma sugestão nova.</div>'; return; }
+    box.innerHTML='<div class="pl-sug">'+vis.slice(0,40).map(s=>'<div class="'+(s.ofertada===false?'no':'')+'"><span class="cod">'+esc(s.codigo)+'</span><span class="nm" title="'+esc(s.nome)+'">'+esc(s.nome)+'</span>'
+      +'<span class="pl-selo '+(s.ofertada?'s-ok':s.ofertada===false?'s-nd':'s-av')+'">'+(s.ofertada?'ofertada':s.ofertada===false?'sem oferta':'?')+'</span>'
+      +(s.tipo!=='obrigatoria'?'<span class="ck-nota" style="margin:0">'+esc(s.tipo)+'</span>':(s.nivel?'<span class="ck-nota" style="margin:0">'+s.nivel+'º</span>':''))
+      +(s.avisos.length?'<span title="'+esc(s.avisos.join('; '))+'">⚠</span>':'')
+      +'<button onclick="ckPlSugAdd('+jsArg(s.codigo)+')">+</button></div>').join('')+'</div>'
+      +'<div class="ck-nota">'+vis.length+' sugestão(ões); obrigatórias primeiro, pelo semestre do fluxo. <a style="cursor:pointer;text-decoration:underline" onclick="ckPlSugFechar()">fechar</a></div>'; }
+  window.ckPlSugFechar=()=>{ $('#pl-sug').innerHTML=''; };
+  window.ckPlSugAdd=cod=>{ plAdd([cod]); if(plSug) renderSug({lista:plSug}); };
+  window.ckPlTurno=(k,v)=>{ plano.estado.prefs.turnos[k]=v; plSalvar({prefs:plano.estado.prefs}); renderPrefs(); };
+  window.ckPlPref=(k,v)=>{ const p=plano.estado.prefs; if(k==='peso_dias') p[k]=v; else { const n=parseInt(v,10); p[k]=isNaN(n)?null:n; }
+    plSalvar({prefs:p}); renderPrefs(); };
+  function plProfSalvar(l){ plano.professores=l; envia({acao:'prof_salvar',lista:l}); renderPlano(); plAgendar(); }
+  window.ckPlDoc=nome=>{ const l=(plano.professores||[]).slice(); const i=l.findIndex(p=>plCasa(p.nome,nome));
+    if(i<0) l.push({nome,nivel:'evitar'}); else if(l[i].nivel==='evitar') l[i]={...l[i],nivel:'vetar'}; else l.splice(i,1);
+    plProfSalvar(l); };
+  window.ckPlProfAdd=()=>{ const n=($('#pl-prof-n').value||'').trim(); if(plNorm(n).length<3){ alert('Digite o nome do professor.'); return; }
+    const l=(plano.professores||[]).filter(p=>plNorm(p.nome)!==plNorm(n)); l.push({nome:n,nivel:$('#pl-prof-l').value}); $('#pl-prof-n').value=''; plProfSalvar(l); };
+  window.ckPlProfNivel=(i,n)=>{ const l=plano.professores.slice(); l[i]={...l[i],nivel:n}; plProfSalvar(l); };
+  window.ckPlProfRm=i=>{ const l=plano.professores.slice(); l.splice(i,1); plProfSalvar(l); };
+
+  // --- janela dos arranjos
+  let plArrModo=null;     // 'arr' (montagem) | {plano:'A'}
+  window.ckArrFechar=()=>{ $('#ck-arr').classList.remove('open'); plArrModo=null; };
+  window.ckPlMontar=()=>{ if(!plano||!plano.estado.materias.length){ alert('Adicione as matérias que quer cursar.'); return; }
+    plArrModo='arr'; $('#ck-arr').classList.add('open'); plPedir(); renderArr(); };
+  function plItens(ts){ return ts.map(t=>({cod:t.codigo,turma:t.turma,horario:t.horario,local:t.local})); }
+  function renderArr(){ if(!plArrModo) return; const corpo=$('#arr-corpo');
+    if(plArrModo!=='arr'){ const p=plano&&plano.estado.planos[plArrModo.plano]; if(!p){ ckArrFechar(); return; }
+      $('#arr-tit').textContent='Plano '+p.nome; $('#arr-sub').textContent=(p.ch||0)+'h · '+((p.dias||[]).join('/')||'—')+' · salvo '+String(p.salvo_em||'').replace('T',' ').slice(0,16);
+      corpo.innerHTML='<div class="arr-grid"><div class="arr">'+renderSemana(plItens(p.turmas||[]))+plLista(p.turmas||[])
+        +((p.avisos||[]).length?'<details open><summary>'+p.avisos.length+' aviso(s)</summary><ul>'+p.avisos.map(a=>'<li>'+esc(a)+'</li>').join('')+'</ul></details>':'')+'</div></div>'; return; }
+    $('#arr-tit').textContent='Arranjos — '+(plano?plano.periodo:'');
+    if(plEspera||!plRes){ $('#arr-sub').textContent='buscando as turmas no SIGAA e montando…'; corpo.innerHTML='<div class="pl-ld" style="padding:30px;text-align:center">⏳ buscando as turmas de cada matéria (a primeira vez demora uns 15 s)…</div>'; return; }
+    const r=plRes.resultado; const ars=r.arranjos||[];
+    $('#arr-sub').textContent=ars.length+' arranjo(s), do melhor para o pior · '+(plRes.futuro?'contando como cumpridas as em curso marcadas "vou passar"':'semestre vigente');
+    let h='';
+    const fora=Object.entries(r.fora||{});
+    if((r.erros||[]).length||fora.length||(r.incompativeis||[]).length||r.truncado){ h+='<div class="arr-diag">';
+      (r.erros||[]).forEach(x=>{ h+='<div class="er">⛔ '+esc(x)+'</div>'; });
+      fora.forEach(([c,x])=>{ h+='<div class="fo">○ <b>'+esc(c)+'</b> fica fora: '+esc(x)+'</div>'; });
+      (r.incompativeis||[]).forEach(par=>{ h+='<div class="ic">⇄ <b>'+esc(par[0])+'</b> e <b>'+esc(par[1])+'</b> nunca cabem juntas (todas as turmas chocam)</div>'; });
+      if(r.truncado) h+='<div class="ic">a busca parou no limite — pode haver arranjos melhores; tire matérias ou trave turmas.</div>';
+      h+='</div>'; }
+    if(!ars.length){ corpo.innerHTML=h+'<div class="ck-vazio" style="padding:20px">Nenhum arranjo possível com essas regras.</div>'; return; }
+    const letras=['A','B','C'];
+    h+='<div class="arr-grid">'+ars.map((a,i)=>{ const g=a.ganho;
+      return '<div class="arr'+(i===0?' melhor':'')+'"><div class="h"><span class="n">#'+(i+1)+'</span>'+(i===0?'<span class="tag">melhor</span>':'')
+        +'<span class="ck-nota" style="margin:0">'+a.materias.length+' matérias</span></div>'
+        +'<div class="kpis"><span><b>'+a.n_dias+'</b> dias ('+esc(a.dias.join('/'))+')</span><span><b>'+a.ch+'</b>h</span>'
+        +(g?'<span><b>+'+g.pp+'</b> pp → '+g.percentual+'%</span>':'')
+        +'<span title="aulas por turno">'+['M','T','N'].filter(k=>a.turnos[k]).map(k=>k+' '+a.turnos[k]).join(' · ')+'</span></div>'
+        +renderSemana(plItens(a.turmas),{mini:true})+plLista(a.turmas)
+        +((a.sem||[]).length?'<div class="sem">fora deste: '+esc(a.sem.join(', '))+'</div>':'')
+        +((a.avisos||[]).length?'<details><summary>'+a.avisos.length+' aviso(s)</summary><ul>'+a.avisos.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></details>':'')
+        +'<div class="acts">'+letras.map(L=>'<button onclick="ckPlGuardar('+i+','+jsArg(L)+')">salvar como '+L+(plano.estado.planos[L]?' (substitui)':'')+'</button>').join('')
+        +'<button onclick="ckPlDestacar('+i+')">destacar no fluxograma</button></div></div>'; }).join('')+'</div>';
+    corpo.innerHTML=h; }
+  function plLista(ts){ return '<div class="lt">'+plOrdem(ts).map(t=>'<div class="r"><span class="cod">'+esc(t.codigo)+' T'+esc(t.turma)+(t.travada?' 🔒':'')+'</span>'
+      +'<span class="dc" title="'+esc((t.humano||'')+' · '+(t.docentes||[]).join(', '))+'">'+esc(t.humano||'')+' · '+esc((t.docentes||[]).join(', ')||'a definir')+'</span>'
+      +(t.evitar?'<span class="ev" title="professor marcado como evitar">evitar</span>':'')
+      +((t.reservas||[]).length?'<span class="rv" title="turmas reserva para a extraordinária, na ordem">+'+t.reservas.map(r=>'T'+esc(r.turma)).join(' ')+'</span>':'')+'</div>').join('')+'</div>'; }
+  window.ckPlGuardar=(i,L)=>{ if(!plRes) return; envia({acao:'plano_guardar',periodo:plano.periodo,nome:L,idx:i,montagem:plRes.montagem}); log('ok','arranjo #'+(i+1)+' salvo como Plano '+L); };
+  window.ckPlVer=nome=>{ plArrModo={plano:nome}; $('#ck-arr').classList.add('open'); renderArr(); };
+  function plDestacar(cods,rot){ plPlanejadas=new Set(cods); if(typeof update==='function') update();
+    log('info',rot+' destacado no fluxograma (contorno verde)'); ckArrFechar(); }
+  window.ckPlDestacar=i=>{ const a=plRes&&plRes.resultado.arranjos[i]; if(a) plDestacar(a.materias,'arranjo #'+(i+1)); };
+  window.ckPlDestacarPlano=nome=>{ const p=plano.estado.planos[nome]; if(p) plDestacar(p.materias||(p.turmas||[]).map(t=>t.codigo),'Plano '+nome); };
+  window.ckPlArmar=nome=>{ const p=plano.estado.planos[nome]; if(!p) return;
+    const ls=plOrdem(p.turmas||[]).map((t,k)=>(k+1)+'. '+t.codigo+' T'+t.turma+((t.reservas||[]).length?' (reservas: '+t.reservas.map(r=>'T'+r.turma).join(', ')+')':'')).join('\n');
+    if(!confirm('ARMAR o Plano '+nome+' para a matrícula extraordinária de '+plano.periodo+'?\n\nNa abertura da extraordinária o robô vai MATRICULAR SOZINHO, nesta ordem, no que você ainda não tiver:\n\n'+ls
+      +'\n\nSe a turma principal estiver cheia, ele tenta as reservas. O que não entrar fica sendo vigiado até a janela fechar. Matrícula é irreversível pelo robô — você pode desarmar a qualquer momento antes.')) return;
+    envia({acao:'plano_armar',periodo:plano.periodo,nome}); };
+  window.ckPlDesarmar=()=>{ if(confirm('Desarmar? O robô não vai matricular sozinho na extraordinária.')) envia({acao:'plano_desarmar',periodo:plano.periodo}); };
+  window.ckPlRemover=nome=>{ if(confirm('Apagar o Plano '+nome+'?')) envia({acao:'plano_remover',periodo:plano.periodo,nome}); };
+  if(typeof update==='function'){ const _u2=update; update=function(){ _u2();
+    if(typeof nodeSel!=='undefined') nodeSel.classed('planejada',d=>plPlanejadas.has(d.id)); }; }
+
+  function plTrata(m){
+    if(m.tipo==='plano_estado'){ const novo=!plano||plano.periodo!==m.periodo; plano=m;
+      if(plPend.length){ const pd=plPend; plPend=[]; plAdd(pd); }
+      if(novo){ plRes=null; plDatalist(); if(m.estado.materias.length) plPedir(); } renderPlano(); renderArr(); return true; }
+    if(m.tipo==='plano_status'){ return true; }
+    if(m.tipo==='plano_arranjos'){ if(m.req!=null&&m.req<plReq&&plEspera) return true;   // resposta velha
+      plRes=m; plEspera=0; renderPlano(); renderArr(); return true; }
+    if(m.tipo==='plano_sugestoes'){ renderSug(m); return true; }
+    if(m.tipo==='professores'){ if(plano){ plano.professores=m.lista||[]; renderPlano(); } return true; }
+    if(m.tipo==='plano_erro'){ if(m.acao==='plano_montar'){ plEspera=0; renderPlano();
+        if(plArrModo==='arr') $('#arr-corpo').innerHTML='<div class="arr-diag"><div class="er">⛔ '+esc(m.msg||'falhou')+'</div></div>'; }
+      if(m.acao==='plano_sugerir') $('#pl-sug').innerHTML='<div class="pl-bl">'+esc(m.msg||'falhou')+'</div>';
+      log('erro','planejamento: '+(m.msg||'falhou')); if(['plano_guardar','plano_armar'].includes(m.acao)) alert(m.msg); return true; }
+    return false; }
+  window.__plTrata=plTrata;
 
   // histórico
   window.ckHist=()=>envia({acao:'historico'});
@@ -1583,7 +2016,7 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   // lote
   const bar=document.createElement('div'); bar.id='ck-selbar';
   bar.innerHTML='<div class="tit"><b>Automação em lote</b><span><span id="ck-seln">0</span> selecionada(s) · <span style="cursor:pointer;text-decoration:underline" onclick="ckLimparSel()">limpar</span></span></div>'
-    +'<div class="lista" id="ck-sellista"></div><div class="acoes"><select id="ck-lotemodo"><option value="avisar">👁 Monitorar e avisar</option><option value="matricular">✅ Monitorar e matricular</option><option value="ensaio">🧪 Ensaio</option></select><span class="sp"></span><button class="b" onclick="ckLote()">Criar automações</button></div>';
+    +'<div class="lista" id="ck-sellista"></div><div class="acoes"><select id="ck-lotemodo"><option value="avisar">👁 Monitorar e avisar</option><option value="matricular">✅ Monitorar e matricular</option><option value="ensaio">🧪 Ensaio</option></select><span class="sp"></span><button class="b" style="background:#0f766e" onclick="ckLotePlano()" title="pôr as selecionadas nas matérias que quero cursar">📋 Pôr no planejamento</button><button class="b" onclick="ckLote()">Criar automações</button></div>';
   document.body.appendChild(bar); window.__ckTurmas={};
   function renderSel(){ if(typeof selected==='undefined')return; const ids=[...selected]; $('#ck-seln').textContent=ids.length; bar.classList.toggle('show',ids.length>0); if(!ids.length)return;
     $('#ck-sellista').innerHTML=ids.map(id=>'<div class="ck-pill"><span class="cod">'+id+'</span><input data-id="'+id+'" value="'+(window.__ckTurmas[id]||'')+'" placeholder="turma" oninput="ckSetT(\''+id+'\',this.value)"><button class="rm" onclick="ckDes(\''+id+'\')">✕</button></div>').join(''); }
@@ -1593,6 +2026,8 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
   window.ckLote=()=>{ const modo=$('#ck-lotemodo').value; const ids=[...(typeof selected!=='undefined'?selected:[])]; const alvos=ids.map(id=>({id,turma:(window.__ckTurmas[id]||'').trim()})); const falta=alvos.filter(a=>!a.turma);
     if(falta.length){ $$('#ck-sellista input').forEach(i=>i.classList.toggle('falta',!i.value.trim())); alert('Informe a turma de: '+falta.map(a=>a.id).join(', ')); return; }
     alvos.forEach(a=>envia({acao:'criar_tarefa',dados:{modo,codigo:a.id,turmas:[a.turma]}})); log('info',modo+' em lote: '+alvos.length); ckLimparSel(); window.__ckTurmas={}; };
+  window.ckLotePlano=()=>{ const ids=[...(typeof selected!=='undefined'?selected:[])]; if(!ids.length) return;
+    ckPlNoPlano(ids); ckLimparSel(); };
   if(typeof update==='function'){ const _u=update; update=function(){ _u(); renderSel(); }; }
 
   // ---- AGENDA da matrícula (grade semanal + resumo colapsado) ----
@@ -1640,17 +2075,23 @@ addEventListener('resize',()=>{svg.attr('viewBox',[0,0,innerWidth,innerHeight]);
         +'<button class="ag-t" title="Trancar disciplina" onclick="ckTrancar(\''+c+'\',\''+i.turma+'\')">🔒</button>'
         +'</div></div>'; }).join('')+'</div>';
   }
-  function _agGrade(cods,cursando){        // PC: grade semanal + ações
-    const cel={};
-    cods.forEach(c=>{ const i=cursando[c]; (i.horario||'').split(/\s+/).forEach(p=>{ const m=p.match(/^([2-7]+)([MTN])([1-6]+)$/); if(!m)return;
-      m[1].split('').forEach(d=>{ m[3].split('').forEach(sl=>{ const h=slotHora(m[2],sl); (cel[d]=cel[d]||{})[h]=(cel[d][h]||[]);
-        if(!cel[d][h].some(x=>x.cod===c)) cel[d][h].push({cod:c,local:i.local,turma:i.turma}); }); }); }); });
-    let html='<table><tr><th></th>'+DIAS_AG.map(d=>'<th>'+d[1]+'</th>').join('')+'</tr>';
-    HORAS_AG.forEach(h=>{ html+='<tr><td class="h">'+String(h).padStart(2,'0')+'h</td>';
-      DIAS_AG.forEach(d=>{ const arr=(cel[d[0]]||{})[h]||[]; html+='<td>'+arr.map(x=>
-        '<div class="cl" style="background:'+corDe(x.cod)+'" title="'+x.cod+' T'+x.turma+(x.local?(' · '+x.local):'')+'">'+x.cod+'<small>T'+x.turma+(x.local?(' · '+esc(x.local)):'')+'</small></div>').join('')+'</td>'; });
+  // grade semanal pura: itens [{cod,turma,horario,local}] -> <table>. `mini`: só as
+  // horas usadas e sem sábado vazio (cartões de arranjo do planejamento).
+  function renderSemana(itens,o){ o=o||{}; const cel={}; let hmin=99,hmax=0;
+    (itens||[]).forEach(x=>{ (x.horario||'').split(/\s+/).forEach(p=>{ const m=p.match(/^([2-7]+)([MTN])([1-6]+)$/); if(!m)return;
+      m[1].split('').forEach(d=>{ m[3].split('').forEach(sl=>{ const h=slotHora(m[2],sl); hmin=Math.min(hmin,h); hmax=Math.max(hmax,h);
+        (cel[d]=cel[d]||{})[h]=(cel[d][h]||[]); if(!cel[d][h].some(y=>y.cod===x.cod)) cel[d][h].push(x); }); }); }); });
+    const horas=o.mini?HORAS_AG.filter(h=>h>=hmin&&h<=hmax):HORAS_AG;
+    const dias=o.mini?DIAS_AG.filter(d=>d[0]!=='7'||cel['7']):DIAS_AG;
+    if(o.mini&&!horas.length) return '<div class="ck-vazio">sem horário definido</div>';
+    let html='<table class="ck-sem'+(o.mini?' mini':'')+'"><tr><th></th>'+dias.map(d=>'<th>'+d[1]+'</th>').join('')+'</tr>';
+    horas.forEach(h=>{ html+='<tr><td class="h">'+String(h).padStart(2,'0')+'h</td>';
+      dias.forEach(d=>{ const arr=(cel[d[0]]||{})[h]||[]; html+='<td>'+arr.map(x=>
+        '<div class="cl" style="background:'+corDe(x.cod)+'" title="'+esc(x.cod+' T'+x.turma+(x.local?(' · '+x.local):''))+'">'+esc(x.cod)+'<small>T'+esc(x.turma)+(x.local?(' · '+esc(x.local)):'')+'</small></div>').join('')+'</td>'; });
       html+='</tr>'; });
-    html+='</table>';
+    return html+'</table>'; }
+  function _agGrade(cods,cursando){        // PC: grade semanal + ações
+    let html=renderSemana(cods.map(c=>({cod:c,turma:cursando[c].turma,horario:cursando[c].horario,local:cursando[c].local})));
     if(cods.length){
       html+='<div class="ag-acts"><div class="ag-acts-t">Ações por matéria <small>— irreversíveis, pedem confirmação</small></div>';
       cods.forEach(c=>{ const i=cursando[c];

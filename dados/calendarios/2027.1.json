@@ -1,0 +1,70 @@
+{
+ "periodo": "2027.1",
+ "fontes": [
+  {
+   "tipo": "mat",
+   "nome": "2027_1_Calend_Mat_Grad_11_12_2026.pdf",
+   "url": "https://saa.unb.br/wp-content/uploads/2026/12/2027_1_Calend_Mat_Grad_11_12_2026.pdf",
+   "versao": "2026-12-11",
+   "sha256": "56eb6148b4f1ec9af08f8428df513ac44ef619f7da5b6cbf083ce38d07133509"
+  },
+  {
+   "tipo": "atv",
+   "nome": "2027_1_Calend_Atv_Grad_11_12_2026.pdf",
+   "url": "https://saa.unb.br/wp-content/uploads/2026/12/2027_1_Calend_Atv_Grad_11_12_2026.pdf",
+   "versao": "2026-12-11",
+   "sha256": "85ab9b11a794388dfbf02358c4c217a87e08dcdd2dcfade5533e5b7f3723cbd5"
+  }
+ ],
+ "importado_em": "2026-12-13T05:00:20",
+ "conferido": false,
+ "conferido_em": null,
+ "janelas": [
+  {
+   "tipo": "solicitacao",
+   "inicio": "2027-02-24T07:00",
+   "fim": "2027-03-01T23:59"
+  },
+  {
+   "tipo": "resultado",
+   "inicio": "2027-03-03T12:00",
+   "fim": "2027-03-03T12:00"
+  },
+  {
+   "tipo": "rematricula",
+   "inicio": "2027-03-05T07:00",
+   "fim": "2027-03-08T23:59"
+  },
+  {
+   "tipo": "resultado_rematricula",
+   "inicio": "2027-03-10T12:00",
+   "fim": "2027-03-10T12:00"
+  },
+  {
+   "tipo": "extraordinaria",
+   "inicio": "2027-03-10T14:00",
+   "fim": "2027-03-15T23:59"
+  },
+  {
+   "tipo": "retirada",
+   "inicio": "2027-03-10T14:00",
+   "fim": "2027-03-15T23:59"
+  },
+  {
+   "tipo": "aulas",
+   "inicio": "2027-03-15T00:00",
+   "fim": "2027-07-16T23:59"
+  },
+  {
+   "tipo": "trancamento_geral",
+   "inicio": "2027-03-16T00:00",
+   "fim": "2027-06-15T23:59"
+  },
+  {
+   "tipo": "trancamento_parcial",
+   "inicio": "2027-03-16T00:00",
+   "fim": "2027-05-15T23:59"
+  }
+ ],
+ "problemas": []
+}

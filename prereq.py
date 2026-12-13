@@ -173,8 +173,12 @@ def consultar(codigo: str, tentativas: int = 3) -> dict | None:
                 "pre": campo(r"pr[eé]-?requisitos?"),
                 "co": campo(r"co-?requisitos?"),
                 "equiv": campo(r"equival[eê]ncias?"),
-                "ch": campo(r"total de carga hor[aá]ria do componente",
-                            r"carga hor[aá]ria total")[:10],
+                # o rótulo da CH vem com a explicação colada ("... &nbsp Total do conjunto...")
+                "ch": campo(r"total de carga hor[aá]ria do componente( .*)?",
+                            r"carga hor[aá]ria total( .*)?")[:10],
+                # "DEPTO ENGENHARIA ELETRICA - BRASÍLIA - 11.01.01.11.03"
+                "unidade": campo(r"unidade respons[aá]vel"),
+                "tipo_componente": campo(r"tipo do componente curricular"),
             }
         except Exception as e:  # noqa: BLE001
             if t == tentativas:

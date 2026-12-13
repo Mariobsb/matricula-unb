@@ -20,6 +20,7 @@ import ementas
 import integralizacao
 import notificador
 import persistencia
+import planejamento
 import turmas as turmas_mod
 from dominio import catalogo
 from orquestrador import Orquestrador, _carregar_aluno, _depto_de
@@ -48,6 +49,16 @@ async def _startup():
     global _orq
     _orq = Orquestrador(_broadcast)
     await _orq.iniciar()
+
+
+@app.get("/calendario.ics")
+async def _calendario_ics(periodo: str | None = None):
+    """Prazos de matrícula para importar na agenda (Google, Outlook, celular)."""
+    from fastapi.responses import Response
+    per = periodo if periodo and turmas_mod.ler_periodo(periodo) else None
+    nome = f"prazos-unb-{per or 'todos'}.ics"
+    return Response(calendario.ics(per), media_type="text/calendar; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{nome}"'})
 
 
 _ANCORA_GRAFO = "const courseData = (typeof window!=='undefined' && window.__GRAFO_NODES__) || ["
@@ -416,6 +427,36 @@ async def _tratar(sock: WebSocket, msg: dict):
         await sock.send_text(json.dumps(_snapshot(), ensure_ascii=False))
     elif acao == "snapshot":
         await sock.send_text(json.dumps(_snapshot(), ensure_ascii=False))
+    elif acao == "calendario_situacao":
+        await sock.send_text(json.dumps(
+            {"tipo": "calendario", "situacao": calendario.situacao()}, ensure_ascii=False))
+    elif acao == "calendario_detalhe":
+        per = str(msg.get("periodo") or "")
+        await sock.send_text(json.dumps(
+            {"tipo": "calendario_detalhe", "periodo": per,
+             "cal": calendario.carregar(per), "tipos": calendario.TIPOS,
+             "periodos": calendario.periodos()}, ensure_ascii=False))
+    elif acao == "calendario_confirmar":
+        per = str(msg.get("periodo") or "")
+        if not turmas_mod.ler_periodo(per):
+            await sock.send_text(json.dumps({"tipo": "erro", "msg": "período inválido"}))
+            return
+        try:
+            cal = calendario.confirmar(per, msg.get("janelas"))
+        except (ValueError, TypeError) as e:
+            await sock.send_text(json.dumps(
+                {"tipo": "erro", "msg": f"datas não salvas: {e}"}, ensure_ascii=False))
+            return
+        await _orq._evento(None, "ok", f"calendário {per} conferido")
+        await _broadcast({"tipo": "calendario", "situacao": calendario.situacao()})
+        await sock.send_text(json.dumps(
+            {"tipo": "calendario_detalhe", "periodo": per, "cal": cal,
+             "tipos": calendario.TIPOS, "periodos": calendario.periodos()},
+            ensure_ascii=False))
+    elif acao == "calendario_atualizar":
+        _em_fundo(_orq.atualizar_calendario(manual=True))
+    elif acao in _PLANO_LOCAL:
+        await _plano_local(sock, msg)
     elif acao == "ementas_baixar":
         slug = msg.get("slug") or GRAFO_PADRAO
         g = curriculo_scraper.carregar_grafo(slug)
@@ -434,7 +475,73 @@ async def _tratar(sock: WebSocket, msg: dict):
 # em SEGUNDO PLANO: o laço do WebSocket fica livre para "cancelar"/"executar"
 # chegarem na hora, em vez de esperarem atrás de uma ementa ou lista de turmas.
 _CONSULTAS = {"buscar_catalogo", "turmas_depto", "turmas_materia",
-              "cursos_listar", "periodos", "periodo_config", "ementa"}
+              "cursos_listar", "periodos", "periodo_config", "ementa",
+              "plano_estado", "plano_montar", "plano_sugerir"}
+_PLANO_LOCAL = {"plano_salvar", "plano_guardar", "plano_remover", "plano_armar",
+                "plano_desarmar", "prof_salvar"}
+
+
+def _plano_estado_msg(per: str) -> dict:
+    a = _orq.aluno
+    est = planejamento.estado(per)
+    _slug, g = _grafo_do_aluno(a)
+    nodes = {n["id"]: n for n in (g or {}).get("nodes", []) if n.get("id")}
+    p = turmas_mod.ler_periodo(per)
+    vig = turmas_mod.periodo_vigente(sem_rede=True)
+    futuro = bool(p) and tuple(p) > tuple(vig)
+    cursando = [{"codigo": c, "nome": (nodes.get(c) or {}).get("name", ""),
+                 "vou_passar": est["vou_passar"].get(c, True)} for c in sorted(a.cursando)] if futuro else []
+    return {"tipo": "plano_estado", "periodo": per, "estado": est,
+            "professores": planejamento.professores(), "cursando": cursando,
+            "futuro": futuro, "vigente": turmas_mod.fmt_periodo(*vig),
+            "nomes": {m["codigo"]: (nodes.get(m["codigo"]) or {}).get("name", "")
+                      for m in est["materias"]}}
+
+
+async def _periodo_do_plano(msg: dict) -> str:
+    per = turmas_mod.ler_periodo(msg.get("periodo"))
+    if per:
+        return turmas_mod.fmt_periodo(*per)
+    sit = calendario.situacao()
+    if sit.get("periodo_matricula"):
+        return sit["periodo_matricula"]
+    return turmas_mod.fmt_periodo(*await asyncio.to_thread(turmas_mod.periodo_alvo))
+
+
+async def _plano_local(sock: WebSocket, msg: dict):
+    acao = msg.get("acao")
+    try:
+        if acao == "prof_salvar":
+            lista = planejamento.salvar_professores(msg.get("lista"))
+            await sock.send_text(json.dumps({"tipo": "professores", "lista": lista},
+                                            ensure_ascii=False))
+            return
+        per = turmas_mod.ler_periodo(msg.get("periodo"))
+        if not per:
+            raise ValueError("período inválido")
+        per = turmas_mod.fmt_periodo(*per)
+        if acao == "plano_salvar":
+            planejamento.atualizar(per, msg.get("parcial") or {})
+        elif acao == "plano_guardar":
+            planejamento.salvar_plano(per, msg.get("nome"), msg.get("idx"), msg.get("montagem"))
+            await _orq._evento(None, "ok", f"plano {str(msg.get('nome')).upper()} de {per} salvo")
+        elif acao == "plano_remover":
+            planejamento.remover_plano(per, msg.get("nome", ""))
+        elif acao == "plano_armar":
+            planejamento.armar(per, msg.get("nome", ""), conta=_orq.conta)
+            arm = planejamento.armado_de(per) or {}
+            await _orq._evento(None, "alerta",
+                               f"plano {arm.get('nome')} ARMADO para a extraordinária de {per}: "
+                               + ", ".join(f"{i['codigo']} T{'/'.join(i['turmas'])}"
+                                           for i in arm.get("itens", [])))
+        elif acao == "plano_desarmar":
+            planejamento.desarmar(per)
+            await _orq._evento(None, "info", f"plano de {per} desarmado")
+        await _broadcast(_plano_estado_msg(per))
+    except Exception as e:  # noqa: BLE001  (entrada malformada, disco…: responde, não derruba o WS)
+        msg_e = str(e) if isinstance(e, ValueError) else f"{type(e).__name__}: {e}"[:200]
+        await sock.send_text(json.dumps({"tipo": "plano_erro", "acao": acao, "msg": msg_e},
+                                        ensure_ascii=False))
 _tarefas_fundo: set[asyncio.Task] = set()
 _sem_ementa = asyncio.Semaphore(2)
 
@@ -460,8 +567,38 @@ async def _consulta(sock: WebSocket, msg: dict):
             pass
 
 
+async def _plano_consulta(sock: WebSocket, msg: dict):
+    acao = msg.get("acao")
+    per = await _periodo_do_plano(msg)
+    if acao == "plano_estado":
+        await sock.send_text(json.dumps(_plano_estado_msg(per), ensure_ascii=False))
+        return
+    a = _orq.aluno
+    _slug, g = _grafo_do_aluno(a)
+    if acao == "plano_montar":
+        await sock.send_text(json.dumps(
+            {"tipo": "plano_status", "periodo": per, "req": msg.get("req"),
+             "msg": "buscando as turmas de " + per + " no SIGAA…"}, ensure_ascii=False))
+        r = await asyncio.to_thread(planejamento.montar, per, a, g)
+        await sock.send_text(json.dumps({"tipo": "plano_arranjos", "req": msg.get("req"), **r},
+                                        ensure_ascii=False))
+    else:
+        lista = await asyncio.to_thread(planejamento.sugerir, per, a, g)
+        await sock.send_text(json.dumps({"tipo": "plano_sugestoes", "periodo": per,
+                                         "lista": lista}, ensure_ascii=False))
+
+
 async def _consulta_impl(sock: WebSocket, msg: dict):
     acao = msg.get("acao")
+    if acao in ("plano_estado", "plano_montar", "plano_sugerir"):
+        try:
+            await _plano_consulta(sock, msg)
+        except Exception as e:  # noqa: BLE001
+            await sock.send_text(json.dumps(
+                {"tipo": "plano_erro", "acao": acao, "req": msg.get("req"),
+                 "msg": str(e) if isinstance(e, ValueError) else f"{type(e).__name__}: {e}"[:200]},
+                ensure_ascii=False))
+        return
     if acao == "buscar_catalogo":
         termo = (msg.get("termo") or "").strip()
         try:
