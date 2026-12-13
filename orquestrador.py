@@ -125,8 +125,14 @@ class Orquestrador:
     async def iniciar(self):
         self._loop = asyncio.get_running_loop()
         self._rodando = True
+        from turmas import fmt_periodo, periodo_da_tarefa
         for t in persistencia.listar_tarefas():
             t["conta"] = t.get("detalhe", {}).get("conta")  # restaura a conta
+            # semestre e modo vivem no detalhe (é o que vai para o banco).
+            # Tarefa antiga, sem o campo, era de 2026.2.
+            t["periodo"] = fmt_periodo(*periodo_da_tarefa(t))
+            if t.get("detalhe", {}).get("modo"):
+                t["modo"] = t["detalhe"]["modo"]
             self.tarefas[t["id"]] = t
             # SEGURANCA: uma tarefa de acao interrompida por restart NUNCA e
             # re-executada sozinha — matricula e irreversivel. Ela vira
@@ -172,11 +178,14 @@ class Orquestrador:
 
     async def _semear(self):
         """Pre-carrega os alvos de interesse (alerta apenas, como decidido)."""
+        from turmas import fmt_periodo, periodo_vigente
+        vig = fmt_periodo(*await asyncio.to_thread(periodo_vigente))
         for alvo in self.aluno.interesses:
             if alvo["codigo"] in ("ENM0120", "ENM0203"):
                 await self.criar_tarefa({
                     "modo": "avisar", "codigo": alvo["codigo"],
-                    "turmas": [alvo["turma"]], "nota": alvo.get("nota", "")})
+                    "turmas": [alvo["turma"]], "nota": alvo.get("nota", ""),
+                    "periodo": vig})
 
     async def _evento(self, tarefa_id, nivel, msg):
         ev = persistencia.evento(tarefa_id, nivel, msg)
@@ -194,7 +203,8 @@ class Orquestrador:
 
     # -------------------------------------------------- verificacao ao vivo
     async def _dados_publicos(self, codigo: str, turmas: list[str],
-                              depto: str | None) -> dict:
+                              depto: str | None,
+                              periodo: tuple[int, int] | None = None) -> dict:
         """Busca horario da turma e a expressao de pre-requisito ao vivo.
 
         Best-effort: se o SIGAA nao responder, devolve o que conseguiu. Quem
@@ -204,9 +214,10 @@ class Orquestrador:
         horario, pre, ok_rede = None, None, False
         if depto:
             try:
-                from turmas import _buscar_uma_vez
+                from turmas import _buscar_uma_vez, periodo_alvo
+                per = periodo or await asyncio.to_thread(periodo_alvo)
                 linhas = await asyncio.to_thread(_buscar_uma_vez, depto,
-                                                 "G", 2026, 2)
+                                                 "G", *per)
                 ok_rede = bool(linhas)
                 for r in linhas or []:
                     if r["codigo"] == codigo and r["turma"].strip() in turmas:
@@ -247,11 +258,32 @@ class Orquestrador:
              "estado": "criada",
              "de_verdade": tipo in ("matricular", "largar", "trancar"),
              "auto": auto,
-             "detalhe": {"nota": dados.get("nota", ""), "conta": self.conta},
+             "detalhe": {"nota": dados.get("nota", ""), "conta": self.conta,
+                         "modo": modo},
              "criado": datetime.now().isoformat(timespec="seconds")}
         if tipo == "trocar":
             t["detalhe"]["larga_codigo"] = (dados.get("larga_codigo") or "").upper()
             t["detalhe"]["larga_turma"] = str(dados.get("larga_turma") or "")
+        # semestre das turmas desta tarefa: o que a GUI mostrou ao escolher a
+        # turma; sem isso, o período alvo. Remover/trancar é SEMPRE do vigente
+        # (é o que você cursa) — sem rede, para não segurar o pedido. Fica
+        # gravado no detalhe (vai para o banco): o vigia nunca troca de semestre.
+        from turmas import (checar_semestre_de_acao, fmt_periodo, ler_periodo,
+                            periodo_alvo, periodo_vigente)
+        if tipo in ("largar", "trancar"):
+            per = periodo_vigente(sem_rede=True)
+        else:
+            per = ler_periodo(dados.get("periodo")) or await asyncio.to_thread(
+                periodo_alvo)
+        t["periodo"] = fmt_periodo(*per)
+        t["detalhe"]["periodo"] = t["periodo"]
+        # SEGURANÇA: o robô matricula pela tela do SIGAA, que escolhe a turma
+        # pelo NÚMERO dentro do semestre vigente. Só age (agora, ensaio, troca,
+        # ou automático quando a vaga abrir) quem é do vigente confirmado.
+        sem_ok, sem_motivo = (True, "")
+        if tipo != "vigiar" or auto:
+            sem_ok, sem_motivo = await asyncio.to_thread(
+                checar_semestre_de_acao, per)
 
         if not codigo or not turmas:
             t["estado"] = "recusada"
@@ -259,6 +291,10 @@ class Orquestrador:
         elif tipo == "trocar" and not t["detalhe"].get("larga_codigo"):
             t["estado"] = "recusada"
             t["detalhe"]["motivo"] = "troca exige a disciplina que você vai largar"
+        elif tipo in ("ensaio", "matricular", "trocar") and not sem_ok:
+            t["estado"] = "recusada"
+            t["detalhe"]["motivo"] = (sem_motivo + "; para acompanhar a vaga, use "
+                                      "“Monitorar e avisar”")
         elif tipo in ("largar", "trancar"):
             # remover/trancar disciplina JÁ matriculada: não há choque a checar
             # (estamos tirando, não pondo). Só avisa se derruba um co-requisito
@@ -273,12 +309,18 @@ class Orquestrador:
             # monitora; nao age sozinho aqui. Elegibilidade e re-checada na hora
             # de agir (no _laco_vigia), com o horario vivo.
             v = self.aluno.avaliar_alvo(codigo)
-            if v["problemas"]:
-                t["detalhe"]["avisos"] = v["problemas"]
+            avisos = list(v["problemas"])
+            if auto and not sem_ok:
+                avisos.append(f"{sem_motivo} — por enquanto só aviso; o robô passa "
+                              f"a matricular sozinho quando {t['periodo']} for o "
+                              f"semestre vigente")
+            if avisos:
+                t["detalhe"]["avisos"] = avisos
         else:
             # ensaio/matricular: buscar horario e pre-requisito AO VIVO e checar
             # de verdade antes de deixar entrar na fila (correcao do achado).
-            pub = await self._dados_publicos(codigo, turmas, t["depto"])
+            # chegou aqui = semestre vigente confirmado: vale a grade atual
+            pub = await self._dados_publicos(codigo, turmas, t["depto"], per)
             v = self.aluno.avaliar_alvo(codigo, horario=pub["horario"],
                                         expressao_pre=pub["expressao_pre"])
             if not v["ok"]:
@@ -321,18 +363,35 @@ class Orquestrador:
         t = self.tarefas.get(tarefa_id)
         if not t or t["estado"] != "alerta" or not t["detalhe"].get("pode_agir"):
             return False
-        await self._evento(tarefa_id, "info", "execução manual autorizada")
+        from turmas import checar_semestre_de_acao, periodo_da_tarefa
+        ok, motivo = await asyncio.to_thread(checar_semestre_de_acao,
+                                             periodo_da_tarefa(t))
+        # durante a espera: cancelada, vaga fechou ou outro clique já executou.
+        # Nada de await entre esta checagem e a marca 'na_fila' (atômico).
+        if self.tarefas.get(tarefa_id) is not t or t["estado"] != "alerta" \
+                or not t["detalhe"].get("pode_agir"):
+            return False
+        if not ok:
+            t["detalhe"]["pode_agir"] = False
+            await self._salvar(t)
+            await self._evento(tarefa_id, "erro", f"não executei: {motivo}")
+            return False
         t["estado"] = "na_fila"
         t["de_verdade"] = True
-        await self._salvar(t)
         await self._fila.put(tarefa_id)
+        await self._salvar(t)
+        await self._evento(tarefa_id, "info", "execução manual autorizada")
         return True
 
     async def otimizar(self, desejos: list[dict]) -> dict:
         """desejos = [{codigo, prioridade, obrigatoria, depto}]. Busca as turmas
         ao vivo e devolve a melhor grade possivel sem conflito."""
         from dominio import otimizador
-        from turmas import _buscar_uma_vez
+        from turmas import (_buscar_uma_vez, fmt_periodo, periodo_alvo,
+                            periodo_vigente)
+        per = await asyncio.to_thread(periodo_alvo)
+        # grade fixa = o que voce cursa AGORA; num semestre seguinte ela nao vale
+        fixa = self.aluno.grade if per == await asyncio.to_thread(periodo_vigente) else {}
         cache: dict[str, list] = {}
         lista = []
         for d in desejos:
@@ -341,7 +400,7 @@ class Orquestrador:
             if dep and dep not in cache:
                 try:
                     cache[dep] = await asyncio.to_thread(
-                        _buscar_uma_vez, dep, "G", 2026, 2)
+                        _buscar_uma_vez, dep, "G", *per)
                 except Exception:  # noqa: BLE001
                     cache[dep] = []
             cands = [otimizador.TurmaCand(
@@ -350,8 +409,8 @@ class Orquestrador:
                      for r in cache.get(dep, []) if r["codigo"] == cod]
             lista.append(otimizador.Desejo(cod, int(d.get("prioridade", 1)),
                                            cands, bool(d.get("obrigatoria"))))
-        r = otimizador.resolver(lista, self.aluno.grade,
-                                self.aluno.horarios_proibidos)
+        r = otimizador.resolver(lista, fixa, self.aluno.horarios_proibidos)
+        r["periodo"] = fmt_periodo(*per)
         await self._emitir({"tipo": "grade_otimizada", **r})
         return r
 
@@ -407,6 +466,31 @@ class Orquestrador:
                 await self._saude_set(wid, "pausado (servidor instável)")
                 await asyncio.sleep(5)
                 continue
+
+            # SEMESTRE: a tela de matrícula do SIGAA é do semestre vigente e
+            # escolhe a turma pelo número. Tarefa de outro semestre (ou vigente
+            # não confirmado) NUNCA chega ao navegador. Remover/trancar agem
+            # sobre o que você cursa agora — não dependem disso.
+            if t["tipo"] not in ("largar", "trancar"):
+                from turmas import checar_semestre_de_acao, periodo_da_tarefa
+                ok_sem, motivo_sem = await asyncio.to_thread(
+                    checar_semestre_de_acao, periodo_da_tarefa(t))
+                # durante a espera o usuário pode ter CANCELADO, ou outro atuador
+                # pegou a mesma tarefa (id duplicado na fila): não sobrescreve.
+                # Daqui até 'executando' não há await (atômico no event loop).
+                if self.tarefas.get(tid) is not t or t["estado"] != "na_fila":
+                    continue
+                if not ok_sem:
+                    t["detalhe"]["pode_agir"] = False
+                    t["detalhe"]["motivo"] = motivo_sem
+                    if t["tipo"] in ("vigiar", "trocar"):
+                        t["de_verdade"] = False   # volta a só monitorar
+                    t["estado"] = ("alerta" if t["tipo"] in ("vigiar", "trocar")
+                                   else "falha")
+                    await self._salvar(t)
+                    await self._evento(t["id"], "erro",
+                                       f"não agi em {t['codigo']}: {motivo_sem}")
+                    continue
 
             # CAPTURA a conta/credenciais AGORA (no despacho). Se o operador
             # trocar de conta enquanto o atuador age, esta tarefa continua com
@@ -695,21 +779,25 @@ class Orquestrador:
 
     # -------------------------------------------------------- sentinela
     async def _laco_vigia(self):
-        from turmas import _buscar_uma_vez
+        from turmas import (_buscar_uma_vez, checar_semestre_de_acao,
+                            periodo_da_tarefa)
         while self._rodando:
             # SO vigia/age em tarefas da conta ATIVA — nunca matricular o aluno
             # errado porque o operador trocou de conta no meio.
             vigiadas = [t for t in self.tarefas.values()
                         if t["estado"] in ("vigiando", "alerta")
                         and t.get("conta") == self.conta]
-            por_depto: dict[str, list[dict]] = {}
+            # uma leitura por (unidade, período): cada tarefa olha o semestre
+            # em que foi criada — nunca a turma de mesmo número de outro semestre
+            por_depto: dict[tuple, list[dict]] = {}
             for t in vigiadas:
                 if t["depto"]:
-                    por_depto.setdefault(t["depto"], []).append(t)
-            for dep, lista in por_depto.items():
+                    por_depto.setdefault((t["depto"], periodo_da_tarefa(t)),
+                                         []).append(t)
+            for (dep, per), lista in por_depto.items():
                 try:
                     linhas = await asyncio.to_thread(
-                        _buscar_uma_vez, dep, "G", 2026, 2)
+                        _buscar_uma_vez, dep, "G", *per)
                 except Exception:  # noqa: BLE001
                     continue
                 for t in lista:
@@ -727,17 +815,39 @@ class Orquestrador:
                                             "codigo": t["codigo"],
                                             "turma": r["turma"].strip(),
                                             "livres": livres})
-                        if livres > 0 and t["estado"] == "vigiando":
+                        # automática bloqueada (semestre ainda não vigente,
+                        # confirmação falhou, choque...) é REAVALIADA a cada
+                        # ciclo enquanto houver vaga: passa a agir quando o
+                        # bloqueio some, sem repetir o alerta/notificação.
+                        reavaliar = (t["estado"] == "alerta" and t["auto"]
+                                     and not t["detalhe"].get("pode_agir"))
+                        if livres > 0 and (t["estado"] == "vigiando" or reavaliar):
+                            nova = t["estado"] == "vigiando"
                             t["estado"] = "alerta"
                             # na troca, ignora a disciplina que sera largada ao
                             # checar choque (ela vai sair da grade).
                             ign = None
                             if t["tipo"] == "trocar":
                                 ign = {t["detalhe"].get("larga_codigo", "")}
+                            # só age quem é do semestre vigente CONFIRMADO
+                            # (falha de rede = não age). Em outro semestre a
+                            # grade atual não vale para o choque.
+                            try:
+                                sem_ok, sem_motivo = await asyncio.to_thread(
+                                    checar_semestre_de_acao, per)
+                            except Exception:  # noqa: BLE001
+                                sem_ok, sem_motivo = False, "semestre não confirmado"
+                            # cancelada (ou removida) durante a espera: larga
+                            if self.tarefas.get(t["id"]) is not t or \
+                                    t["estado"] != "alerta":
+                                continue
                             v = self.aluno.avaliar_alvo(t["codigo"],
                                                         horario=r["horario"],
-                                                        ignorar=ign)
+                                                        ignorar=ign,
+                                                        outro_semestre=not sem_ok)
                             probl = list(v["problemas"])
+                            if not sem_ok:
+                                probl.append(sem_motivo)
                             if self._ja_resolvido(t["codigo"]):
                                 probl.append("já matriculado no equivalente")
                             plano = ""
@@ -746,24 +856,32 @@ class Orquestrador:
                                          f"{t['detalhe'].get('larga_codigo')} "
                                          f"T{t['detalhe'].get('larga_turma')}, "
                                          f"entra {t['codigo']} T{r['turma'].strip()}")
-                            await self._evento(
-                                t["id"], "alerta",
-                                f"VAGA ABRIU: {t['codigo']} T{r['turma'].strip()} "
-                                f"({livres} livre(s)){plano}"
-                                + (f" — mas {', '.join(probl)}" if probl else ""))
-                            self._notificar(
-                                "Vaga aberta!",
-                                f"{t['codigo']} T{r['turma'].strip()}: {livres} vaga(s)"
-                                + (" — clique em executar" if not probl else ""))
+                            if nova:
+                                await self._evento(
+                                    t["id"], "alerta",
+                                    f"VAGA ABRIU: {t['codigo']} T{r['turma'].strip()} "
+                                    f"({livres} livre(s)){plano}"
+                                    + (f" — mas {', '.join(probl)}" if probl else ""))
+                                self._notificar(
+                                    "Vaga aberta!",
+                                    f"{t['codigo']} T{r['turma'].strip()}: {livres} vaga(s)"
+                                    + (" — clique em executar" if not probl else ""))
+                            if probl:
+                                t["detalhe"]["bloqueio"] = "; ".join(probl)
+                            else:
+                                t["detalhe"].pop("bloqueio", None)
                             t["detalhe"]["pode_agir"] = not probl
                             # automatico so age com tudo limpo (falha fechada).
                             # Troca autonoma exige auto explicito (e destrutiva).
-                            if t["auto"] and not probl:
-                                await self._evento(t["id"], "info",
-                                                   "auto ligado → agindo")
+                            # Recheca o estado: os awaits acima podem ter visto
+                            # um cancelamento. Sem await até a marca 'na_fila'.
+                            if t["auto"] and not probl and t["estado"] == "alerta" \
+                                    and self.tarefas.get(t["id"]) is t:
                                 t["estado"] = "na_fila"
                                 t["de_verdade"] = True
                                 await self._fila.put(t["id"])
+                                await self._evento(t["id"], "info",
+                                                   "auto ligado → agindo")
                         elif livres == 0 and t["estado"] == "alerta":
                             t["estado"] = "vigiando"
                             await self._evento(t["id"], "aviso",

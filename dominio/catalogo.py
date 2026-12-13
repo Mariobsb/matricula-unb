@@ -21,12 +21,13 @@ def curriculo() -> list[dict]:
         (RAIZ / "dados" / "curriculo_mecatronica.json").read_text(encoding="utf-8"))
 
 
-def turmas_do_depto(depto: str) -> list[dict]:
-    """Turmas ofertadas na unidade (2026.2), da consulta publica."""
+def turmas_do_depto(depto: str, periodo: tuple[int, int] | None = None) -> list[dict]:
+    """Turmas ofertadas na unidade no período (padrão: o período alvo), da
+    consulta publica."""
     import sys
     sys.path.insert(0, str(RAIZ))
-    from turmas import buscar
-    return buscar(depto, "G", 2026, 2)
+    from turmas import buscar, periodo_alvo
+    return buscar(depto, "G", *(periodo or periodo_alvo()))
 
 
 def buscar_livre(termo: str) -> list[dict]:

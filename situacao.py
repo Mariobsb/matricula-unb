@@ -1,16 +1,22 @@
 """Panorama unico: vagas de tudo que interessa, com choque e pre-requisito.
 
     python situacao.py
+    python situacao.py --periodo 2027.1
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 import time
 from datetime import datetime
 
 from optativas import choque
-from turmas import _buscar_uma_vez
+from turmas import _buscar_uma_vez, ler_periodo
+
+# as listas abaixo são da SUA grade/interesses de 2026.2; para outro
+# semestre use --periodo AAAA.N (e ajuste as listas)
+PERIODO = (2026, 2)
 
 from common import log
 
@@ -57,7 +63,13 @@ PREREQ_OK = {
 
 
 def main() -> int:
-    print(f"PANORAMA - {datetime.now():%d/%m %H:%M:%S}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--periodo", default="2026.2",
+                    help="semestre das turmas, ex.: 2027.1 (padrão: 2026.2)")
+    args = ap.parse_args()
+    global PERIODO
+    PERIODO = ler_periodo(args.periodo) or ap.error("período inválido (use AAAA.N)")
+    print(f"PANORAMA {PERIODO[0]}.{PERIODO[1]} - {datetime.now():%d/%m %H:%M:%S}")
     print("=" * 108)
 
     por_depto: dict[str, list] = {}
@@ -68,7 +80,7 @@ def main() -> int:
     for dep in por_depto:
         for t in range(1, 5):
             try:
-                L = _buscar_uma_vez(dep, "G", 2026, 2)
+                L = _buscar_uma_vez(dep, "G", *PERIODO)
                 if L:
                     cache[dep] = L
                     break

@@ -16,9 +16,11 @@ from fastapi.responses import HTMLResponse
 import calendario
 import credenciais
 import curriculo_scraper
+import ementas
 import integralizacao
 import notificador
 import persistencia
+import turmas as turmas_mod
 from dominio import catalogo
 from orquestrador import Orquestrador, _carregar_aluno, _depto_de
 
@@ -126,6 +128,40 @@ async def _montar_grafo(curso_id: str, nome: str, slug: str) -> None:
         except Exception as e:  # noqa: BLE001
             await _broadcast({"tipo": "grafo_erro", "slug": slug,
                               "msg": f"falha ao montar o grafo: {type(e).__name__}: {e}"})
+
+
+_ementas_lock = asyncio.Lock()
+
+
+async def _baixar_ementas(slug: str, g: dict, forcar: bool = False) -> None:
+    """Baixa as ementas que faltam do curso, ~1/s, com progresso pela GUI."""
+    async with _ementas_lock:
+        loop = asyncio.get_running_loop()
+
+        def progresso(i, n, cod, ok):     # chamado no thread do download
+            asyncio.run_coroutine_threadsafe(_broadcast(
+                {"tipo": "ementas_status", "slug": slug, "feitas": i, "total": n,
+                 "msg": f"baixando ementas do SIGAA… {i}/{n} ({cod}{'' if ok else ' falhou'})"}),
+                loop)
+
+        cods = ementas.codigos_do_grafo(g)
+        await _broadcast({"tipo": "ementas_status", "slug": slug, "feitas": 0,
+                          "total": len(cods), "msg": "consultando o SIGAA…"})
+        try:
+            r = await asyncio.to_thread(ementas.baixar_lote, cods, forcar, progresso)
+            await _broadcast({"tipo": "ementas_pronto", "slug": slug, **r})
+        except Exception as e:  # noqa: BLE001
+            await _broadcast({"tipo": "ementas_erro", "slug": slug,
+                              "msg": f"falha ao baixar ementas: {type(e).__name__}"})
+
+
+@app.get("/ementas", response_class=HTMLResponse)
+async def pagina_ementas(grafo: str | None = None):
+    slug = grafo or GRAFO_PADRAO
+    g = curriculo_scraper.carregar_grafo(slug)
+    if not g:
+        return HTMLResponse("<p>Curso não encontrado.</p>", status_code=404)
+    return await asyncio.to_thread(ementas.pagina_html, g, slug, g.get("curso", slug))
 
 
 def _grafo_do_aluno(a) -> tuple[str | None, dict | None]:
@@ -268,6 +304,22 @@ async def ws(sock: WebSocket):
 
 async def _tratar(sock: WebSocket, msg: dict):
     acao = msg.get("acao")
+    if acao in _CONSULTAS:
+        if acao == "periodo_config":    # grava já; o resumo vem em segundo plano
+            try:
+                await asyncio.to_thread(turmas_mod.salvar_preferencia_periodo,
+                                        str(msg.get("valor") or "auto"))
+            except Exception as e:  # noqa: BLE001
+                await sock.send_text(json.dumps(
+                    {"tipo": "erro", "msg": f"não salvei o período: {type(e).__name__}"},
+                    ensure_ascii=False))
+                return
+        if acao in ("periodos", "periodo_config"):
+            global _seq_periodos
+            _seq_periodos += 1                  # a GUI descarta resumo mais velho
+            msg = {**msg, "_seq": _seq_periodos}
+        _em_fundo(_consulta(sock, msg))
+        return
     if acao == "criar_tarefa":
         await _orq.criar_tarefa(msg.get("dados", {}))
     elif acao == "cancelar":
@@ -314,50 +366,6 @@ async def _tratar(sock: WebSocket, msg: dict):
             ensure_ascii=False))
     elif acao == "config_atuadores":
         _orq.set_atuadores(int(msg.get("n", 3)))
-    elif acao == "buscar_catalogo":
-        termo = (msg.get("termo") or "").strip()
-        try:
-            res = await asyncio.to_thread(catalogo.buscar_livre, termo)
-        except Exception as e:  # noqa: BLE001
-            res = []
-            await sock.send_text(json.dumps(
-                {"tipo": "erro", "msg": f"busca falhou: {type(e).__name__}"}))
-        await sock.send_text(json.dumps(
-            {"tipo": "catalogo", "termo": termo, "resultados": res},
-            ensure_ascii=False))
-    elif acao == "turmas_depto":
-        dep = msg.get("depto", "")
-        try:
-            res = await asyncio.to_thread(catalogo.turmas_do_depto, dep)
-        except Exception:  # noqa: BLE001
-            res = []
-        await sock.send_text(json.dumps(
-            {"tipo": "turmas_depto", "depto": dep, "resultados": res},
-            ensure_ascii=False))
-    elif acao == "turmas_materia":
-        cod = (msg.get("codigo") or "").upper()
-        dep = msg.get("depto") or _depto_de(cod, None)
-        res, aval = [], {}
-        if dep:
-            try:
-                todas = await asyncio.to_thread(catalogo.turmas_do_depto, dep)
-                res = [r for r in todas if r["codigo"] == cod]
-            except Exception:  # noqa: BLE001
-                res = []
-        # anexa: cabe na grade do aluno? (choque com o que ele ja cursa)
-        a = _orq.aluno if _orq else None
-        for r in res:
-            r["choque"] = a.checar_horario(r["horario"]) if a else None
-        await sock.send_text(json.dumps(
-            {"tipo": "turmas_materia", "codigo": cod, "depto": dep,
-             "resultados": res}, ensure_ascii=False))
-    elif acao == "cursos_listar":
-        try:
-            cursos = await asyncio.to_thread(curriculo_scraper.listar_cursos, True)
-        except Exception:  # noqa: BLE001
-            cursos = []
-        await sock.send_text(json.dumps(
-            {"tipo": "cursos_lista", "cursos": cursos}, ensure_ascii=False))
     elif acao == "grafos_listar":
         await sock.send_text(json.dumps(
             {"tipo": "grafos", "grafos": curriculo_scraper.listar_grafos()},
@@ -408,3 +416,129 @@ async def _tratar(sock: WebSocket, msg: dict):
         await sock.send_text(json.dumps(_snapshot(), ensure_ascii=False))
     elif acao == "snapshot":
         await sock.send_text(json.dumps(_snapshot(), ensure_ascii=False))
+    elif acao == "ementas_baixar":
+        slug = msg.get("slug") or GRAFO_PADRAO
+        g = curriculo_scraper.carregar_grafo(slug)
+        if not g:
+            await sock.send_text(json.dumps(
+                {"tipo": "ementas_erro", "slug": slug, "msg": "grafo não encontrado"}))
+        elif _ementas_lock.locked():
+            await sock.send_text(json.dumps(
+                {"tipo": "ementas_erro", "slug": slug,
+                 "msg": "já há um download de ementas em andamento; aguarde"}))
+        else:
+            asyncio.create_task(_baixar_ementas(slug, g, bool(msg.get("forcar"))))
+
+
+# Consultas que vão ao SIGAA (podem levar minutos quando ele está lento) rodam
+# em SEGUNDO PLANO: o laço do WebSocket fica livre para "cancelar"/"executar"
+# chegarem na hora, em vez de esperarem atrás de uma ementa ou lista de turmas.
+_CONSULTAS = {"buscar_catalogo", "turmas_depto", "turmas_materia",
+              "cursos_listar", "periodos", "periodo_config", "ementa"}
+_tarefas_fundo: set[asyncio.Task] = set()
+_sem_ementa = asyncio.Semaphore(2)
+
+
+def _em_fundo(coro) -> None:
+    tk = asyncio.create_task(coro)
+    _tarefas_fundo.add(tk)              # referência forte até terminar
+    tk.add_done_callback(_tarefas_fundo.discard)
+
+
+_seq_periodos = 0
+
+
+async def _consulta(sock: WebSocket, msg: dict):
+    try:
+        await _consulta_impl(sock, msg)
+    except Exception as e:  # noqa: BLE001  (socket fechou no meio, SIGAA caiu...)
+        try:                 # avisa a GUI, para ela não ficar esperando
+            await sock.send_text(json.dumps(
+                {"tipo": "erro", "msg": f"{msg.get('acao')} falhou: {type(e).__name__}"},
+                ensure_ascii=False))
+        except Exception:  # noqa: BLE001
+            pass
+
+
+async def _consulta_impl(sock: WebSocket, msg: dict):
+    acao = msg.get("acao")
+    if acao == "buscar_catalogo":
+        termo = (msg.get("termo") or "").strip()
+        try:
+            res = await asyncio.to_thread(catalogo.buscar_livre, termo)
+        except Exception as e:  # noqa: BLE001
+            res = []
+            await sock.send_text(json.dumps(
+                {"tipo": "erro", "msg": f"busca falhou: {type(e).__name__}"}))
+        await sock.send_text(json.dumps(
+            {"tipo": "catalogo", "termo": termo, "resultados": res},
+            ensure_ascii=False))
+    elif acao == "turmas_depto":
+        dep = msg.get("depto", "")
+        per = turmas_mod.ler_periodo(msg.get("periodo")) or \
+            await asyncio.to_thread(turmas_mod.periodo_alvo)
+        try:
+            res = await asyncio.to_thread(catalogo.turmas_do_depto, dep, per)
+        except Exception:  # noqa: BLE001
+            res = []
+        await sock.send_text(json.dumps(
+            {"tipo": "turmas_depto", "depto": dep, "resultados": res},
+            ensure_ascii=False))
+    elif acao == "turmas_materia":
+        cod = (msg.get("codigo") or "").upper()
+        dep = msg.get("depto") or _depto_de(cod, None)
+        # semestre: o que a GUI pediu (seletor do painel) ou o período alvo
+        per = turmas_mod.ler_periodo(msg.get("periodo")) or \
+            await asyncio.to_thread(turmas_mod.periodo_alvo)
+        res, aval = [], {}
+        if dep:
+            try:
+                todas = await asyncio.to_thread(catalogo.turmas_do_depto, dep, per)
+                res = [r for r in todas if r["codigo"] == cod]
+            except Exception:  # noqa: BLE001
+                res = []
+        # anexa: cabe na grade do aluno? (choque com o que ele ja cursa). Em
+        # outro semestre a grade atual nao vale: so os horarios proibidos.
+        a = _orq.aluno if _orq else None
+        try:
+            outro = per != await asyncio.to_thread(turmas_mod.periodo_vigente)
+        except Exception:  # noqa: BLE001
+            outro = False
+        for r in res:
+            r["choque"] = a.checar_horario(r["horario"], outro_semestre=outro) if a else None
+        try:
+            pers = await asyncio.to_thread(turmas_mod.info_periodos)
+        except Exception:  # noqa: BLE001
+            pers = None
+        await sock.send_text(json.dumps(
+            {"tipo": "turmas_materia", "codigo": cod, "depto": dep, "req": msg.get("req"),
+             "periodo": turmas_mod.fmt_periodo(*per), "periodos": pers,
+             "resultados": res}, ensure_ascii=False))
+    elif acao == "cursos_listar":
+        try:
+            cursos = await asyncio.to_thread(curriculo_scraper.listar_cursos, True)
+        except Exception:  # noqa: BLE001
+            cursos = []
+        await sock.send_text(json.dumps(
+            {"tipo": "cursos_lista", "cursos": cursos}, ensure_ascii=False))
+    elif acao in ("periodos", "periodo_config"):
+        # Config: período das turmas ('auto' ou fixo, ex. '2027.1'); a
+        # preferência já foi gravada em _tratar, antes de vir para cá
+        try:
+            info = await asyncio.to_thread(turmas_mod.info_periodos)
+        except Exception:  # noqa: BLE001
+            info = None
+        await _broadcast({"tipo": "periodos", "info": info, "seq": msg.get("_seq")})
+    elif acao == "ementa":
+        # modal da disciplina: cache local primeiro, SIGAA público se faltar
+        cod = (msg.get("codigo") or "").strip().upper()
+        try:
+            e = None if msg.get("forcar") else ementas.do_cache(cod)   # leitura local
+            if not e:
+                async with _sem_ementa:     # no máximo 2 fichas do SIGAA por vez
+                    e = await asyncio.to_thread(ementas.obter, cod,
+                                                bool(msg.get("forcar")))
+        except Exception:  # noqa: BLE001
+            e = None
+        await sock.send_text(json.dumps(
+            {"tipo": "ementa", "codigo": cod, "dados": e}, ensure_ascii=False))

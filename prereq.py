@@ -62,6 +62,16 @@ def _campos(form) -> dict:
     return d
 
 
+def _texto_multilinha(el) -> str:
+    """Texto de uma celula preservando quebras (<br> e \n crus), sem espacos
+    sobrando e com no maximo uma linha em branco seguida."""
+    for br in el.find_all("br"):
+        br.replace_with("\n")
+    t = el.get_text().replace("\xa0", " ")
+    t = "\n".join(re.sub(r"[ \t\r\f\v]+", " ", ln).strip() for ln in t.split("\n"))
+    return re.sub(r"\n{3,}", "\n\n", t).strip()
+
+
 def consultar(codigo: str, tentativas: int = 3) -> dict | None:
     for t in range(1, tentativas + 1):
         try:
@@ -84,9 +94,17 @@ def consultar(codigo: str, tentativas: int = 3) -> dict | None:
             if not tab:
                 raise RuntimeError("sem listagem")
 
-            # o link de detalhe carrega o id interno no onclick do jsfcljs
+            # o link de detalhe carrega o id interno no onclick do jsfcljs.
+            # A busca por codigo pode devolver mais de uma linha: prefere a linha
+            # cujo codigo bate exatamente (senao, o primeiro link, como antes).
+            linha = None
+            for tr in tab.find_all("tr"):
+                tds0 = tr.find_all("td")
+                if tds0 and tds0[0].get_text(strip=True).upper() == codigo.upper():
+                    linha = tr
+                    break
             alvo_id, param = None, None
-            for a in tab.find_all(["a", "img", "input"]):
+            for a in (linha or tab).find_all(["a", "img", "input"]):
                 oc = a.get("onclick") or ""
                 m = re.search(r"'id':'(\d+)'", oc)
                 if m:
@@ -110,6 +128,7 @@ def consultar(codigo: str, tentativas: int = 3) -> dict | None:
             # O detalhe vem em tabela: <td>rotulo:</td><td>valor</td>.
             # Ler o texto corrido embaralha os valores, entao casamos por celula.
             pares: dict[str, str] = {}
+            celulas: dict[str, object] = {}
             for tr in sopa3.find_all("tr"):
                 tds = tr.find_all(["td", "th"])
                 if len(tds) < 2:
@@ -120,6 +139,7 @@ def consultar(codigo: str, tentativas: int = 3) -> dict | None:
                              tds[1].get_text(" ", strip=True)).replace("\xa0", " ")
                 if rot and rot not in pares:
                     pares[rot] = val.strip()
+                    celulas[rot] = tds[1]
 
             def campo(*chaves):
                 for k in pares:
@@ -127,9 +147,29 @@ def consultar(codigo: str, tentativas: int = 3) -> dict | None:
                         return pares[k]
                 return ""
 
+            # a consulta pública às vezes devolve outra página em silêncio (home,
+            # sessão expirada) ou, sem linha exata, a ficha de OUTRO componente.
+            # Ficha sem nome, ou com código diferente, não vale: tenta de novo
+            # (senão "sem pré-requisito"/"sem ementa" iria para o cache errado).
+            cod_ficha = campo(r"c[oó]digo").strip().upper()
+            if not campo(r"nome") or (cod_ficha and cod_ficha != codigo.upper()):
+                raise RuntimeError("ficha inválida")
+
+            # ementa: mesma ficha, linha "Ementa/Descricao"; o texto vem com
+            # quebras de linha cruas (listas numeradas) -> preserva os \n
+            ementa = ""
+            for k, cel in celulas.items():
+                if re.fullmatch(r"ementa(/descri[cç][aã]o)?", k, re.I):
+                    ementa = _texto_multilinha(cel)
+                    break
+            if ementa in ("-", "--"):
+                ementa = ""
+
             return {
                 "codigo": codigo,
                 "nome": campo(r"nome")[:60],
+                "nome_completo": campo(r"nome"),
+                "ementa": ementa,
                 "pre": campo(r"pr[eé]-?requisitos?"),
                 "co": campo(r"co-?requisitos?"),
                 "equiv": campo(r"equival[eê]ncias?"),

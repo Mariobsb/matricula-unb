@@ -4,6 +4,7 @@ livre e ausencia de choque com a grade atual.
 
     python disponiveis.py
     python disponiveis.py --tudo     # mostra tambem lotadas e com choque
+    python disponiveis.py --periodo 2027.1
 """
 
 from __future__ import annotations
@@ -13,7 +14,11 @@ import re
 import sys
 import time
 
-from turmas import _buscar_uma_vez
+from turmas import _buscar_uma_vez, ler_periodo
+
+# as listas abaixo são da SUA grade/interesses de 2026.2; para outro
+# semestre use --periodo AAAA.N (e ajuste as listas)
+PERIODO = (2026, 2)
 
 from common import log
 
@@ -125,9 +130,13 @@ def pode_cursar(cod: str) -> tuple[bool, list]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tudo", action="store_true")
+    ap.add_argument("--periodo", default="2026.2",
+                    help="semestre das turmas, ex.: 2027.1 (padrão: 2026.2)")
     args = ap.parse_args()
+    global PERIODO
+    PERIODO = ler_periodo(args.periodo) or ap.error("período inválido (use AAAA.N)")
 
-    print("SUA GRADE 2026.2:")
+    print(f"SUA GRADE 2026.2 (turmas consultadas em {PERIODO[0]}.{PERIODO[1]}):")
     for k, v in GRADE.items():
         print(f"   {k:<34} {v}")
     print()
@@ -137,7 +146,7 @@ def main() -> int:
     for dep, nome in DEPTOS.items():
         for t in range(4):
             try:
-                L = _buscar_uma_vez(dep, "G", 2026, 2)
+                L = _buscar_uma_vez(dep, "G", *PERIODO)
                 if L:
                     for r in L:
                         oferta.setdefault(r["codigo"], []).append(r)
@@ -163,7 +172,7 @@ def main() -> int:
         for eq in EQUIV.get(cod, ()):
             turmas = turmas or oferta.get(eq, [])
         if not turmas:
-            print(f"\n{cod}  -- nao ofertada em 2026.2")
+            print(f"\n{cod}  -- nao ofertada em {PERIODO[0]}.{PERIODO[1]}")
             continue
         print(f"\n{cod}")
         for r in sorted(turmas, key=lambda x: x["turma"]):

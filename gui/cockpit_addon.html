@@ -106,6 +106,18 @@
   #ck-selbar .acoes{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
   #ck-selbar select{background:#1e293b;color:#fff;border:1px solid #334155;border-radius:8px;padding:7px 9px;font-size:12.5px}
   #ck-selbar button.b{border:0;border-radius:9px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:#fff;background:#2563eb} #ck-selbar .sp{flex:1}
+  /* ementa oficial no modal da disciplina */
+  #modalEmenta .ck-em-sec{margin:0 0 8px} #modalEmenta .ck-em-sec b{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#64748b;margin-bottom:2px}
+  #modalEmenta .ck-em-sec p{margin:0 0 4px;white-space:pre-line}
+  #modalEmenta .ck-em-pe{font-size:11.5px;color:#64748b;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  #modalEmenta .ck-em-pe a{color:#0f766e;cursor:pointer;text-decoration:underline}
+  #modalEmenta .ck-em-local{color:#64748b} #modalEmenta .ck-em-falta{color:#9a6b1f;font-style:italic}
+  body.ckMobile #ck-curso #ck-curso-em{font-size:0} body.ckMobile #ck-curso #ck-curso-em::before{content:'📄';font-size:14px}
+  #ck-mat .ck-per{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+  #ck-mat .ck-per button{border:1px solid var(--ck-ln);background:#fff;border-radius:999px;padding:1px 8px;font-size:11px;cursor:pointer;color:var(--ck-sf)}
+  #ck-mat .ck-per button.on{background:#0f766e;border-color:#0f766e;color:#fff}
+  .ck-task .per{font-size:10px;font-weight:700;color:#64748b;border:1px solid var(--ck-ln);border-radius:999px;padding:0 6px;margin-left:6px;vertical-align:middle}
+  #pane-cfg select#cf-per{width:100%;border:1px solid var(--ck-ln);border-radius:8px;padding:7px 8px;font-size:13px;background:#fff}
   /* modal contas */
   #ck-modal{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:60;align-items:center;justify-content:center;padding:18px}
   #ck-modal.open{display:flex}
@@ -178,6 +190,7 @@
   #ck-curso select{border:1px solid var(--ck-ln);border-radius:7px;padding:5px 7px;font-size:12.5px;max-width:280px}
   #ck-curso button{border:1px solid var(--ck-ln);background:#fff;border-radius:7px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer}
   #ck-curso button:hover{background:#eef2ff} #ck-curso #ck-curso-atu{color:var(--ck-ac)}
+  #ck-curso button{white-space:nowrap;flex:none} #ck-curso.aperta #ck-curso-em{font-size:0;padding:5px 8px} #ck-curso.aperta #ck-curso-em::before{content:'📄';font-size:13px}
   #ck-curso .est{font-size:11px;color:var(--ck-sf);white-space:nowrap}
   #ck-novo{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.35);display:flex;align-items:center;justify-content:center}
   #ck-novo.oculto{display:none}
@@ -355,6 +368,10 @@
         <label>Telegram — chat id</label><input type="text" id="cf-tgchat" placeholder="seu chat id">
         <div style="display:flex;gap:8px;margin-top:12px"><button class="ck-btn" onclick="ckSalvarNotif()">Salvar</button><button class="ck-btn g" onclick="ckTestarNotif()">Testar</button></div>
       </div>
+      <div class="ck-sec">Período das turmas</div>
+      <div class="ck-cfg"><label for="cf-per">Em qual semestre procurar turmas e vagas</label>
+        <select id="cf-per" onchange="ckSetPeriodo()"><option value="auto">Automático</option></select>
+        <div class="ck-nota" id="cf-per-nota">consultando o SIGAA…</div></div>
       <div class="ck-sec">Atuadores paralelos</div>
       <div class="ck-cfg"><label>Quantos podem agir ao mesmo tempo (1–6)</label><input type="number" id="cf-n" min="1" max="6" value="3" onchange="ckSetN()"></div>
       <div class="ck-sec">Layout</div>
@@ -374,6 +391,7 @@
   <select id="ck-curso-sel" title="escolher um grafo já criado"></select>
   <button id="ck-curso-novo" title="criar novo grafo a partir de um curso da UnB">＋ Novo</button>
   <button id="ck-curso-atu" title="atualizar este grafo com dados novos do SIGAA">⟳</button>
+  <button id="ck-curso-em" title="ler as ementas oficiais de todas as disciplinas do curso (abre em outra aba)">📄 Ementas</button>
   <span class="est" id="ck-curso-est"></span>
 </div>
 
@@ -469,7 +487,7 @@
       const nf=m.notif||{}; $('#cf-toast').checked=nf.toast!==false;
       $('#cf-n').value=m.n_atuadores||3;
       grafos=m.grafos||[]; renderCursoSel();
-      render(); renderSaude(); renderAcc();
+      render(); renderSaude(); renderAcc(); perSeq=-1; envia({acao:'periodos'});
     } else if(m.tipo==='tarefa'){ tarefas[m.tarefa.id]=m.tarefa; render(); }
     else if(m.tipo==='evento'){ log(m.nivel,m.msg); }
     else if(m.tipo==='vagas'){ selo(m.codigo,m.livres); }
@@ -477,6 +495,7 @@
     else if(m.tipo==='saude_remove'){ delete saude[m.wid]; renderSaude(); }
     else if(m.tipo==='catalogo'){ renderCat(m.resultados,m.termo); }
     else if(m.tipo==='turmas_materia'){ renderTurmas(m); }
+    else if(m.tipo==='periodos'){ if(m.seq!=null){ if(m.seq<perSeq) return; perSeq=m.seq; } mostrarPeriodos(m.info); }
     else if(m.tipo==='grade_otimizada'){ renderGrade(m); }
     else if(m.tipo==='historico'){ renderHist(m.eventos); }
     else if(m.tipo==='conta_trocada'){ contaAtiva=m.matricula; $('#ck-conta-nome').textContent=(contas[contaAtiva]?contas[contaAtiva].nome:m.matricula); }
@@ -488,6 +507,10 @@
       setTimeout(()=>{ location.search='?grafo='+encodeURIComponent(m.slug); }, 700); }
     else if(m.tipo==='grafo_erro'){ ckGload(false); log('erro',m.msg||'falha no grafo'); alert('Não consegui montar o grafo: '+(m.msg||'')); }
     else if(m.tipo==='sync_status'){ if(m.fase==='inicio') ckGload(true, m.msg||'sincronizando…'); else ckGload(false); }
+    else if(m.tipo==='ementa'){ ckEmentaChegou(m); }
+    else if(m.tipo==='ementas_status'){ if(!m.feitas) log('info','baixando ementas do curso do SIGAA ('+(m.total||'?')+' fichas, ~1 por segundo)…'); }
+    else if(m.tipo==='ementas_pronto'){ log('ok','ementas: '+m.baixadas+' baixada(s)'+(m.ja_tinha?(', '+m.ja_tinha+' já no cache'):'')+(m.falhas&&m.falhas.length?(' · falharam: '+m.falhas.join(', ')):'')); }
+    else if(m.tipo==='ementas_erro'){ log('erro',m.msg||'falha ao baixar ementas'); }
     else if(m.tipo==='erro'){ log('erro',m.msg); }
   }
   function semear(m){ if(typeof state==='undefined'||typeof update!=='function')return;
@@ -531,11 +554,13 @@
       if(d.horario) grid+='<span class="k">horário</span><span class="v">'+esc(d.horario)+'</span>';
       if(d.checado) grid+='<span class="k">última consulta</span><span class="v">'+d.checado+'</span>';
       if(t.tipo==='trocar'&&d.larga_codigo) grid+='<span class="k">larga</span><span class="v">'+d.larga_codigo+' T'+d.larga_turma+'</span>';
-      return '<div class="ck-task"><div class="top"><span class="cod" title="ver detalhes da matéria" style="cursor:pointer" onclick="ckAbrirComp(\''+t.codigo+'\')">'+t.codigo+' T'+(t.turmas||[]).join('/')+'</span>'
+      return '<div class="ck-task"><div class="top"><span class="cod" title="ver detalhes da matéria" style="cursor:pointer" onclick="ckAbrirComp(\''+t.codigo+'\')">'+t.codigo+' T'+(t.turmas||[]).join('/')+'</span><span class="per" title="semestre das turmas desta automação">'+esc(t.periodo||'2026.2')+'</span>'
         +'<span class="ck-bd b-'+t.estado+'">'+t.estado.replace('_',' ')+'</span>'
         +(ativa?'<button class="x" onclick="ckCancelar(\''+t.id+'\')">✕</button>':'')+'</div>'
         +'<div class="modo">'+nm+'</div>'
         +(d.motivo?'<div class="ck-nota">'+esc(d.motivo)+'</div>':'')
+        +(d.bloqueio&&t.estado==='alerta'&&!d.pode_agir?'<div class="ck-nota">⏸ aguardando: '+esc(d.bloqueio)+'</div>':'')
+        +(ativa&&d.avisos&&d.avisos.length?'<div class="ck-nota">'+d.avisos.map(esc).join('<br>')+'</div>':'')
         +(grid?'<div class="ck-grid">'+grid+'</div>':'')
         +(podeExec?'<div class="acts"><button class="go" onclick="ckExecutar(\''+t.id+'\')">▶ executar agora</button></div>':'')+'</div>'; }).join('');
   }
@@ -555,6 +580,26 @@
   function opcoesModo(){ return MODOS.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join(''); }
   const HINTS={avisar:'Monitora as vagas e te avisa. Não matricula.',matricular:'Monitora e, quando a vaga abrir e estiver tudo ok, matricula sozinho.',
     trocar:'Monitora a turma desejada; quando abrir, larga a outra e entra na nova (trava de correquisito).',ensaio:'Faz o caminho completo agora e para antes de confirmar.',agora:'Tenta matricular agora, uma vez.'};
+  // ---- EMENTAS: oficial do SIGAA, com cache local no robô ----
+  const _ementas={}; let _emAberta=null;
+  function slugEmentas(){ return (typeof slugAtivo!=='undefined'&&slugAtivo)||window.__GRAFO_SLUG__||'mecatronica'; }
+  window.ckEmentasCurso=(cod)=>window.open('/ementas?grafo='+encodeURIComponent(slugEmentas())+(cod?('#'+cod):''),'_blank');
+  function emSec(rot,txt){ return txt?('<div class="ck-em-sec"><b>'+rot+'</b><p>'+esc(txt)+'</p></div>'):''; }
+  function renderEmenta(cod){ const box=$('#modalEmenta'); if(!box||_emAberta!==cod) return;
+    const e=_ementas[cod], d=(typeof byId!=='undefined'&&byId.get(cod))||{};
+    const pe=(extra)=>'<div class="ck-em-pe">'+extra+'<a onclick="ckEmentasCurso(\''+cod+'\')">todas as ementas do curso ↗</a></div>';
+    if(e===undefined){ box.innerHTML=(d.ementa?'<p class="ck-em-local">'+esc(d.ementa)+'</p>':'')+pe('<span>carregando a ementa oficial do SIGAA…</span>'); return; }
+    if(e===null){ box.innerHTML=(d.ementa?'<p class="ck-em-local">'+esc(d.ementa)+' <i>(resumo local)</i></p>':'<p class="ck-em-falta">Ementa indisponível.</p>')
+        +pe('<span>não consegui consultar o SIGAA agora</span><a onclick="ckEmentaRecarregar(\''+cod+'\')">tentar de novo</a>'); return; }
+    if(!e.ementa){ box.innerHTML='<p class="ck-em-falta">O SIGAA não tem ementa cadastrada para este componente.</p>'+pe(''); return; }
+    box.innerHTML=emSec('Ementa',e.ementa)+emSec('Objetivos',e.objetivos)+emSec('Conteúdo programático',e.conteudo)+emSec('Bibliografia',e.bibliografia)
+      +pe('<span>fonte: SIGAA'+(e.baixado_em?(' · baixada em '+String(e.baixado_em).slice(0,10).split('-').reverse().join('/')):'')+'</span><a onclick="ckEmentaRecarregar(\''+cod+'\')">atualizar</a>');
+  }
+  window.ckEmentaRecarregar=(cod)=>{ delete _ementas[cod]; renderEmenta(cod); envia({acao:'ementa',codigo:cod,forcar:true}); };
+  window.ckEmentaChegou=(m)=>{ _ementas[m.codigo]=m.dados||null; renderEmenta(m.codigo); };
+  if(typeof openModal==='function'){ const _o0=openModal; openModal=function(d){ _o0(d); _emAberta=d.id;
+      if(!(d.id in _ementas)){ if(ws&&ws.readyState===1){ envia({acao:'ementa',codigo:d.id}); } else _ementas[d.id]=null; }
+      renderEmenta(d.id); }; }
   if(typeof openModal==='function'){ const _o=openModal; openModal=function(d){ _o(d);
     const dep=$('#modalDeps'); if(!dep)return; const old=$('#ck-acoes'); if(old)old.remove();
     const box=document.createElement('div'); box.id='ck-acoes';
@@ -569,41 +614,61 @@
   window.ckAbrirComp=c=>ckMateria(c);
 
   // ---- painel de matéria: turmas consultadas automaticamente ----
-  let matAtual=null, turmaSel=null, turmasCache=[];
-  window.ckMateria=(codigo)=>{ matAtual=codigo.toUpperCase(); turmaSel=null; turmasCache=[];
+  let matAtual=null, turmaSel=null, turmasCache=[], matPer=null, matReq=0, perInfo=null, perSeq=-1;
+  // a tela de matrícula do SIGAA é do semestre VIGENTE: só nele dá para agir agora
+  // sem confirmação do vigente no SIGAA, a GUI também não oferece ação imediata
+  function perPodeAgir(){ return !perInfo||!matPer||(matPer===perInfo.vigente&&perInfo.vigente_confirmado!==false); }
+  function ajustaModos(){ const sel=$('#ck-mat-modo'); if(!sel) return; const ok=perPodeAgir();
+    [...sel.options].forEach(o=>{ o.disabled=!ok&&['trocar','ensaio','agora'].includes(o.value); });
+    if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled) sel.value='avisar'; ckMatModo(); }
+  window.ckMateria=(codigo,per)=>{ matAtual=codigo.toUpperCase(); turmaSel=null; turmasCache=[]; matPer=per||null; matReq++;
     $('#ck-mat-cod').textContent=matAtual;
     const c=(typeof byId!=='undefined'&&byId.get(matAtual)); $('#ck-mat-sub').textContent=(c?c.name+' · ':'')+'consultando turmas…';
     $('#ck-mat-turmas').innerHTML='<div class="ck-vazio">buscando turmas e vagas ao vivo…</div>';
     $('#ck-mat-modo').innerHTML=MODOS.map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('');
     $('#ck-mat-sel').textContent='clique numa turma acima'; ckMatModo();
     $('#ck-mat').classList.add('open');
-    envia({acao:'turmas_materia',codigo:matAtual}); };
+    envia(matPer?{acao:'turmas_materia',codigo:matAtual,periodo:matPer,req:matReq}:{acao:'turmas_materia',codigo:matAtual,req:matReq}); };
+  window.ckMatPer=(p)=>{ if(matAtual) ckMateria(matAtual,p); };
+  function seletorPer(atual){ const pi=perInfo; if(!pi) return '';
+    const ops=[[pi.vigente,'vigente'],[pi.proximo,pi.proximo_publicado?'próximo':'próximo — sem oferta ainda']];
+    return '<span class="ck-per">'+ops.map(o=>'<button class="'+(o[0]===atual?'on':'')+'" title="'+o[1]+'" onclick="ckMatPer(\''+o[0]+'\')">'+o[0]+'</button>').join('')+'</span>'; }
   window.ckMatFechar=()=>$('#ck-mat').classList.remove('open');
-  function renderTurmas(m){ if(m.codigo!==matAtual)return; turmasCache=m.resultados||[];
+  function renderTurmas(m){ if(m.codigo!==matAtual)return;
+    // resposta de um pedido ANTERIOR (o usuário já trocou de semestre ou reabriu): ignora
+    if(m.req!=null&&m.req!==matReq) return;
+    turmasCache=m.resultados||[]; turmaSel=null; $('#ck-mat-sel').textContent='clique numa turma acima';
+    if(m.periodos){ perInfo=m.periodos; } matPer=m.periodo||matPer; ajustaModos();
     const c=(typeof byId!=='undefined'&&byId.get(matAtual));
-    $('#ck-mat-sub').textContent=(c?c.name+' · ':'')+(turmasCache.length?turmasCache.length+' turma(s) em 2026.2':'nenhuma turma ofertada neste semestre');
-    if(!turmasCache.length){ $('#ck-mat-turmas').innerHTML='<div class="ck-vazio">sem turmas ofertadas (ou SIGAA lento — tente reabrir).</div>'; return; }
+    $('#ck-mat-sub').innerHTML=esc((c?c.name+' · ':'')+(turmasCache.length?turmasCache.length+' turma(s) em '+matPer:'nenhuma turma em '+matPer))+seletorPer(matPer);
+    if(!turmasCache.length){ const outro=perInfo&&(matPer===perInfo.vigente?perInfo.proximo:perInfo.vigente);
+      $('#ck-mat-turmas').innerHTML='<div class="ck-vazio">sem turmas de '+esc(matAtual)+' em '+esc(matPer)+' (ou o SIGAA está lento — tente reabrir).'
+        +(outro?' <a style="cursor:pointer;text-decoration:underline" onclick="ckMatPer(\''+outro+'\')">ver '+outro+'</a>':'')+'</div>'; return; }
     $('#ck-mat-turmas').innerHTML=turmasCache.map((t,i)=>{ const liv=t.livres==null?'?':t.livres; const tem=(t.livres||0)>0;
       const ch=t.choque; return '<div class="ck-tr'+(tem?'':' lotada')+(ch?' choca':'')+'" onclick="ckSelTurma('+i+')" id="cktr'+i+'">'
-        +'<span class="tn">T'+t.turma+'</span><div class="info">'+esc(t.horario)+'<div class="doc">'+esc(t.docente)+(t.local?(' · '+esc(t.local)):'')+'</div>'
+        +'<span class="tn">T'+esc(t.turma)+'</span><div class="info">'+esc(t.horario)+'<div class="doc">'+esc(t.docente)+(t.local?(' · '+esc(t.local)):'')+'</div>'
         +(ch?'<div class="warn">⚠ '+esc(ch)+'</div>':'')+'</div>'
         +'<span class="vg '+(tem?'tem':'nao')+'">'+liv+'<div style="font-size:9px;color:#94a3b8">de '+(t.ofertadas!=null?t.ofertadas:'?')+'</div></span></div>'; }).join(''); }
   window.ckSelTurma=i=>{ turmaSel=turmasCache[i]; $$('#ck-mat-turmas .ck-tr').forEach(el=>el.classList.remove('sel')); const el=$('#cktr'+i); if(el)el.classList.add('sel');
-    $('#ck-mat-sel').textContent='turma escolhida: T'+turmaSel.turma+' ('+(turmaSel.livres||0)+' vaga(s))'; };
+    $('#ck-mat-sel').textContent='turma escolhida: T'+turmaSel.turma+(matPer?(' de '+matPer):'')+' ('+(turmaSel.livres||0)+' vaga(s))'; };
   const HINTS2={avisar:'Monitora as vagas e te avisa. Não matricula.',matricular:'Monitora e matricula sozinho quando abrir e estiver ok.',trocar:'Quando a turma abrir, larga a outra e entra nesta (trava de correquisito).',ensaio:'Percorre tudo agora e para antes de confirmar.',agora:'Tenta matricular nesta turma agora.'};
-  window.ckMatModo=()=>{ const md=$('#ck-mat-modo').value; $('#ck-mtroca').style.display=(md==='trocar')?'block':'none'; $('#ck-mat-hint').textContent=HINTS2[md]||''; };
+  window.ckMatModo=()=>{ const md=$('#ck-mat-modo').value; $('#ck-mtroca').style.display=(md==='trocar')?'block':'none';
+    let h=HINTS2[md]||''; if(!perPodeAgir()){ h+=(md==='matricular'?(' Como a turma é de '+matPer+', por enquanto só avisa; passa a matricular sozinho quando '+matPer+' for o semestre vigente.'):'')
+      +(perInfo.vigente_confirmado===false?' Não consegui confirmar no SIGAA qual é o semestre vigente: por segurança, matricular agora, ensaio e troca ficam desligados.'
+        :' Matricular agora, ensaio e troca só valem para o semestre vigente ('+perInfo.vigente+'): a tela de matrícula do SIGAA é desse semestre.'); }
+    $('#ck-mat-hint').textContent=h; };
   window.ckMatCriar=()=>{ if(!turmaSel){ alert('clique numa turma primeiro'); return; } const modo=$('#ck-mat-modo').value;
-    const dados={modo,codigo:matAtual,turmas:[turmaSel.turma]};
+    const dados={modo,codigo:matAtual,turmas:[turmaSel.turma]}; if(matPer) dados.periodo=matPer;
     if(modo==='trocar'){ dados.larga_codigo=$('#ck-mlc').value.trim().toUpperCase(); dados.larga_turma=$('#ck-mlt').value.trim(); if(!dados.larga_codigo||!dados.larga_turma){ alert('informe o que vai largar'); return; } }
-    if(modo==='agora'&&!confirm('Matricular AGORA em '+matAtual+' T'+turmaSel.turma+'? Irreversível.')) return;
-    envia({acao:'criar_tarefa',dados}); log('info','automação ('+modo+') '+matAtual+' T'+turmaSel.turma); ckMatFechar(); };
+    if(modo==='agora'&&!confirm('Matricular AGORA em '+matAtual+' T'+turmaSel.turma+(matPer?(' ('+matPer+')'):'')+'? Irreversível.')) return;
+    envia({acao:'criar_tarefa',dados}); log('info','automação ('+modo+') '+matAtual+' T'+turmaSel.turma+(matPer?(' · '+matPer):'')); ckMatFechar(); };
   // abre o SIGAA (portal do discente) numa aba, para o usuário matricular na mão
   window.ckSigaa=()=>{ try{ window.open('https://sigaa.unb.br/sigaa/verTelaLogin.do','_blank'); }catch(e){}
     log('info','abrindo o SIGAA — vá em Ensino › Matrícula on-line › Realizar Matrícula Extraordinária'); };
   window.ckCancelar=id=>envia({acao:'cancelar',id});
   window.ckExecutar=id=>{ const t=tarefas[id]; const msg=t&&t.tipo==='trocar'
-      ?('Executar a TROCA agora? Larga '+t.detalhe.larga_codigo+' T'+t.detalhe.larga_turma+' e entra '+t.codigo+'. Irreversível.')
-      :('Matricular AGORA em '+t.codigo+'? Irreversível.'); if(confirm(msg)) envia({acao:'executar',id}); };
+      ?('Executar a TROCA agora? Larga '+t.detalhe.larga_codigo+' T'+t.detalhe.larga_turma+' e entra '+t.codigo+' T'+(t.turmas||[]).join('/')+(t.periodo?(' ('+t.periodo+')'):'')+'. Irreversível.')
+      :('Matricular AGORA em '+t.codigo+' T'+(t.turmas||[]).join('/')+(t.periodo?(' ('+t.periodo+')'):'')+'? Irreversível.'); if(confirm(msg)) envia({acao:'executar',id}); };
 
   // otimizador
   window.ckDesejoDe=cod=>{ desejos[cod]=desejos[cod]||{prioridade:2}; renderDesejos(); ckTab('otim'); };
@@ -616,13 +681,13 @@
   window.ckRmDesejo=c=>{ delete desejos[c]; renderDesejos(); };
   window.ckOtimizar=()=>{ const d=Object.entries(desejos).map(([codigo,x])=>({codigo,prioridade:x.prioridade}));
     if(!d.length){ alert('adicione ao menos uma matéria'); return; } $('#ck-grade').innerHTML='<div class="ck-vazio">buscando turmas e montando…</div>'; envia({acao:'otimizar',desejos:d}); };
-  function renderGrade(m){ const box=$('#ck-grade'); let h='<div class="ck-sec">Grade sugerida</div>';
+  function renderGrade(m){ const box=$('#ck-grade'); let h='<div class="ck-sec">Grade sugerida'+(m.periodo?(' — '+esc(m.periodo)):'')+'</div>'; window.__gradePer=m.periodo||null;
     if(!m.escolhidas.length){ h+='<div class="ck-vazio">nenhuma combinação viável.</div>'; }
     m.escolhidas.forEach(e=>{ h+='<div class="ck-esc"><span class="cod">'+e.codigo+' T'+e.turma+'</span> — '+esc(e.humano)+' · '+e.vagas+' vaga(s)'+(e.docente?(' · '+esc(e.docente)):'')+'</div>'; });
     if(m.fora&&m.fora.length){ h+='<div class="ck-sec">Ficaram de fora</div>'; m.fora.forEach(c=>{ h+='<div class="ck-out"><b>'+c+'</b>: '+esc((m.motivo_fora||{})[c]||'')+'</div>'; }); }
     if(m.escolhidas.length){ h+='<button class="ck-btn" style="width:100%;margin-top:8px" onclick="ckVigiarGrade()">👁 vigiar todas as escolhidas</button>'; window.__grade=m.escolhidas; }
     box.innerHTML=h; }
-  window.ckVigiarGrade=()=>{ (window.__grade||[]).forEach(e=>envia({acao:'criar_tarefa',dados:{modo:'avisar',codigo:e.codigo,turmas:[e.turma]}})); log('info','vigiando a grade sugerida'); ckTab('auto'); };
+  window.ckVigiarGrade=()=>{ (window.__grade||[]).forEach(e=>{ const d={modo:'avisar',codigo:e.codigo,turmas:[e.turma]}; if(window.__gradePer) d.periodo=window.__gradePer; envia({acao:'criar_tarefa',dados:d}); }); log('info','vigiando a grade sugerida'); ckTab('auto'); };
 
   // histórico
   window.ckHist=()=>envia({acao:'historico'});
@@ -633,6 +698,13 @@
   window.ckSalvarNotif=()=>{ envia({acao:'notif_salvar',dados:{toast:$('#cf-toast').checked,telegram_token:$('#cf-tgtoken').value.trim(),telegram_chat:$('#cf-tgchat').value.trim()}}); log('info','notificações salvas'); };
   window.ckTestarNotif=()=>envia({acao:'notif_testar'});
   window.ckSetN=()=>envia({acao:'config_atuadores',n:+$('#cf-n').value});
+  function mostrarPeriodos(pi){ if(!pi) return; perInfo=pi; const sel=$('#cf-per'); if(!sel) return;
+    const fixos=[pi.vigente,pi.proximo]; if(pi.preferencia!=='auto'&&!fixos.includes(pi.preferencia)) fixos.push(pi.preferencia);
+    sel.innerHTML='<option value="auto">Automático — agora: '+esc(pi.alvo)+'</option>'
+      +fixos.map(p=>'<option value="'+esc(p)+'">'+esc(p)+(p===pi.vigente?' (vigente)':p===pi.proximo?(pi.proximo_publicado?' (próximo)':' (próximo — oferta ainda não publicada)'):'')+'</option>').join('');
+    sel.value=pi.preferencia||'auto';
+    $('#cf-per-nota').textContent='Automático usa o próximo semestre assim que a oferta dele sai no SIGAA; antes disso, o vigente. Automações já criadas continuam no semestre em que foram criadas.'; }
+  window.ckSetPeriodo=()=>{ envia({acao:'periodo_config',valor:$('#cf-per').value}); log('info','período das turmas: '+$('#cf-per').value); };
 
   // contas
   window.ckContas=()=>{ renderAcc(); $('#ck-modal').classList.add('open'); };
@@ -776,6 +848,7 @@
     const g=grafos.find(x=>x.slug===slugAtivo);
     if(!confirm('Atualizar o grafo de '+((g&&g.curso)||slugAtivo)+' com dados novos do SIGAA?\n\nVai reler a estrutura curricular pública (~20–40s).')) return;
     ckGload(true,'atualizando '+((g&&g.curso)||slugAtivo)+'…'); envia({acao:'grafo_atualizar',slug:slugAtivo}); };
+  $('#ck-curso-em').onclick=()=>ckEmentasCurso();
   $('#ck-curso-novo').onclick=()=>{ $('#ck-novo').classList.remove('oculto');
     if(!cursosUnb.length){ envia({acao:'cursos_listar'}); } else renderNovoLista(); };
   window.ckNovoFechar=()=>$('#ck-novo').classList.add('oculto');
@@ -861,7 +934,7 @@
     if(mob){
       _VARS_PC.forEach(v=>B.style.removeProperty(v));
       if(lb){ lb.classList.remove('desk','on'); if(lb.parentElement!==document.body) document.body.appendChild(lb); }
-      if(sd) sd.classList.remove('ck-leg-off');
+      if(sd) sd.classList.remove('ck-leg-off'); if(cur) cur.classList.remove('aperta');
       _ckInsets={top:tb.getBoundingClientRect().bottom, right:0, bottom:agBar?innerHeight-agBar.top:0, left:0};
     } else {
       const aberto=!dock.classList.contains('oculto');
@@ -870,6 +943,7 @@
       // botão "Legenda" entra na barra ANTES de medi-la (ele ocupa espaço nela)
       if(lb){ if(lb.parentElement!==tb) tb.appendChild(lb); lb.classList.add('desk'); }
       B.style.setProperty('--ck-curso-mw',_px(Math.max(200,innerWidth-dir-24)));
+      if(cur) cur.classList.toggle('aperta', innerWidth-dir-24<600);
       // barra do fluxograma: na mesma linha da barra de curso se couber; senão, logo abaixo
       const rc=cur?cur.getBoundingClientRect():{right:0,bottom:10};
       const linha1=innerWidth-dir-(rc.right+8);

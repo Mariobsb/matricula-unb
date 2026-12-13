@@ -129,6 +129,11 @@ def main() -> int:
     proibidos = cfg.get("horarios_proibidos", [])
     intervalo = args.seg or int(cfg.get("intervalo_s", 180))
     alvos = [a for a in cfg["alvos"] if a.get("ativo", True)]
+    # os alvos (codigo + turma) valem para UM semestre: sem "periodo" no
+    # cacador.json, continua no semestre em que foram escritos (2026.2)
+    from turmas import ler_periodo
+    periodo = ler_periodo(cfg.get("periodo")) or (2026, 2)
+    log(f"Período das turmas: {periodo[0]}.{periodo[1]} (campo \"periodo\" do cacador.json)", "info")
     cred = carregar_credenciais()
 
     log("=" * 66, "forte")
@@ -159,7 +164,7 @@ def main() -> int:
         abriram, estado = [], {}
         for dep, lista in por_depto.items():
             try:
-                linhas = _buscar_uma_vez(dep, "G", 2026, 2)
+                linhas = _buscar_uma_vez(dep, "G", *periodo)
             except Exception:  # noqa: BLE001
                 continue
             for r in linhas:

@@ -95,7 +95,7 @@ A tela tem estas regiões:
 | **🎓 Curso** | topo-esquerdo | Trocar de curso/grafo, criar um novo ou atualizar (ver §13). |
 | **📅 Minha matrícula** | rodapé | Sua agenda semanal + ações por matéria + o botão **Atualizar** (ver §5 e §11). |
 | **Painel do ROBÔ** | direita | O cérebro: automações, otimizador, histórico, config. Abre/fecha pela aba lateral **ROBÔ**. |
-| **Legenda e filtros** | à esquerda do painel do robô | Cores dos status, % do curso e filtro por departamento. Feche no **×** e reabra pelo botão **ⓘ Legenda** da barra do fluxograma. Em janela estreita ela começa recolhida, para não cobrir o grafo. |
+| **Legenda e filtros** | à esquerda do painel do robô | Cores dos status, tipos de linha (contínua = obrigatórias, pontilhada = optativa), % do curso e filtro por departamento. Feche no **×** e reabra pelo botão **ⓘ Legenda** da barra do fluxograma. Em janela estreita ela começa recolhida, para não cobrir o grafo. |
 
 Nenhuma região fica por cima da outra. A legenda se posiciona ao lado do painel
 do robô, esteja ele aberto ou recolhido, e o fluxograma é enquadrado só no espaço
@@ -191,6 +191,39 @@ na base pública do SIGAA e mostra, para cada turma:
 
 Dali você escolhe uma turma e cria uma automação (§7). Clicar no **número de
 vagas** de uma turma abre direto a tela do SIGAA.
+
+### Qual semestre
+
+O título do painel diz de qual semestre são as turmas (ex.: "2 turma(s) em
+2027.1"). Os botões ao lado alternam entre o **vigente** e o **próximo**.
+
+- **Automático (padrão):** o robô lê do SIGAA qual é o semestre vigente. Assim
+  que a oferta do semestre seguinte é publicada, ele passa a mostrar a do
+  seguinte, que é a que interessa para a próxima matrícula. Em **Config ›
+  Período das turmas** você pode fixar um semestre.
+- **Cada automação guarda o seu semestre**, mostrado num selo ao lado do código.
+  O vigia nunca troca de semestre por conta própria: a "T01" de 2027.1 é outra
+  turma, com outro professor e outras vagas, e não a T01 de 2026.2. As
+  automações criadas antes desta versão ficam em 2026.2.
+- **Só o semestre vigente permite agir.** A tela de matrícula do SIGAA é sempre
+  do semestre vigente e escolhe a turma pelo número. Por isso, para uma turma do
+  próximo semestre:
+  - *Matricular agora*, *Ensaio* e *Monitorar e trocar* ficam desativados.
+  - *Monitorar e matricular* só avisa por enquanto. A automação passa a
+    matricular sozinha quando esse semestre virar o vigente.
+
+  O robô confere isso três vezes: ao criar a automação, quando a vaga abre e
+  logo antes de abrir o navegador. Se não conseguir confirmar no SIGAA qual é o
+  semestre vigente, ele não age. Na abertura da matrícula, com o SIGAA
+  sobrecarregado, vale a última confirmação. *Remover* e *Trancar* são sempre
+  do semestre vigente.
+- **Choque de horário:** para uma turma do semestre seguinte, a grade que você
+  cursa agora não conta, porque vai acabar. Só valem os seus horários proibidos
+  (§17). O otimizador segue a mesma regra.
+- **Turmas de semestres já encerrados não aparecem.** A consulta pública do
+  SIGAA só lista o semestre vigente e os futuros. Para saber o que um professor
+  já deu, use a página pública dele no SIGAA (Docentes › Disciplinas
+  Ministradas).
 
 ---
 
@@ -329,6 +362,15 @@ ela já foi cumprida. Se a consulta ao SIGAA falhar, a disciplina aparece como
 **"pré-requisito não verificado"**, nunca como "sem pré-requisito". Rode o ⟳ de
 novo depois.
 
+As linhas que chegam ou saem de uma optativa são **pontilhadas em verde-petróleo**,
+e as da cadeia de pré-requisitos das obrigatórias são **contínuas**. Assim dá para
+distinguir as duas mesmo com o grafo cheio. O botão **Ocultar optativas**, na
+barra do fluxograma, tira do grafo as optativas que você ainda não cursou e as
+linhas delas. As já cursadas e as em andamento continuam no bloco, e o bloco
+encolhe para caber só nelas. O botão passa a mostrar **Mostrar optativas (+N)**, onde N é quantas estão
+ocultas, e a escolha fica salva. Marcar uma optativa como cursada (✓) com o
+bloco oculto faz ela aparecer na hora.
+
 ### Integralização (% do curso)
 
 O card **Integralização do curso** fica no painel do robô, e a legenda do
@@ -364,6 +406,28 @@ Cadastre em `dados/dados_aluno.json`:
   - `indeferido` nunca conta.
 - O robô recarrega o arquivo sozinho quando você o salva: basta reabrir ou
   atualizar a tela.
+
+### Ementas
+
+A ementa oficial vem da ficha pública do componente no SIGAA, sem login. É a mesma
+ficha de onde o robô já lê os pré-requisitos.
+
+- **No card:** clique numa disciplina. O modal mostra a ementa oficial. Na
+  primeira vez ele busca no SIGAA, o que leva uns 3 segundos, e guarda a
+  resposta. Depois disso abre na hora, mesmo sem internet. "atualizar" baixa de
+  novo. Alguns componentes não têm ementa cadastrada no SIGAA, e o modal diz isso.
+- **O curso inteiro:** o botão **📄 Ementas**, na barra de curso, abre em outra
+  aba uma página com todas as ementas do curso, agrupadas por semestre e com as
+  optativas no fim. A página tem filtro por palavra e o botão **Imprimir / salvar
+  PDF**. Se faltar alguma, o botão **Baixar agora do SIGAA** baixa as que faltam,
+  uma ficha por vez, e recarrega a página. Cada ficha leva de 3 a 8 s, conforme
+  o SIGAA. Um curso de 80 disciplinas leva de 5 a 10 minutos.
+- **Pela linha de comando:** `python ementas.py --curso mecatronica` baixa as que
+  faltam, e `python ementas.py ENE0082 MAT0025` mostra e guarda disciplinas
+  avulsas. Acrescente `--forcar` para baixar de novo.
+
+O cache fica em `dados/ementas.json`, fora do git, e vale para todos os cursos: uma
+disciplina comum a vários grafos é baixada uma vez só.
 
 ---
 

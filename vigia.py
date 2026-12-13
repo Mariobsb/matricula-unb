@@ -5,6 +5,7 @@ Imprime uma linha por rodada e destaca mudancas.
 
     python vigia.py            # a cada 45s
     python vigia.py --seg 30
+    python vigia.py --periodo 2027.1
 """
 
 from __future__ import annotations
@@ -14,7 +15,11 @@ import sys
 import time
 from datetime import datetime
 
-from turmas import _buscar_uma_vez
+from turmas import _buscar_uma_vez, ler_periodo
+
+# as listas abaixo são da SUA grade/interesses de 2026.2; para outro
+# semestre use --periodo AAAA.N (e ajuste as listas)
+PERIODO = (2026, 2)
 
 # codigo -> (depto, [turmas de interesse])
 ALVOS = {
@@ -33,7 +38,7 @@ def rodada() -> dict[str, int | None]:
     deptos = sorted({d for d, _ in ALVOS.values()})
     for dep in deptos:
         try:
-            linhas = _buscar_uma_vez(dep, "G", 2026, 2)
+            linhas = _buscar_uma_vez(dep, "G", *PERIODO)
         except Exception:  # noqa: BLE001
             continue
         for t in linhas:
@@ -48,7 +53,11 @@ def rodada() -> dict[str, int | None]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seg", type=int, default=45)
+    ap.add_argument("--periodo", default="2026.2",
+                    help="semestre das turmas, ex.: 2027.1 (padrão: 2026.2)")
     args = ap.parse_args()
+    global PERIODO
+    PERIODO = ler_periodo(args.periodo) or ap.error("período inválido (use AAAA.N)")
 
     print(f"vigia iniciado - {len(ALVOS)} disciplinas, a cada {args.seg}s",
           flush=True)

@@ -20,6 +20,10 @@ cacador.json
 config.json
 *.bak
 dados/cache_prereq.json
+dados/ementas.json
+dados/ementas.tmp
+dados/periodo.json
+dados/periodo_vigente.json
 
 # --- estado de execucao ---
 matricula.db

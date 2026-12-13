@@ -103,11 +103,16 @@ class Aluno:
                      if self.status(c) is None]
         return (not pendentes), pendentes
 
-    def checar_horario(self, horario: str, ignorar: set[str] | None = None) -> str | None:
+    def checar_horario(self, horario: str, ignorar: set[str] | None = None,
+                       outro_semestre: bool = False) -> str | None:
         """None se cabe; senao o motivo. `ignorar` tira certas disciplinas da
-        grade (usado na troca: a que vai ser largada nao conta como choque)."""
-        grade = {k: v for k, v in self.grade.items()
-                 if not (ignorar and k.split(" T")[0] in ignorar)}
+        grade (usado na troca: a que vai ser largada nao conta como choque).
+        `outro_semestre`: turma de um semestre que NAO e o que voce cursa agora
+        (ex.: 2027.1 em dezembro) -> a grade atual nao vale; so os horarios
+        proibidos."""
+        grade = {} if outro_semestre else {
+            k: v for k, v in self.grade.items()
+            if not (ignorar and k.split(" T")[0] in ignorar)}
         c = horarios.contra_grade(horario, grade)
         if c:
             return f"choca com {c}"
@@ -118,7 +123,8 @@ class Aluno:
 
     def avaliar_alvo(self, codigo: str, horario: str | None = None,
                      expressao_pre: str | None = None,
-                     ignorar: set[str] | None = None) -> dict:
+                     ignorar: set[str] | None = None,
+                     outro_semestre: bool = False) -> dict:
         """Veredito completo para criar (ou recusar) uma tarefa de matricula.
         `ignorar`: disciplinas a desconsiderar em choque e status (troca)."""
         cod = codigo.upper()
@@ -134,7 +140,8 @@ class Aluno:
         if not ok_co:
             problemas.append("correquisito pendente: " + ", ".join(pend))
         if horario:
-            h = self.checar_horario(horario, ignorar=ignorar)
+            h = self.checar_horario(horario, ignorar=ignorar,
+                                    outro_semestre=outro_semestre)
             if h:
                 problemas.append(h)
         return {"ok": not problemas, "problemas": problemas, "status": st}
