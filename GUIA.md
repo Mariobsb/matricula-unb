@@ -303,13 +303,58 @@ da UnB**. Na barra **🎓 Curso** (topo-esquerdo):
 - **Selecionar** (menu) — troca entre os grafos já criados.
 - **＋ Novo** — abre a lista dos **159 cursos** de graduação (com filtro por nome).
   Ao escolher, o robô **extrai a estrutura curricular pública do SIGAA ao vivo**
-  (~20–40 s) e monta o grafo: disciplinas obrigatórias por semestre, ligadas por
-  pré-requisito.
+  e monta o grafo: obrigatórias por semestre e optativas num bloco abaixo, ligadas
+  por pré-requisito. Roda em segundo plano, com o progresso na tela. Um curso com
+  centenas de optativas leva alguns minutos, porque o robô consulta a ficha de cada
+  uma. Dá para continuar usando o robô enquanto isso.
 - **⟳** — **atualiza** o grafo do curso atual relendo a estrutura no SIGAA.
 
-Cada grafo fica salvo em `dados/grafos/<curso>.json`. O grafo por semestre desenha
-as **obrigatórias** (as optativas são extraídas e guardadas no arquivo, mas não
-entram no desenho para não poluir).
+Cada grafo fica salvo em `dados/grafos/<curso>.json`, junto com os **requisitos de
+carga horária** do curso (total mínimo, obrigatórias, mínimo de optativas, teto de
+eletivas). Pela linha de comando, `python curriculo_scraper.py enriquecer todos`
+completa os grafos antigos sem refazê-los.
+
+**Optativas.** Ficam num bloco abaixo dos semestres, marcadas com `OPT`. O
+pré-requisito segue a regra oficial do SIGAA com E/OU: o modal mostra a regra e se
+ela já foi cumprida. Se a consulta ao SIGAA falhar, a disciplina aparece como
+**"pré-requisito não verificado"**, nunca como "sem pré-requisito". Rode o ⟳ de
+novo depois.
+
+### Integralização (% do curso)
+
+O card **Integralização do curso** fica no painel do robô, e a legenda do
+fluxograma mostra o mesmo número. A regra é a do histórico do SIGAA:
+
+> obrigatórias (até o total obrigatório) + optativas e eletivas (eletivas até o
+> teto do curso), somadas até o mínimo de optativas, divididas pelo total mínimo.
+
+- **Optativa** = disciplina da estrutura do seu curso. **Eletiva** = disciplina de
+  fora da estrutura (módulo livre). Ela só conta até o teto (360 h na Mecatrônica).
+- Disciplinas equivalentes contam **uma vez só**.
+- O card mostra três números: o **oficial de hoje**, o **com aproveitamento
+  previsto** e a **projeção se você passar nas matérias em curso**.
+- Se aparecer **≈** ou "estimativa", os requisitos do curso no SIGAA não fecham com
+  o total mínimo e o número é aproximado.
+
+**Aproveitamento de estudos** (disciplina de outro curso que você vai aproveitar).
+Cadastre em `dados/dados_aluno.json`:
+
+```json
+"aproveitamentos": [
+  {"codigo": "FDD0006", "nome": "Introdução ao Direito 1", "ch": 60,
+   "equivale_a": "FDD0155", "status": "previsto"}
+]
+```
+
+- `equivale_a` — a disciplina da sua estrutura que ela substitui. A equivalência
+  aparece na ficha pública do componente no SIGAA.
+- `status`:
+  - `previsto` entra no % "com previsto", e o nó fica com **borda tracejada
+    laranja** no fluxograma.
+  - `deferido` passa a contar no % oficial.
+  - `indeferido` nunca conta.
+- O robô recarrega o arquivo sozinho quando você o salva: basta reabrir ou
+  atualizar a tela.
 
 ---
 
