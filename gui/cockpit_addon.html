@@ -18,6 +18,14 @@
   .ck-conta{margin-top:8px; display:flex; align-items:center; gap:8px; font-size:12px;
     background:#f1f5f9; border:1px solid var(--ck-ln); border-radius:9px; padding:6px 9px}
   .ck-conta b{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .ck-integ{margin-top:8px; border:1px solid var(--ck-ln); border-radius:9px; padding:7px 9px; background:#fff}
+  .ck-integ .ig-av{color:#b45309}
+  .ck-integ .ig-top{display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px; color:var(--ck-sf)}
+  .ck-integ .ig-top b{font-size:18px; color:var(--ck-ac); font-variant-numeric:tabular-nums}
+  .ck-integ .ig-bar{display:flex; height:7px; border-radius:99px; overflow:hidden; background:#e2e8f0; margin:5px 0 4px}
+  .ck-integ .ig-bar span{display:block; height:100%; background:#475569} .ck-integ .ig-bar .pj{background:#93c5fd}
+  .ck-integ .ig-det{font-size:11px; color:#334155; font-variant-numeric:tabular-nums}
+  .ck-integ .ig-nota{font-size:10.5px; color:var(--ck-sf); margin-top:2px}
   .ck-conta button{border:1px solid var(--ck-ln); background:#fff; border-radius:7px; padding:4px 9px; font-size:11px; cursor:pointer}
   .ck-tabs{display:flex; border-bottom:1px solid var(--ck-ln); background:#f8fafc}
   .ck-tabs button{flex:1; border:0; background:none; padding:10px 4px; font-size:12px; cursor:pointer; color:var(--ck-sf); font-weight:600; border-bottom:2px solid transparent}
@@ -272,6 +280,7 @@
   <div class="ck-h">
     <div class="top"><span id="ck-conn"></span><strong>Robô de Matrícula</strong><span id="ck-cal">—</span></div>
     <div class="ck-conta"><span>🔒</span><b id="ck-conta-nome">—</b><button onclick="ckContas()">contas</button></div>
+    <div id="ck-integ" class="ck-integ" style="display:none"></div>
   </div>
   <div class="ck-tabs">
     <button class="on" data-t="auto" onclick="ckTab('auto')">Automações</button>
@@ -419,6 +428,9 @@
 
   function trata(m){
     if(m.tipo==='ola_ok'){
+      // antes de semear: o fluxograma usa estes dados no update()
+      window.__ckPrevistas=m.previstas||[]; window.__ckGrupos=m.grupos_equivalencia||[];
+      mostrarIntegralizacao(m.integralizacao);
       semear(m); calendario(m.calendario); window.__ckDeptos=m.deptos||{};
       window.__ckCoreq=m.coreq_avisos||{};
       buildAgenda(m.cursando||{}, m.curriculo||[]);
@@ -451,7 +463,22 @@
     else if(m.tipo==='erro'){ log('erro',m.msg); }
   }
   function semear(m){ if(typeof state==='undefined'||typeof update!=='function')return;
-    state.done=(m.aprovadas||[]).slice(); state.current=Object.keys(m.cursando||{}); if(typeof save==='function')save(); update(); }
+    // concluidas = aprovadas + aproveitamentos + equivalentes (vem do servidor)
+    state.done=(m.concluidas||m.aprovadas||[]).slice(); state.current=Object.keys(m.cursando||{}); if(typeof save==='function')save(); update(); }
+  // integralização do curso (calculada no servidor, regra oficial do SIGAA)
+  function mostrarIntegralizacao(ig){ const el=$('#ck-integ'); window.__ckInteg=ig||null;
+    if(!el) return; if(!ig){ el.style.display='none'; return; }
+    const f=v=>String(v.toFixed?v.toFixed(1):v).replace('.',','), r=ig.requisitos, h=ig.hoje, p=ig.com_previstos, x=ig.projecao_cursando;
+    const temPrev=ig.n_previstos>0 && p.integralizado!==h.integralizado;
+    el.style.display='';
+    const est=ig.estimativa, semCh=ig.eletivas_sem_ch||[];
+    el.innerHTML='<div class="ig-top"><span>Integralização do curso'+(temPrev?' <i>(com previsto)</i>':'')+'</span><b>'+(est?'≈ ':'')+f(temPrev?p.percentual:h.percentual)+'%</b></div>'
+      +'<div class="ig-bar"><span style="width:'+Math.min(100,temPrev?p.percentual:h.percentual)+'%"></span><span class="pj" style="width:'+Math.max(0,Math.min(100,x.percentual)-(temPrev?p.percentual:h.percentual))+'%"></span></div>'
+      +'<div class="ig-det">'+(temPrev?p.integralizado:h.integralizado)+'/'+r.total_minima+'h · obrig. '+(temPrev?p:h).obrig_contada+'/'+r.obrig_total+'h · optat. '+(temPrev?p:h).optativa_contada+'/'+r.optativa_minima+'h</div>'
+      +(temPrev?'<div class="ig-nota">inclui '+ig.n_previstos+' aproveitamento(s) previsto(s), ainda não deferido(s) · oficial hoje: '+f(h.percentual)+'%</div>':'')
+      +'<div class="ig-nota">se passar nas matérias em curso: '+f(x.percentual)+'%</div>'
+      +(semCh.length?'<div class="ig-nota ig-av">'+semCh.length+' eletiva(s) sem carga horária conhecida ('+semCh.join(', ')+') contadas como 0h — o % real pode ser maior</div>':'')
+      +(est?'<div class="ig-nota ig-av">estimativa: os requisitos deste curso no SIGAA não fecham com o total mínimo</div>':''); }
   function calendario(c){ const el=$('#ck-cal'); const a=(c&&c.abertas||[])[0];
     if(a){ let s=a.segundos_para_fim,d=Math.floor(s/86400),h=Math.floor(s%86400/3600),mi=Math.floor(s%3600/60);
       el.innerHTML=a.nome.replace('Matrícula ','Matr. ')+' fecha em <b>'+d+'d '+h+'h '+mi+'m</b>'; } else el.textContent='—'; }
@@ -626,7 +653,10 @@
     window.__ckCursando=cursando;
     const cods=Object.keys(cursando); const horasById={}; (curriculo||[]).forEach(c=>horasById[c.id]=c.hours);
     let totalH=0; cods.forEach(c=>totalH+=(horasById[c]||0));
-    $('#ck-ag-cnt').textContent=cods.length+' matéria(s)'+(totalH?(' · '+totalH+'h'):'');
+    const ig=window.__ckInteg, igPrev=!!(ig&&ig.n_previstos>0&&ig.com_previstos.integralizado!==ig.hoje.integralizado),
+          pcI=ig?((igPrev?ig.com_previstos:ig.hoje).percentual):null;
+    $('#ck-ag-cnt').textContent=cods.length+' matéria(s)'+(totalH?(' · '+totalH+'h'):'')
+      +(pcI!=null?(' · '+(ig.estimativa?'≈':'')+String(pcI.toFixed(1)).replace('.',',')+'% do curso'+(igPrev?' (com previsto)':'')):'');
     // resumo (colapsado, estilo SIGAA)
     $('#ck-ag-resumo').innerHTML=cods.map(c=>{ const i=cursando[c];
       return '<span class="chip"><span class="dot" style="background:'+corDe(c)+'"></span><span class="cd">'+c+'</span> T'+i.turma

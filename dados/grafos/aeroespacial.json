@@ -10,42 +10,60 @@
   {
    "id": "FCTE0009",
    "name": "Estimação Ótima De Sistemas Dinâmicos Aeroespaciais",
-   "prereq": [],
+   "prereq": [
+    "FGA0045"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0045 )",
+   "prereq_verificado": true
   },
   {
    "id": "FCTE0010",
    "name": "Fadiga De Estruturas Aeronáuticas",
-   "prereq": [],
+   "prereq": [
+    "FGA0179"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0179 )",
+   "prereq_verificado": true
   },
   {
    "id": "FCTE0011",
    "name": "Geolocalização Por Satelites",
-   "prereq": [],
+   "prereq": [
+    "FGA0119",
+    "FGA0120"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0119 E FGA0120 )",
+   "prereq_verificado": true
   },
   {
    "id": "FCTE0012",
    "name": "Introdução À Radio Astronomia",
-   "prereq": [],
+   "prereq": [
+    "FGA0119",
+    "FGA0120"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0119 E FGA0120 )",
+   "prereq_verificado": true
   },
   {
    "id": "FCTE0013",
@@ -55,27 +73,38 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FCTE0014",
    "name": "Dinâmica Dos Fluidos Computacional Aplicada",
-   "prereq": [],
+   "prereq": [
+    "FGA0204"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0204 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0006",
    "name": "Fundamentos De Equações Diferenciais Para Engenharia",
-   "prereq": [],
+   "prereq": [
+    "MAT0027",
+    "MAT0031"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( MAT0031 E MAT0027 ) OU ( MAT0031 E FGA0127 E FGA0128 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0037",
@@ -85,17 +114,23 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0044",
    "name": "Projeto De Sistemas De Controle",
-   "prereq": [],
+   "prereq": [
+    "FGA0093"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0197 ) OU ( FGA0093 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0046",
@@ -105,97 +140,141 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0049",
    "name": "Projeto De Sistemas Aeroespaciais",
-   "prereq": [],
+   "prereq": [
+    "FGA0038",
+    "FGA0045"
+   ],
    "level": 0,
    "hours": 90,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0038 E FGA0045 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0055",
    "name": "Tecnologias De Fabricação 1",
-   "prereq": [],
+   "prereq": [
+    "FGA0075",
+    "FGA0078"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0078 E FGA0075 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0056",
    "name": "Tecnologias De Fabricação 2",
-   "prereq": [],
+   "prereq": [
+    "FGA0075",
+    "FGA0078"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0078 E FGA0075 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0062",
    "name": "Projeto De Sistemas De Observação Da Terra",
-   "prereq": [],
+   "prereq": [
+    "MAT0027"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( MAT0027 ) OU ( FGA0127 E FGA0128 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0063",
    "name": "Propulsão Aeronáutica",
-   "prereq": [],
+   "prereq": [
+    "ENM0071",
+    "FGA0043"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0043 E ENM0071 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0066",
    "name": "Fundamentos De Variável Complexa Para Engenharia",
-   "prereq": [],
+   "prereq": [
+    "MAT0027",
+    "MAT0031"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( MAT0031 E MAT0027 ) OU ( MAT0031 E FGA0128 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0067",
    "name": "Teoria De Circuitos Eletrônicos 1",
-   "prereq": [],
+   "prereq": [
+    "MAT0026"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( MAT0048 ) OU ( MAT0026 ) OU ( FGA0127 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0069",
    "name": "Prática De Circuitos Eletrônicos 1",
-   "prereq": [],
+   "prereq": [
+    "MAT0026"
+   ],
    "level": 0,
    "hours": 30,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( MAT0048 ) OU ( MAT0026 ) OU ( FGA0127 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0092",
    "name": "Princípios De Comunicação Para Engenharia",
-   "prereq": [],
+   "prereq": [
+    "FGA0067",
+    "FGA0102"
+   ],
    "level": 0,
    "hours": 75,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0187 ) OU ( FGA0102 E FGA0067 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0105",
@@ -205,7 +284,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0106",
@@ -215,7 +296,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0121",
@@ -225,77 +308,112 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0144",
    "name": "Física Moderna",
-   "prereq": [],
+   "prereq": [
+    "IFD0171",
+    "MAT0027"
+   ],
    "level": 0,
    "hours": 90,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( IFD0171 E MAT0027 ) OU ( FGA0127 E IFD0171 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0191",
    "name": "Materiais Compostos E Plásticos",
-   "prereq": [],
+   "prereq": [
+    "FGA0075",
+    "FGA0078"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0075 E FGA0078 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0281",
    "name": "Sistemas De Propulsão Liquida",
-   "prereq": [],
+   "prereq": [
+    "FGA0043"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0043 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0282",
    "name": "Fundamentos Do Projeto De Aeronaves",
-   "prereq": [],
+   "prereq": [
+    "FGA0039",
+    "FGA0045"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0039 E FGA0045 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0283",
    "name": "Mecânica Dos Materiais Compósitos",
-   "prereq": [],
+   "prereq": [
+    "FGA0179"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0179 OU FGA0178 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0286",
    "name": "Fundamentos Do Método Dos Elementos Finitos",
-   "prereq": [],
+   "prereq": [
+    "ENM0080",
+    "FGA0160",
+    "FGA0179"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0160 E FGA0179 E ENM0080 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0291",
    "name": "Mecânica De Estruturas Aeronáuticas",
-   "prereq": [],
+   "prereq": [
+    "FGA0039"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0039 )",
+   "prereq_verificado": true
   },
   {
    "id": "FTD0007",
@@ -305,7 +423,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "LIP0174",
@@ -315,7 +435,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0004",
@@ -325,7 +447,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0161",
@@ -335,7 +459,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0163",
@@ -345,7 +471,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0168",
@@ -355,7 +483,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0025",
@@ -365,7 +495,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0157",
@@ -377,7 +509,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0025 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0254",
@@ -387,7 +521,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0295",
@@ -397,7 +533,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "IFD0171",
@@ -407,7 +545,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "IFD0173",
@@ -417,7 +557,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0026",
@@ -429,7 +571,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0025 ) OU ( MAT0024 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0031",
@@ -439,7 +583,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0008",
@@ -452,7 +598,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IFD0171 E FGA0254 ) OU ( IFD0171 E IFD0175 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0133",
@@ -462,7 +610,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0154",
@@ -474,7 +624,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IFD0171 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0160",
@@ -486,7 +638,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( MAT0026 ) OU ( FGA0127 )",
+   "prereq_verificado": true
   },
   {
    "id": "IQD0125",
@@ -496,7 +650,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "IQD0126",
@@ -506,7 +662,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0027",
@@ -518,7 +676,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0025 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENM0080",
@@ -531,7 +691,9 @@
    "hours": 75,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0027 E ENC0132 ) OU ( MAT0027 E ENM0120 ) OU ( MAT0027 E FGA0154 ) OU ( MAT0027 E ENC0035 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0102",
@@ -544,7 +706,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0027 E CIC0004 ) OU ( MAT0027 E CIC0088 ) OU ( MAT0027 E CIC0007 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0150",
@@ -554,7 +718,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0179",
@@ -567,7 +733,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0154 E MAT0031 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0296",
@@ -579,7 +747,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0295 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENM0068",
@@ -591,7 +761,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IFD0175 ) OU ( IFD0013 ) OU ( ENM0080 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0075",
@@ -604,7 +776,9 @@
    "hours": 15,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IQD0051 ) OU ( IQD0125 E IQD0126 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0078",
@@ -617,7 +791,9 @@
    "hours": 45,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IQD0051 ) OU ( IQD0125 E IQD0126 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0086",
@@ -631,7 +807,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0102 ) OU ( FGA0067 E FGA0069 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0087",
@@ -645,7 +823,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0102 ) OU ( FGA0067 E FGA0069 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0119",
@@ -658,7 +838,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( IFD0171 E MAT0027 ) OU ( IFD0171 E FGA0127 E FGA0128 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0120",
@@ -671,7 +853,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( IFD0171 E MAT0027 ) OU ( IFD0171 E FGA0127 E FGA0128 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0204",
@@ -683,7 +867,9 @@
    "hours": 75,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENM0080 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENM0071",
@@ -696,7 +882,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENM0068 OU ENM0233 ) OU ( ENM0128 E ENM0233 ) OU ( ENM0068 E ENM0082 ) OU ( ENM0128 E ENM0082 ) OU ( ENM0068 E FGA0204 ) OU ( ENM0068 E IQD0005 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0038",
@@ -708,7 +896,9 @@
    "hours": 75,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0204 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0093",
@@ -720,7 +910,9 @@
    "hours": 75,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0187 ) OU ( FGA0102 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0164",
@@ -730,7 +922,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0184",
@@ -742,7 +936,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0133 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0297",
@@ -754,7 +950,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0296 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0039",
@@ -766,7 +964,9 @@
    "hours": 75,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0179 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0043",
@@ -778,7 +978,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0038 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0045",
@@ -791,7 +993,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0008 E FGA0038 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0148",
@@ -801,7 +1005,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0298",
@@ -813,7 +1019,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0297 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0048",
@@ -825,7 +1033,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0045 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0050",
@@ -838,7 +1048,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0039 E FGA0102 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0052",
@@ -850,7 +1062,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0043 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0250",
@@ -863,7 +1077,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0150 ) OU ( ENM0071 ) OU ( ENE0130 ) OU ( FGA0230 ) OU ( FGA0228 ) OU ( FGA0226 ) OU ( FGA0217 ) OU ( FGA0218 ) OU ( FGA0220 ) OU ( FGA0206 ) OU ( FGA0088 E FGA0089 ) OU ( FGA0103 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0294",
@@ -876,7 +1092,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( FGA0039 OU FGA0043 )",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0287",
@@ -886,7 +1104,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0288",
@@ -896,7 +1116,9 @@
    "hours": 210,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FGA0290",
@@ -908,7 +1130,23 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( FGA0287 ) OU ( FGA0009 ) )",
+   "prereq_verificado": true
   }
- ]
+ ],
+ "requisitos": {
+  "total_minima": 3900,
+  "obrig_total": 3315,
+  "optativa_minima": 585,
+  "complementar_minima": 0,
+  "eletivos_max": 360,
+  "aae": 0,
+  "prazo_semestres": {
+   "minimo": 10,
+   "medio": 10,
+   "maximo": 18
+  }
+ },
+ "enriquecido_em": "2026-12-13T02:15:34"
 }

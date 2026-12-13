@@ -4,6 +4,7 @@
 # ==========================================================================
 
 # --- segredos e sessao ---
+origens_locais.txt
 .env
 .env.*
 config.json

@@ -4,6 +4,10 @@
   "nome": "SEU NOME",
   "curso": "Seu Curso - UnB",
 
+  "grafo_curso": "",
+
+  "aproveitamentos": [],
+
   "aprovadas": [],
 
   "cursando": {},

@@ -161,6 +161,11 @@ def componentes_da_estrutura(session, curso_id: str, estrutura: dict) -> list[di
     e o nivel e o ultimo marcador "Nº Nível" antes da posicao do componente.
     Optativas aparecem ANTES do "1º Nível" — ficam com nivel 0.
     """
+    return componentes_do_texto(_texto_estrutura(session, curso_id, estrutura))
+
+
+def _texto_estrutura(session, curso_id: str, estrutura: dict) -> str:
+    """Texto decodificado da pagina 'Detalhes da Estrutura Curricular'."""
     _, base, _ = estruturas_do_curso(session, curso_id)
     d = dict(base)
     d[estrutura["trigger"]] = estrutura["trigger"]
@@ -169,8 +174,31 @@ def componentes_da_estrutura(session, curso_id: str, estrutura: dict) -> list[di
                      headers={"Referer": URL_CURR})
     sopa = BeautifulSoup(r.text, "lxml")
     cont = sopa.find("form", id="formulario") or sopa.body or sopa
-    texto = re.sub(r"\s+", " ", cont.get_text(" "))
+    return re.sub(r"\s+", " ", cont.get_text(" "))
 
+
+def requisitos_do_texto(texto: str) -> dict:
+    """Cabecalho de carga horaria da estrutura (o que o SIGAA usa para
+    integralizar). Campo ausente -> None (o calculo cai num fallback)."""
+    def num(pat, alvo=texto):
+        m = re.search(pat, alvo, re.I)
+        return int(m.group(1)) if m else None
+    i = texto.find("Carga Horária Obrigatória")
+    obrig = num(r"Total:\s*(\d+)\s*h", texto[i:]) if i >= 0 else None
+    pz = re.search(r"M[ií]nimo:\s*(\d+).{0,20}?M[eé]dio:\s*(\d+).{0,20}?M[aá]ximo:\s*(\d+)", texto)
+    return {
+        "total_minima": num(r"Total M[ií]nima:\s*(\d+)\s*h"),
+        "obrig_total": obrig,
+        "optativa_minima": num(r"Optativa M[ií]nima:\s*(\d+)\s*h"),
+        "complementar_minima": num(r"Complementar M[ií]nima:\s*(\d+)\s*h"),
+        "eletivos_max": num(r"M[aá]xima de Componentes Eletivos:\s*(\d+)\s*h"),
+        "aae": num(r"Atividade Acad[eê]mica Espec[ií]fica:\s*(\d+)\s*h"),
+        "prazo_semestres": ({"minimo": int(pz.group(1)), "medio": int(pz.group(2)),
+                             "maximo": int(pz.group(3))} if pz else None),
+    }
+
+
+def componentes_do_texto(texto: str) -> list[dict]:
     niveis = [(m.start(), int(m.group(1))) for m in _MARCADOR_NIVEL.finditer(texto)]
 
     def _nivel_em(pos: int) -> int:
@@ -208,18 +236,33 @@ def _cache_pre() -> dict:
     return {}
 
 
-def _pre_de(codigo: str, cache: dict) -> str:
-    if codigo in cache:
-        return cache[codigo]
+def _pre_de(codigo: str, cache: dict) -> str | None:
+    """Expressao de pre-requisito da ficha publica. '-' = a ficha diz que nao
+    tem. None = a consulta FALHOU: NAO vai para o cache (antes, falha virava
+    'sem pre-requisito' para sempre). '' no cache e legado ambiguo — reconsulta."""
+    v = cache.get(codigo)
+    if v:
+        return v
     info = prereq.consultar(codigo)
-    expr = (info or {}).get("pre", "") or ""
+    if info is None:
+        return None
+    expr = (info.get("pre") or "").strip() or "-"
     cache[codigo] = expr
     return expr
 
 
+def _prereq_do_no(expr: str | None, ids: set, cod: str) -> dict:
+    """Campos de pre-requisito de um no. expr None = nao verificado."""
+    if expr is None:
+        return {"prereq": [], "prereq_expr": None, "prereq_verificado": False}
+    e = "" if expr.strip() == "-" else expr.strip()
+    return {"prereq": sorted({p for p in _COD.findall(e.upper()) if p in ids and p != cod}),
+            "prereq_expr": e, "prereq_verificado": True}
+
+
 # ----------------------------------------------------- montar grafo
 def construir_grafo(curso_id: str, nome_curso: str,
-                    prereq_optativas=False, progresso=lambda *a: None) -> dict:
+                    prereq_optativas=True, progresso=lambda *a: None) -> dict:
     s = _sessao()
     progresso("estruturas", f"lendo estruturas de {nome_curso}")
     _, _, estruturas = estruturas_do_curso(s, curso_id)
@@ -227,7 +270,9 @@ def construir_grafo(curso_id: str, nome_curso: str,
     if not est:
         raise RuntimeError("nenhuma estrutura curricular encontrada")
     progresso("componentes", f"estrutura {est['codigo']} ({est['ano']}) — lendo componentes")
-    comps = componentes_da_estrutura(s, curso_id, est)
+    texto = _texto_estrutura(s, curso_id, est)
+    comps = componentes_do_texto(texto)
+    requisitos = requisitos_do_texto(texto)
     if not comps:
         raise RuntimeError("estrutura sem componentes (postback pode ter falhado)")
 
@@ -249,11 +294,9 @@ def construir_grafo(curso_id: str, nome_curso: str,
 
     nodes = []
     for c in comps:
-        expr = pre_por_cod.get(c["codigo"], "")
-        pre = sorted({p for p in _COD.findall(expr.upper())
-                      if p in ids and p != c["codigo"]})
         nodes.append({
-            "id": c["codigo"], "name": c["nome"], "prereq": pre,
+            "id": c["codigo"], "name": c["nome"],
+            **_prereq_do_no(pre_por_cod.get(c["codigo"]), ids, c["codigo"]),
             "level": c["nivel"], "hours": c["ch"], "tipo": c["tipo"],
             "ementa": "",
             "ementaLink": BASE + "/componentes/consultar_componentes.jsf"})
@@ -264,11 +307,63 @@ def construir_grafo(curso_id: str, nome_curso: str,
         "atualizado_em": datetime.now().isoformat(timespec="seconds"),
         "n_obrigatorias": sum(1 for c in comps if c["tipo"] == "obrigatoria"),
         "n_optativas": sum(1 for c in comps if c["tipo"] != "obrigatoria"),
+        "requisitos": requisitos,
         "nodes": nodes,
     }
 
 
+def enriquecer_grafo(slug: str, prereq_optativas=True, forcar_estrutura=False) -> dict:
+    """Atualiza um grafo ja salvo SEM refazer tudo: le os requisitos de carga
+    horaria da MESMA estrutura (pelo codigo) e completa a expressao de
+    pre-requisito de todo no ainda nao verificado (obrigatorias vem do cache,
+    entao e barato). Se a estrutura do grafo sumiu do SIGAA, ERRA — misturar
+    requisitos de outra versao do curriculo daria % errado em silencio."""
+    g = carregar_grafo(slug)
+    if not g or not g.get("cursoId"):
+        raise RuntimeError(f"grafo {slug} ausente ou sem cursoId")
+    s = _sessao()
+    _, _, ests = estruturas_do_curso(s, g["cursoId"])
+    est = next((e for e in ests if e["codigo"] == g.get("estrutura")), None)
+    if not est and forcar_estrutura:
+        est = _escolher_estrutura(ests)
+    if not est:
+        raise RuntimeError(f"estrutura {g.get('estrutura')} nao esta mais no SIGAA "
+                           f"(use forcar_estrutura=True para trocar, ou recrie o grafo)")
+    g["requisitos"] = requisitos_do_texto(_texto_estrutura(s, g["cursoId"], est))
+    n_pre = n_falha = 0
+    if prereq_optativas:
+        ids = {n["id"] for n in g["nodes"]}
+        cache = _cache_pre()
+        alvo = [n for n in g["nodes"] if n.get("prereq_verificado") is not True]
+        with ThreadPoolExecutor(max_workers=5) as ex:
+            exprs = list(ex.map(lambda n: _pre_de(n["id"], cache), alvo))
+        for n, expr in zip(alvo, exprs):
+            if expr is None:            # falhou: mantem o que tinha, marca nao verificado
+                n["prereq_verificado"] = False
+                n.setdefault("prereq_expr", None)
+                n_falha += 1
+                continue
+            n.update(_prereq_do_no(expr, ids, n["id"]))
+            n_pre += 1
+        CACHE_PRE.write_text(json.dumps(cache, ensure_ascii=False, indent=0),
+                             encoding="utf-8")
+    g["enriquecido_em"] = datetime.now().isoformat(timespec="seconds")
+    salvar_grafo(slug, g)
+    return {"slug": slug, "requisitos": g["requisitos"],
+            "optativas_com_prereq": n_pre, "falhas_prereq": n_falha}
+
+
+_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,80}")
+
+
+def slug_valido(slug) -> bool:
+    """Slug so com [a-z0-9-] — barra path traversal (?grafo=../dados_aluno)."""
+    return isinstance(slug, str) and bool(_SLUG.fullmatch(slug))
+
+
 def salvar_grafo(slug: str, grafo: dict) -> Path:
+    if not slug_valido(slug):
+        raise ValueError(f"slug invalido: {slug!r}")
     DIR_GRAFOS.mkdir(parents=True, exist_ok=True)
     p = DIR_GRAFOS / f"{slug}.json"
     p.write_text(json.dumps(grafo, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -288,6 +383,8 @@ def listar_grafos() -> list[dict]:
         return []
     out = []
     for p in sorted(DIR_GRAFOS.glob("*.json")):
+        if not slug_valido(p.stem):
+            continue
         try:
             g = json.loads(p.read_text(encoding="utf-8"))
         except Exception:  # noqa: BLE001
@@ -303,13 +400,16 @@ def listar_grafos() -> list[dict]:
 
 
 def carregar_grafo(slug: str) -> dict | None:
+    if not slug_valido(slug):
+        return None
     p = DIR_GRAFOS / f"{slug}.json"
     if not p.exists():
         return None
     try:
-        return json.loads(p.read_text(encoding="utf-8"))
+        g = json.loads(p.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return None
+    return g if isinstance(g, dict) and isinstance(g.get("nodes"), list) else None
 
 
 def _log(fase, msg):
@@ -317,6 +417,20 @@ def _log(fase, msg):
 
 
 def main(argv):
+    if len(argv) >= 2 and argv[0] == "enriquecer":
+        slugs = ([g["slug"] for g in listar_grafos()] if argv[1] == "todos"
+                 else argv[1:])
+        for sl in slugs:
+            try:
+                r = enriquecer_grafo(sl)
+                q = r["requisitos"]
+                print(f"OK {sl}: total {q['total_minima']}h | obrig {q['obrig_total']}h | "
+                      f"optativa min {q['optativa_minima']}h | eletivas max "
+                      f"{q['eletivos_max']}h | {r['optativas_com_prereq']} nos com pre-req verificado"
+                      + (f" | {r['falhas_prereq']} FALHAS (rode de novo)" if r['falhas_prereq'] else ""))
+            except Exception as e:  # noqa: BLE001
+                print(f"FALHA {sl}: {type(e).__name__}: {e}")
+        return 0
     if len(argv) >= 1 and argv[0] == "cursos":
         cs = listar_cursos(usar_cache=False)
         print(f"{len(cs)} cursos salvos em dados/cursos.json")

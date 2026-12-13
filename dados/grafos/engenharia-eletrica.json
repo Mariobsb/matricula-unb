@@ -10,112 +10,162 @@
   {
    "id": "CIC0090",
    "name": "Estruturas De Dados",
-   "prereq": [],
+   "prereq": [
+    "CIC0004"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0004 ) OU ( CIC0088 ) OU ( CIC0175 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0093",
    "name": "Linguagens De Programacao",
-   "prereq": [],
+   "prereq": [
+    "CIC0090"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0090 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0097",
    "name": "Bancos De Dados",
-   "prereq": [],
+   "prereq": [
+    "CIC0090"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0090 ) ) OU ( ( CIC0007 ) E ( EST0092 OU EST0091 OU EST0090 OU EST0003 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0099",
    "name": "Organização E Arquitetura De Computadores",
-   "prereq": [],
+   "prereq": [
+    "CIC0090",
+    "ENE0039",
+    "ENE0040"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( CIC0090 E ( ( CIC0094 ) OU ( ENE0277 ) OU ( ENE0320 E ENE0291 ) OU ( ENE0039 E ENE0040 ) OU ( CIC0229 E CIC0231 ) ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0130",
    "name": "Introdução Aos Sistemas Embarcados",
-   "prereq": [],
+   "prereq": [
+    "CIC0099"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0099 ) OU ( ENE0245 ) OU ( CIC0177 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0135",
    "name": "Introducao A Inteligencia Artificial",
-   "prereq": [],
+   "prereq": [
+    "CIC0090"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0090 ) OU ( CIC0089 ) OU ( FGA0147 ) OU ( ENE0013 ) ) OU ( ( CIC0007 ) E ( EST0092 OU EST0091 OU EST0090 OU EST0003 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0176",
    "name": "Introducao Ao Processamento De Imagens",
-   "prereq": [],
+   "prereq": [
+    "CIC0004",
+    "MAT0031"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0031 OU MAT0039 ) E ( CIC0004 OU CIC0007 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0189",
    "name": "Projeto E Análise De Algoritmos",
-   "prereq": [],
+   "prereq": [
+    "CIC0090",
+    "CIC0197",
+    "MAT0025"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0025 E CIC0197 ) OU ( MAT0025 E CIC0090 ) OU ( MAT0137 E CIC0090 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0193",
    "name": "Fundamentos De Sistemas Inteligentes",
-   "prereq": [],
+   "prereq": [
+    "CIC0090",
+    "EST0023"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0090 ) OU ( FGA0147 ) OU ( ENE0013 E EST0023 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0195",
    "name": "Princípios De Visão Computacional",
-   "prereq": [],
+   "prereq": [
+    "CIC0090"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0090 ) OU ( CIC0089 ) OU ( FGA0147 ) OU ( ENE0013 ) ) OU ( ( CIC0007 ) E ( EST0092 OU EST0091 OU EST0090 OU EST0003 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0197",
    "name": "Tecnicas De Programação 1",
-   "prereq": [],
+   "prereq": [
+    "CIC0090"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0090 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ECO0019",
@@ -125,7 +175,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENC0053",
@@ -135,307 +187,448 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0005",
    "name": "Instrumentação De Controle De Processos",
-   "prereq": [],
+   "prereq": [
+    "ENE0077"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0004 ) OU ( ENE0084 ) OU ( ENE0077 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0019",
    "name": "Tópicos Especiais Em Microeletrônica",
-   "prereq": [],
+   "prereq": [
+    "ENE0045",
+    "ENE0046"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0181 ) OU ( ENE0340 ) OU ( FGA0068 ) OU ( FGA0070 ) OU ( FGA0217 ) OU ( ENE0045 E ENE0046 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0059",
    "name": "Eletrônica 2",
-   "prereq": [],
+   "prereq": [
+    "ENE0045",
+    "ENE0046"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0045 E ENE0046 ) OU ( ENE0027 E ENE0028 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0060",
    "name": "Laboratório De Eletrônica 2",
-   "prereq": [],
+   "prereq": [
+    "ENE0045",
+    "ENE0046"
+   ],
    "level": 0,
    "hours": 30,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0045 E ENE0046 ) OU ( ENE0027 E ENE0028 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0075",
    "name": "Caracterização De Materiais E Dispositivos Semicondutores",
-   "prereq": [],
+   "prereq": [
+    "ENE0049"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0049 ) OU ( ENE0340 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0076",
    "name": "Fundamentos De Compressão De Sinais",
-   "prereq": [],
+   "prereq": [
+    "CIC0004",
+    "ENE0068",
+    "EST0023"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0068 OU FGA0102 ) E ( EST0023 OU EST0069 ) E ( CIC0004 OU CIC0007 OU ENE0334 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0079",
    "name": "Controle No Espaço De Estados",
-   "prereq": [],
+   "prereq": [
+    "ENE0077"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0077 ) OU ( ENE0051 ) OU ( ENE0004 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0080",
    "name": "Laboratório De Eletrônica De Potência",
-   "prereq": [],
+   "prereq": [
+    "ENE0326"
+   ],
    "level": 0,
    "hours": 30,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0326 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0081",
    "name": "Comunicações Via Satélite",
-   "prereq": [],
+   "prereq": [
+    "ENE0295",
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0306 E ENE0295 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0082",
    "name": "Noções De Inteligência Artificial",
-   "prereq": [],
+   "prereq": [
+    "CIC0004",
+    "EST0023",
+    "MAT0027"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0027 ) E ( EST0023 OU EST0070 ) E ( CIC0004 OU CIC0007 OU ENE0334 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0154",
    "name": "Inteligência Computacional",
-   "prereq": [],
+   "prereq": [
+    "ENE0077",
+    "ENE0078",
+    "ENE0295",
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0077 E ENE0078 ) OU ( ENE0306 E ENE0295 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0167",
    "name": "Controle Digital",
-   "prereq": [],
+   "prereq": [
+    "ENE0068",
+    "ENE0079"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0084 ) OU ( FGA0012 ) OU ( FGA0197 ) OU ( ENE0004 ) OU ( ENE0051 ) OU ( ENE0079 E ENE0068 ) OU ( ENE0079 E ENE0037 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0194",
    "name": "Antenas",
-   "prereq": [],
+   "prereq": [
+    "ENE0053"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0053 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0195",
    "name": "Propagacao De Ondas Eletromagneticas",
-   "prereq": [],
+   "prereq": [
+    "ENE0177"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0177 ) OU ( FGA0143 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0199",
    "name": "Circuitos De Radiofrequência",
-   "prereq": [],
+   "prereq": [
+    "ENE0053"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0310 ) OU ( ENE0179 ) OU ( ENE0053 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0202",
    "name": "Sistemas De Comunicacoes 1",
-   "prereq": [],
+   "prereq": [
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0306 ) OU ( ENE0191 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0209",
    "name": "Processamento Digital De Imagens",
-   "prereq": [],
+   "prereq": [
+    "ENE0067"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0067 ) OU ( ENE0037 ) OU ( CIC0242 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0211",
    "name": "Teoria Da Informacao",
-   "prereq": [],
+   "prereq": [
+    "EST0023",
+    "MAT0026",
+    "MAT0031"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( MAT0026 E MAT0031 E EST0023 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0223",
    "name": "Sistemas De Áudio",
-   "prereq": [],
+   "prereq": [
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0306 ) OU ( FGA0199 ) OU ( ENE0027 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0228",
    "name": "Analise De Sistemas De Potencia",
-   "prereq": [],
+   "prereq": [
+    "ENE0289"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0289 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0230",
    "name": "Geracao De Energia Eletrica",
-   "prereq": [],
+   "prereq": [
+    "ENE0289",
+    "ENE0469"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0289 ) E ( ENE0186 OU ENE0469 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0235",
    "name": "Protecao De Sistemas Eletricos",
-   "prereq": [],
+   "prereq": [
+    "ENE0289"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0289 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0247",
    "name": "Tecnologia De Circuitos Integrados",
-   "prereq": [],
+   "prereq": [
+    "ENE0045",
+    "ENE0046"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0181 ) OU ( ENE0045 E ENE0046 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0251",
    "name": "Transmissao De Energia Eletrica",
-   "prereq": [],
+   "prereq": [
+    "ENE0289"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0289 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0254",
    "name": "Distribuicao De Energia Eletrica",
-   "prereq": [],
+   "prereq": [
+    "ENE0289",
+    "ENE0304"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0289 ) E ( ENE0304 OU ENE0174 OU ENE0037 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0260",
    "name": "Identificação De Sistemas Dinâmicos",
-   "prereq": [],
+   "prereq": [
+    "ENE0079"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0084 ) OU ( ENE0319 E ENE0290 ) OU ( ENE0079 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0262",
    "name": "Comunicações Digitais",
-   "prereq": [],
+   "prereq": [
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0306 ) OU ( ENE0191 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0265",
    "name": "Topicos Especiais Em Telecomunicacoes",
-   "prereq": [],
+   "prereq": [
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0306 ) OU ( ENE0191 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0267",
    "name": "Topicos Especiais Em Sistema De Potencia",
-   "prereq": [],
+   "prereq": [
+    "ENE0289"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0289 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0270",
    "name": "Topicos Especiais Em Sistema Digitais",
-   "prereq": [],
+   "prereq": [
+    "CIC0099",
+    "ENE0056",
+    "ENE0440"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0056 E ENE0440 ) OU ( ENE0056 E ENE0058 ) OU ( CIC0099 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0273",
@@ -445,57 +638,82 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0317",
    "name": "Máquinas Elétricas 2",
-   "prereq": [],
+   "prereq": [
+    "ENE0469"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0186 ) OU ( ENE0130 ) OU ( ENE0469 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0321",
    "name": "Introducao Ao Projeto De Circuitos Integrados",
-   "prereq": [],
+   "prereq": [
+    "ENE0045",
+    "ENE0046"
+   ],
    "level": 0,
    "hours": 90,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0181 ) OU ( ENE0340 ) OU ( FGA0068 ) OU ( FGA0070 ) OU ( FGA0217 ) OU ( ENE0045 E ENE0046 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0326",
    "name": "Eletrônica De Potência",
-   "prereq": [],
+   "prereq": [
+    "ENE0045",
+    "ENE0046",
+    "ENE0469"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0045 E ENE0046 ) E ( ENE0186 OU ENE0047 OU ENE0469 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0328",
    "name": "Topicos Em Controle E Automacao",
-   "prereq": [],
+   "prereq": [
+    "ENE0077"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0077 ) OU ( ENE0084 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0329",
    "name": "Comunicacoes Opticas",
-   "prereq": [],
+   "prereq": [
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0306 ) OU ( ENE0191 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0332",
@@ -505,57 +723,82 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0339",
    "name": "Topicos Especiais Em Processamento De Sinais",
-   "prereq": [],
+   "prereq": [
+    "ENE0068"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0068 ) OU ( ENE0037 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0341",
    "name": "Qualidade De Enérgia Elétrica",
-   "prereq": [],
+   "prereq": [
+    "ENE0317",
+    "ENE0469"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0317 ) OU ( ENE0130 ) OU ( ENE0186 ) OU ( ENE0469 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0344",
    "name": "Comunicações Móveis",
-   "prereq": [],
+   "prereq": [
+    "ENE0295",
+    "ENE0306"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0306 E ENE0295 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0345",
    "name": "Princípios De Controle De Robôs",
-   "prereq": [],
+   "prereq": [
+    "ENE0077"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0084 ) OU ( ENE0077 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0355",
    "name": "Instrumentação Eletrônica E Sensores",
-   "prereq": [],
+   "prereq": [
+    "ENE0045",
+    "ENE0046"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0045 E ENE0046 ) OU ( ENE0027 ) OU ( ENE0340 ) OU ( ENE0302 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0443",
@@ -565,7 +808,9 @@
    "hours": 15,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0444",
@@ -575,7 +820,9 @@
    "hours": 30,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0449",
@@ -585,27 +832,37 @@
    "hours": 45,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "EPR0064",
    "name": "Engenharia Econômica",
-   "prereq": [],
+   "prereq": [
+    "EST0023"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( EST0023 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "EST0083",
    "name": "Probabilidade E Estatística 2",
-   "prereq": [],
+   "prereq": [
+    "EST0023"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( EST0023 ) OU ( EST0022 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FDD0155",
@@ -615,7 +872,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "FTD0007",
@@ -625,17 +884,25 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "IFD0177",
    "name": "Fisica 2 Experimental",
-   "prereq": [],
+   "prereq": [
+    "IFD0171",
+    "IFD0173",
+    "MAT0025"
+   ],
    "level": 0,
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IFD0010 E IFD0069 ) OU ( IFD0171 E IFD0173 ) E ( MAT0025 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "IQD0125",
@@ -645,7 +912,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "IQD0126",
@@ -655,7 +924,9 @@
    "hours": 30,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "LIP0174",
@@ -665,17 +936,23 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0028",
    "name": "Variavel Complexa 1",
-   "prereq": [],
+   "prereq": [
+    "MAT0027"
+   ],
    "level": 0,
    "hours": 90,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0027 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0038",
@@ -685,17 +962,23 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0059",
    "name": "Metodos Matemáticos Da Física 1",
-   "prereq": [],
+   "prereq": [
+    "MAT0027"
+   ],
    "level": 0,
    "hours": 90,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0027 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "SOL0042",
@@ -705,7 +988,9 @@
    "hours": 60,
    "tipo": "optativa",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "CIC0004",
@@ -715,7 +1000,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ECL0014",
@@ -725,7 +1012,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0439",
@@ -735,7 +1024,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "IFD0171",
@@ -745,7 +1036,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "IFD0173",
@@ -755,7 +1048,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0025",
@@ -765,7 +1060,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0039",
@@ -777,7 +1074,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( CIC0007 OU CIC0004 OU ENE0334 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0040",
@@ -789,7 +1088,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( CIC0007 ) OU ( CIC0004 ) OU ( ENE0334 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "IFD0175",
@@ -803,7 +1104,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IFD0069 OU IFD0210 OU IFD0171 ) OU ( IFD0171 E IFD0173 ) ) E ( ( MAT0025 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0026",
@@ -815,7 +1118,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0025 ) OU ( MAT0024 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0031",
@@ -825,7 +1130,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENC0035",
@@ -840,7 +1147,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( IFD0171 E MAT0026 E MAT0031 ) OU ( IFD0171 E MAT0025 E MAT0039 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0056",
@@ -853,7 +1162,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ENE0039 E ENE0040 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0066",
@@ -866,7 +1177,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0026 E MAT0031 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0067",
@@ -879,7 +1192,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0026 E MAT0031 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0440",
@@ -892,7 +1207,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ENE0039 E ENE0040 )",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0027",
@@ -904,7 +1221,9 @@
    "hours": 90,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0025 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "MAT0053",
@@ -916,7 +1235,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0026 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0068",
@@ -928,7 +1249,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ENE0067 OU ENE0037 OU CIC0242 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0177",
@@ -941,7 +1264,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0027 ) E ( MAT0026 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0282",
@@ -954,7 +1279,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0066 E ENE0067 ) OU ( ENE0066 E CIC0242 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0304",
@@ -967,7 +1294,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0066 E ENE0067 ) OU ( ENE0066 E CIC0242 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENM0080",
@@ -980,7 +1309,9 @@
    "hours": 75,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0027 E ENC0132 ) OU ( MAT0027 E ENM0120 ) OU ( MAT0027 E FGA0154 ) OU ( MAT0027 E ENC0035 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "EST0023",
@@ -992,7 +1323,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( MAT0025 ) OU ( MAT0022 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "FTD0018",
@@ -1002,7 +1335,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0049",
@@ -1014,7 +1349,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0177 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0050",
@@ -1026,7 +1363,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ENE0177 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0053",
@@ -1038,7 +1377,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0177 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0054",
@@ -1050,7 +1391,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0177 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0289",
@@ -1062,7 +1405,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0304 ) OU ( ENE0041 ) OU ( ENE0042 ) OU ( ENE0172 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0295",
@@ -1075,7 +1420,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0068 E EST0023 ) OU ( ENE0174 E EST0023 ) OU ( ENE0313 E EST0023 ) OU ( ENE0068 E EST0069 E EST0070 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0306",
@@ -1088,7 +1435,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0068 E EST0023 ) OU ( ENE0174 E EST0023 ) OU ( ENE0313 E EST0023 ) OU ( ENE0068 E EST0069 E EST0070 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0450",
@@ -1100,7 +1449,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( CIC0004 OU ENE0013 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0045",
@@ -1114,7 +1465,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0304 E ENE0282 E ENE0177 ) OU ( ENE0037 E ENE0038 E ENE0177 ) OU ( ENE0037 E ENE0038 E IFD0179 ) OU ( ENE0304 E ENE0282 E IFD0179 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0046",
@@ -1128,7 +1481,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0304 E ENE0282 E ENE0177 ) OU ( ENE0037 E ENE0038 E ENE0177 ) OU ( ENE0037 E ENE0038 E IFD0179 ) OU ( ENE0304 E ENE0282 E IFD0179 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0071",
@@ -1140,7 +1495,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0289 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0077",
@@ -1153,7 +1510,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0304 E ENE0282 ) OU ( ENE0037 E ENE0038 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0460",
@@ -1163,7 +1522,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0469",
@@ -1176,7 +1537,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0304 E ENE0177 ) OU ( ENE0304 E IFD0179 ) OU ( ENE0172 E ENE0177 ) OU ( ENE0172 E IFD0179 ) OU ( ENE0042 E ENE0177 ) OU ( ENE0042 E IFD0179 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0073",
@@ -1189,7 +1552,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0186 E ENE0289 ) OU ( ENE0185 E ENE0289 ) OU ( ENE0469 E ENE0289 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0078",
@@ -1201,7 +1566,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0077 ) OU ( ENE0051 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0442",
@@ -1213,7 +1580,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ENE0071 )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0468",
@@ -1223,7 +1592,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0074",
@@ -1235,7 +1606,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( ENE0073 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0438",
@@ -1247,7 +1620,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ENE0045 )",
+   "prereq_verificado": true
   },
   {
    "id": "EPR0068",
@@ -1259,7 +1634,9 @@
    "hours": 60,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( EST0023 OU EST0022 ) OU ( ENC0274 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0365",
@@ -1269,7 +1646,9 @@
    "hours": 180,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0368",
@@ -1279,7 +1658,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "",
+   "prereq_verificado": true
   },
   {
    "id": "EPR0059",
@@ -1291,7 +1672,9 @@
    "hours": 30,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ( EPR0068 ) )",
+   "prereq_verificado": true
   },
   {
    "id": "ENE0452",
@@ -1303,7 +1686,23 @@
    "hours": 150,
    "tipo": "obrigatoria",
    "ementa": "",
-   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf"
+   "ementaLink": "https://sigaa.unb.br/sigaa/public/componentes/consultar_componentes.jsf",
+   "prereq_expr": "( ENE0309 OU ENE0368 )",
+   "prereq_verificado": true
   }
- ]
+ ],
+ "requisitos": {
+  "total_minima": 3600,
+  "obrig_total": 2805,
+  "optativa_minima": 795,
+  "complementar_minima": 0,
+  "eletivos_max": 360,
+  "aae": 0,
+  "prazo_semestres": {
+   "minimo": 10,
+   "medio": 10,
+   "maximo": 18
+  }
+ },
+ "enriquecido_em": "2026-12-13T02:16:56"
 }

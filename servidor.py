@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 from pathlib import Path
 
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
@@ -15,10 +16,11 @@ from fastapi.responses import HTMLResponse
 import calendario
 import credenciais
 import curriculo_scraper
+import integralizacao
 import notificador
 import persistencia
 from dominio import catalogo
-from orquestrador import Orquestrador, _depto_de
+from orquestrador import Orquestrador, _carregar_aluno, _depto_de
 
 RAIZ = Path(__file__).resolve().parent
 COCKPIT = RAIZ / "gui" / "fluxograma_cockpit.html"
@@ -49,28 +51,142 @@ async def _startup():
 _ANCORA_GRAFO = "const courseData = (typeof window!=='undefined' && window.__GRAFO_NODES__) || ["
 
 
+# o fluxograma embutido (sem ?grafo=) e a Mecatronica 6912/2 — conferido: mesmos
+# 56 codigos e cargas do grafo oficial raspado. Dele vem a lista de optativas e os
+# requisitos de CH da pagina padrao.
+GRAFO_PADRAO = "mecatronica"
+
+
+def _js(obj) -> str:
+    """JSON seguro para dentro de <script>: '</' viraria fim de script."""
+    return json.dumps(obj, ensure_ascii=False).replace("</", "<\\/")
+
+
+def _injecao_optativas(g: dict | None) -> str:
+    """Optativas da estrutura + requisitos de carga horaria para o fluxograma.
+    Complementares nao entram no bloco de optativas (requisito separado)."""
+    if not g:
+        return "window.__GRAFO_OPTATIVAS__ = []; window.__GRAFO_REQ__ = null;\n"
+    opt = [n for n in g.get("nodes", [])
+           if n.get("tipo") == "optativa"
+           or (n.get("tipo") is None and (n.get("level") or 0) < 1)]
+    return ("window.__GRAFO_OPTATIVAS__ = " + _js(opt)
+            + "; window.__GRAFO_REQ__ = "
+            + _js(g.get("requisitos")) + ";\n")
+
+
 @app.get("/", response_class=HTMLResponse)
 async def index(grafo: str | None = None):
     html = COCKPIT.read_text(encoding="utf-8")
-    if grafo:
-        g = curriculo_scraper.carregar_grafo(grafo)
-        if g:
-            # o fluxo desenha as OBRIGATORIAS (nivel>=1); optativas ficam no
-            # arquivo mas fora do grafo por semestre.
-            nodes = [n for n in g.get("nodes", []) if (n.get("level") or 0) >= 1]
-            meta = {"slug": grafo, "curso": g.get("curso", grafo),
-                    "estrutura": g.get("estrutura", ""),
-                    "estruturaAno": g.get("estruturaAno", ""),
-                    "atualizado_em": g.get("atualizado_em", "")}
-            inj = ("window.__GRAFO_NODES__ = "
-                   + json.dumps(nodes, ensure_ascii=False)
-                   + "; window.__GRAFO_META__ = "
-                   + json.dumps(meta, ensure_ascii=False) + ";\n")
-            html = html.replace(_ANCORA_GRAFO, inj + _ANCORA_GRAFO, 1)
-    return html
+    g = curriculo_scraper.carregar_grafo(grafo) if grafo else None
+    if g:
+        # obrigatorias por semestre (nivel>=1) + optativas num bloco proprio
+        nodes = [n for n in g.get("nodes", []) if (n.get("level") or 0) >= 1]
+        meta = {"slug": grafo, "curso": g.get("curso", grafo),
+                "estrutura": g.get("estrutura", ""),
+                "estruturaAno": g.get("estruturaAno", ""),
+                "atualizado_em": g.get("atualizado_em", "")}
+        inj = ("window.__GRAFO_NODES__ = "
+               + _js(nodes)
+               + "; window.__GRAFO_META__ = "
+               + _js(meta) + ";\n"
+               + _injecao_optativas(g)
+               + "window.__GRAFO_SLUG__ = " + _js(grafo) + ";\n")
+    else:
+        # pagina padrao = grade embutida da Mecatronica (+ optativas/requisitos dela)
+        inj = (_injecao_optativas(curriculo_scraper.carregar_grafo(GRAFO_PADRAO))
+               + "window.__GRAFO_SLUG__ = " + _js(GRAFO_PADRAO) + ";\n")
+    return html.replace(_ANCORA_GRAFO, inj + _ANCORA_GRAFO, 1)
+
+
+_grafo_lock = asyncio.Lock()
+
+
+async def _montar_grafo(curso_id: str, nome: str, slug: str) -> None:
+    """Monta/atualiza um grafo em segundo plano, com progresso pela GUI."""
+    async with _grafo_lock:
+        loop = asyncio.get_running_loop()
+
+        def progresso(fase, msg):     # chamado no thread do scraper
+            asyncio.run_coroutine_threadsafe(_broadcast(
+                {"tipo": "grafo_status", "slug": slug, "fase": fase, "msg": msg}), loop)
+
+        await _broadcast({"tipo": "grafo_status", "slug": slug, "fase": "inicio",
+                          "msg": f"extraindo estrutura de {nome} do SIGAA…"})
+        try:
+            g = await asyncio.to_thread(curriculo_scraper.construir_grafo,
+                                        curso_id, nome, True, progresso)
+            await asyncio.to_thread(curriculo_scraper.salvar_grafo, slug, g)
+            falhas = sum(1 for n in g["nodes"] if n.get("prereq_verificado") is False)
+            await _broadcast({"tipo": "grafo_pronto", "slug": slug, "curso": nome,
+                              "n_obrigatorias": g.get("n_obrigatorias", 0),
+                              "n_optativas": g.get("n_optativas", 0),
+                              "falhas_prereq": falhas,
+                              "grafos": curriculo_scraper.listar_grafos()})
+        except Exception as e:  # noqa: BLE001
+            await _broadcast({"tipo": "grafo_erro", "slug": slug,
+                              "msg": f"falha ao montar o grafo: {type(e).__name__}: {e}"})
+
+
+def _grafo_do_aluno(a) -> tuple[str | None, dict | None]:
+    """Grafo do curso do aluno: dados['grafo_curso'], ou Mecatronica se o curso
+    diz isso. Outro curso sem grafo_curso -> nenhum (melhor nao mostrar % errado)."""
+    if not a:
+        return None, None
+    slug = a.dados.get("grafo_curso")
+    if not slug and "mecatr" in (a.dados.get("curso") or "").lower():
+        slug = GRAFO_PADRAO
+    return slug, (curriculo_scraper.carregar_grafo(slug) if slug else None)
+
+
+def _integralizacao(a) -> dict | None:
+    slug, g = _grafo_do_aluno(a)
+    if not g:
+        return None
+    try:
+        c = integralizacao.cenarios(a.dados, g)
+        c["grafo"] = slug
+        return c
+    except Exception:  # noqa: BLE001
+        return None
+
+
+_dados_mtime: dict = {}
+
+
+def _recarregar_aluno_se_mudou() -> None:
+    """Edicao manual do dados_aluno.json (ex.: status do aproveitamento para
+    'deferido') aparece no proximo snapshot, sem reiniciar. JSON quebrado ->
+    mantem o aluno anterior e avisa no log."""
+    if not _orq or not getattr(_orq, "conta", None):
+        return
+    p = credenciais.dados_aluno_path(_orq.conta)
+    if not p:
+        return
+    try:
+        m = p.stat().st_mtime
+    except OSError:
+        return
+    ant = _dados_mtime.get(str(p))
+    _dados_mtime[str(p)] = m
+    if ant is None or m == ant:
+        return
+    try:
+        _orq.aluno = _carregar_aluno(_orq.conta)
+    except Exception as e:  # noqa: BLE001
+        persistencia.evento(None, "erro",
+                            f"dados_aluno.json invalido ({type(e).__name__}); mantive o anterior")
+
+
+def _seguro(fn, padrao):
+    try:
+        return fn()
+    except Exception:  # noqa: BLE001
+        return padrao
 
 
 def _snapshot() -> dict:
+    _recarregar_aluno_se_mudou()
     a = _orq.aluno if _orq else None
     contas = credenciais.listar()
     return {
@@ -84,6 +200,17 @@ def _snapshot() -> dict:
         "coreq_avisos": ({c: [x for x in a.corequisitos_afetados(c) if a.status(x)]
                           for c in a.cursando} if a else {}),
         "aprovadas": sorted(a.aprovadas) if a else [],
+        # cumpridas p/ o fluxograma: aprovadas + aproveitamentos + equivalentes
+        "concluidas": _seguro(lambda: integralizacao.concluidas(a.dados),
+                              sorted(a.aprovadas)) if a else [],
+        # so por aproveitamento PREVISTO: o fluxograma mostra diferente de 'cursada'
+        "previstas": _seguro(lambda: integralizacao.previstas(a.dados), []) if a else [],
+        "grupos_equivalencia": _seguro(lambda: integralizacao.grupos_equivalencia(a.dados),
+                                       []) if a else [],
+        "aproveitamentos": _seguro(lambda: integralizacao._aproveitamentos(a.dados),
+                                   []) if a else [],
+        "integralizacao": _integralizacao(a),
+        "grafo_padrao": GRAFO_PADRAO,
         "curriculo": catalogo.curriculo(),
         "interesses": a.interesses if a else [],
         "tarefas": _orq.tarefas if _orq else {},
@@ -100,7 +227,21 @@ def _snapshot() -> dict:
     }
 
 
-_ORIGENS_OK = {f"http://127.0.0.1:{8765}", f"http://localhost:{8765}"}
+def _origens_ok() -> set[str]:
+    """Origens aceitas no WebSocket. Extras (ex.: Tailscale Serve -> 127.0.0.1:8765)
+    ficam FORA do git — o repo e publico: arquivo local origens_locais.txt (uma
+    por linha, '#' comenta) ou a variavel de ambiente MATRICULA_ORIGENS (virgula)."""
+    base = {f"http://127.0.0.1:{8765}", f"http://localhost:{8765}"}
+    f = RAIZ / "origens_locais.txt"
+    if f.exists():
+        base |= {ln.strip() for ln in f.read_text(encoding="utf-8").splitlines()
+                 if ln.strip() and not ln.strip().startswith("#")}
+    base |= {o.strip() for o in os.environ.get("MATRICULA_ORIGENS", "").split(",")
+             if o.strip()}
+    return base
+
+
+_ORIGENS_OK = _origens_ok()
 
 
 @app.websocket("/ws")
@@ -240,22 +381,16 @@ async def _tratar(sock: WebSocket, msg: dict):
             await sock.send_text(json.dumps(
                 {"tipo": "grafo_erro", "msg": "curso inválido"}))
             return
-        await _broadcast({"tipo": "grafo_status", "slug": slug, "fase": "inicio",
-                          "msg": f"extraindo estrutura de {nome} do SIGAA…"})
-        try:
-            g = await asyncio.to_thread(
-                curriculo_scraper.construir_grafo, curso_id, nome)
-            await asyncio.to_thread(curriculo_scraper.salvar_grafo, slug, g)
+        if not curriculo_scraper.slug_valido(slug):
+            await sock.send_text(json.dumps({"tipo": "grafo_erro", "msg": "nome de curso inválido"}))
+            return
+        if _grafo_lock.locked():
             await sock.send_text(json.dumps(
-                {"tipo": "grafo_pronto", "slug": slug, "curso": nome,
-                 "n_obrigatorias": g.get("n_obrigatorias", 0),
-                 "n_optativas": g.get("n_optativas", 0),
-                 "grafos": curriculo_scraper.listar_grafos()}, ensure_ascii=False))
-        except Exception as e:  # noqa: BLE001
-            await sock.send_text(json.dumps(
-                {"tipo": "grafo_erro", "slug": slug,
-                 "msg": f"falha ao montar o grafo: {type(e).__name__}: {e}"},
-                ensure_ascii=False))
+                {"tipo": "grafo_erro", "msg": "já há um grafo sendo montado; aguarde"}))
+            return
+        # roda em SEGUNDO PLANO: com as optativas, um curso grande consulta centenas
+        # de fichas (minutos). O WebSocket fica livre e o progresso vai ao vivo.
+        asyncio.create_task(_montar_grafo(curso_id, nome, slug))
     elif acao == "atualizar_agora":
         # botao Atualizar: (1) lê a matrícula REAL do SIGAA e atualiza a agenda,
         # (2) força uma verificação imediata das automações, (3) devolve o estado.
