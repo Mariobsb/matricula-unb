@@ -195,6 +195,34 @@
   #ck-gload{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;color:#fff;font-family:system-ui;font-size:15px;text-align:center}
   #ck-gload.on{display:flex}
 
+  /* ===================== PC: nada por baixo de nada =====================
+     O JS (ckLayout) mede o que cada peça ocupa e publica em variáveis CSS:
+     a barra do fluxograma começa depois da barra de curso e para antes da aba
+     ROBÔ; a legenda fica à esquerda do painel do robô (aberto ou recolhido) e
+     abaixo da aba; e o fluxograma é enquadrado só na área livre. */
+  body:not(.ckMobile) #toolbar{ left:var(--ck-tb-l,10px); right:var(--ck-tb-r,10px); top:var(--ck-tb-t,10px) }
+  body:not(.ckMobile) #toolbar strong{ display:none }     /* o curso já aparece na barra de curso */
+  /* barra de curso nunca passa da aba ROBÔ: o seletor encolhe, o texto vira "…" */
+  body:not(.ckMobile) #ck-curso{ max-width:var(--ck-curso-mw,none) }
+  body:not(.ckMobile) #ck-curso select{ min-width:90px; flex:1 1 auto }
+  body:not(.ckMobile) #ck-curso .est{ min-width:0; overflow:hidden; text-overflow:ellipsis }
+  body:not(.ckMobile) #side{ right:var(--ck-side-r,12px); top:var(--ck-side-t,78px);
+    max-height:var(--ck-side-mh,calc(100vh - 100px)) }
+  body:not(.ckMobile) #side.ck-leg-off{ display:none }
+  /* quem decide mostrar/esconder no PC é o ckLayout — vence o @media(max-width:800px)
+     do base, que escondia a legenda entre 769 e 800px com o botão "Legenda" ligado */
+  body:not(.ckMobile) #side:not(.ck-leg-off){ display:block }
+  #side .side-title:first-child{ display:flex; align-items:center; justify-content:space-between; gap:8px }
+  #ck-legx{ border:1px solid var(--ck-ln); background:#fff; border-radius:7px; width:26px; height:24px;
+    padding:0; font-size:15px; line-height:1; color:var(--ck-sf); cursor:pointer; flex:none }
+  #ck-legx:hover{ background:#f1f5f9; color:var(--ck-ac) }
+  /* no PC o botão da legenda mora DENTRO da barra do fluxograma (liga/desliga) —
+     solto por cima do grafo ele cobria cards */
+  body:not(.ckMobile) #ck-legbtn.desk{ display:inline-flex; position:static; align-items:center; gap:5px;
+    padding:6px 10px; border-radius:10px; font-size:13px; line-height:1; box-shadow:none; cursor:pointer }
+  body:not(.ckMobile) #ck-legbtn.desk::after{ content:'Legenda'; font-size:12px; font-weight:700 }
+  body:not(.ckMobile) #ck-legbtn.desk.on{ background:#eef2ff; border-color:#c7d2fe }
+
   /* ===================== MOBILE (celular via Tailscale etc.) =====================
      Ativado por body.ckMobile — o JS liga automaticamente em telas <=768px (com
      override manual na aba Config). O layout de PC NÃO é tocado. Sem perda de
@@ -797,9 +825,80 @@
       const sd=document.getElementById('side'); if(sd) sd.classList.remove('ck-leg-on'); }
     $$('#ck-layout button').forEach(b=>b.classList.toggle('on', b.dataset.m===forc));
     _ckFab();
+    if(typeof ckLayoutLogo==='function') ckLayoutLogo();
   }
-  // botão flutuante da legenda (só no celular): mostra/esconde o painel do base
-  window.ckLegenda=()=>{ const sd=document.getElementById('side'); if(sd) sd.classList.toggle('ck-leg-on'); };
+  // Legenda: no celular é um painel inferior (ck-leg-on); no PC fica aberta por
+  // padrão e pode ser fechada no × (lembra a escolha). Sem espaço, recolhe sozinha.
+  let _legForcada=false;
+  function _legPref(){ try{ return localStorage.getItem('ckLegenda')!=='off'; }catch(e){ return true; } }
+  window.ckLegenda=()=>{ const sd=document.getElementById('side'); if(!sd) return;
+    if(document.body.classList.contains('ckMobile')){ sd.classList.toggle('ck-leg-on'); return; }
+    const aberta=!sd.classList.contains('ck-leg-off');
+    try{ localStorage.setItem('ckLegenda', aberta?'off':'on'); }catch(e){}
+    _legForcada=!aberta; ckLayout(); };
+  (function(){ const t=document.querySelector('#side .side-title'); if(!t||$('#ck-legx')) return;
+    const x=document.createElement('button'); x.id='ck-legx'; x.type='button'; x.title='ocultar legenda';
+    x.textContent='×'; x.onclick=()=>window.ckLegenda(); t.appendChild(x); })();
+
+  // ---- LAYOUT: mede o que cada peça ocupa e reposiciona (PC) + informa ao
+  // fluxograma a área livre (PC e celular), para nada ficar por baixo de nada ----
+  const ABA_W=34, ABA_FIM=84, LEG_W=300, GAP=10;
+  let _ckInsets={top:0,right:0,bottom:0,left:0}, _ckLayAnt='';
+  window.__fitInsets=()=>_ckInsets;
+  function _px(v){ return Math.round(v)+'px'; }
+  const _VARS_PC=['--ck-tb-l','--ck-tb-r','--ck-tb-t','--ck-side-r','--ck-side-t','--ck-side-mh','--ck-curso-mw'];
+  function ckLayout(){
+    const B=document.body, mob=B.classList.contains('ckMobile');
+    const sd=document.getElementById('side'), lb=$('#ck-legbtn'), tb=document.getElementById('toolbar');
+    const dock=$('#ck-dock'), cur=$('#ck-curso'), ag=$('#ck-ag');
+    if(!dock||!tb) return;
+    // agenda: conta só a BARRA (52px). Expandida ela é uma gaveta temporária por
+    // cima do grafo — não re-enquadra o fluxograma por causa disso.
+    // (offsetParent é sempre null em position:fixed — por isso display + altura)
+    let agR=(ag&&getComputedStyle(ag).display!=='none')?ag.getBoundingClientRect():null;
+    if(agR&&agR.height<1) agR=null;
+    const agBar=agR?{top:innerHeight-((ag.querySelector('.bar')||ag).getBoundingClientRect().height||52), right:agR.right}:null;
+    if(mob){
+      _VARS_PC.forEach(v=>B.style.removeProperty(v));
+      if(lb){ lb.classList.remove('desk','on'); if(lb.parentElement!==document.body) document.body.appendChild(lb); }
+      if(sd) sd.classList.remove('ck-leg-off');
+      _ckInsets={top:tb.getBoundingClientRect().bottom, right:0, bottom:agBar?innerHeight-agBar.top:0, left:0};
+    } else {
+      const aberto=!dock.classList.contains('oculto');
+      const dockVis=aberto?dock.offsetWidth:Math.max(0,dock.offsetWidth-440);   // recolhido: faixa de 30px
+      const dir=dockVis+ABA_W+GAP;                                              // até onde a aba ROBÔ alcança
+      // botão "Legenda" entra na barra ANTES de medi-la (ele ocupa espaço nela)
+      if(lb){ if(lb.parentElement!==tb) tb.appendChild(lb); lb.classList.add('desk'); }
+      B.style.setProperty('--ck-curso-mw',_px(Math.max(200,innerWidth-dir-24)));
+      // barra do fluxograma: na mesma linha da barra de curso se couber; senão, logo abaixo
+      const rc=cur?cur.getBoundingClientRect():{right:0,bottom:10};
+      const linha1=innerWidth-dir-(rc.right+8);
+      if(linha1>=560){ B.style.setProperty('--ck-tb-l',_px(rc.right+8)); B.style.setProperty('--ck-tb-t','10px'); }
+      else { B.style.setProperty('--ck-tb-l','12px'); B.style.setProperty('--ck-tb-t',_px(rc.bottom+6)); }
+      B.style.setProperty('--ck-tb-r',_px(dir));
+      const tbB=tb.getBoundingClientRect().bottom;
+      // legenda: à esquerda do painel do robô, abaixo da barra e da aba ROBÔ, acima da agenda
+      const sideR=dockVis+12, top=Math.max(tbB,ABA_FIM)+GAP, sideL=innerWidth-sideR-LEG_W;
+      const baixo=(agBar&&agBar.right>sideL)?agBar.top-GAP:innerHeight-12;
+      B.style.setProperty('--ck-side-r',_px(sideR)); B.style.setProperty('--ck-side-t',_px(top));
+      B.style.setProperty('--ck-side-mh',_px(Math.max(160,baixo-top)));
+      const cabe=(innerWidth-sideR-LEG_W-GAP)>=700 && (baixo-top)>=220;
+      const mostra=_legPref()&&(cabe||_legForcada);
+      if(sd) sd.classList.toggle('ck-leg-off',!mostra);
+      if(lb){ lb.classList.toggle('on',mostra);
+        lb.title=mostra?'ocultar legenda e filtros':cabe?'mostrar legenda e filtros':'mostrar legenda (pouco espaço: ela cobre parte do fluxograma)'; }
+      _ckInsets={top:tbB, right:mostra?sideR+LEG_W+GAP:dir, bottom:agBar?innerHeight-agBar.top:0, left:0};
+    }
+    const ass=JSON.stringify(_ckInsets);
+    if(ass!==_ckLayAnt){ _ckLayAnt=ass; if(window.fluxoRelayout) window.fluxoRelayout(); }
+  }
+  window.ckLayout=ckLayout;
+  // setTimeout (não requestAnimationFrame): rAF fica parado com a aba em segundo
+  // plano, e o layout precisa estar certo quando a janela volta.
+  let _ckLayT=0; function ckLayoutLogo(){ clearTimeout(_ckLayT); _ckLayT=setTimeout(ckLayout,16); }
+  try{ const ro=new ResizeObserver(ckLayoutLogo); ['#ck-curso','#ck-ag'].forEach(q=>{ const e=$(q); if(e) ro.observe(e); }); }catch(e){}
+  try{ new MutationObserver(ckLayoutLogo).observe($('#ck-dock'),{attributes:true,attributeFilter:['class']});
+       new MutationObserver(ckLayoutLogo).observe($('#ck-ag'),{attributes:true,attributeFilter:['class']}); }catch(e){}
   window.ckSetLayout=m=>{ try{ m?localStorage.setItem('ckModo',m):localStorage.removeItem('ckModo'); }catch(e){}
     _ckModoAnt=null; ckAplicarModo(); };
   try{ window.matchMedia('(max-width:768px)').addEventListener('change', ckAplicarModo); }catch(e){}

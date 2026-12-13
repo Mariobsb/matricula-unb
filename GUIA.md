@@ -87,7 +87,7 @@ mostra o endereço `http://127.0.0.1:8765/` — é só abrir no navegador.
 
 ## 3. Mapa da tela
 
-A tela tem quatro regiões:
+A tela tem estas regiões:
 
 | Região | Onde | O que faz |
 |---|---|---|
@@ -95,6 +95,15 @@ A tela tem quatro regiões:
 | **🎓 Curso** | topo-esquerdo | Trocar de curso/grafo, criar um novo ou atualizar (ver §13). |
 | **📅 Minha matrícula** | rodapé | Sua agenda semanal + ações por matéria + o botão **Atualizar** (ver §5 e §11). |
 | **Painel do ROBÔ** | direita | O cérebro: automações, otimizador, histórico, config. Abre/fecha pela aba lateral **ROBÔ**. |
+| **Legenda e filtros** | à esquerda do painel do robô | Cores dos status, % do curso e filtro por departamento. Feche no **×** e reabra pelo botão **ⓘ Legenda** da barra do fluxograma. Em janela estreita ela começa recolhida, para não cobrir o grafo. |
+
+Nenhuma região fica por cima da outra. A legenda se posiciona ao lado do painel
+do robô, esteja ele aberto ou recolhido, e o fluxograma é enquadrado só no espaço
+livre. Ao abrir ou fechar o robô ou a legenda, o grafo se reajusta sozinho. Se você
+mexeu no zoom, ele respeita a sua escolha; o **Ajustar visão** volta ao
+enquadramento automático. Nomes longos de disciplina quebram em até 3 linhas sem
+passar por baixo dos botões do card. O nome completo aparece ao passar o mouse
+e no ⚙.
 
 O **painel do ROBÔ** (à direita) tem, de cima para baixo:
 - A **conta ativa** com um cadeado 🔒 (clique para gerenciar contas).
