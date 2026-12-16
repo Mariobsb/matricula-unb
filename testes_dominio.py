@@ -50,9 +50,11 @@ caso("CIC0228 conta como cursando (equivalencia da CIC0229)",
      a.status("CIC0228") == "cursando (equivalencia)", str(a.status("CIC0228")))
 caso("grade bate com o cursando sincronizado", len(a.grade) == len(a.cursando) > 0,
      f"{len(a.grade)} x {len(a.cursando)}")
-v = a.avaliar_alvo("ENM0120", horario="46T23")
-caso("Mecanica 1 T02 recusada por choque com SSTD",
-     not v["ok"] and any("ENE0068" in p for p in v["problemas"]), str(v["problemas"]))
+# (15/12/2026: ENE0068 fechou 2026.2 e saiu do cursando; o choque agora e
+#  checado contra a CIC0229, 24M34, que segue em curso)
+v = a.avaliar_alvo("ENM0120", horario="24M34")
+caso("Mecanica 1 recusada por choque com Circuitos Logicos (24M34)",
+     not v["ok"] and any("CIC0229" in p for p in v["problemas"]), str(v["problemas"]))
 v = a.avaliar_alvo("EPR0064", horario="24N12",
                    expressao_pre="( ( EST0023 ) )")
 caso("EPR0064 aprovada (pre-req EST0023 + noite livre)", v["ok"], str(v["problemas"]))
@@ -144,13 +146,14 @@ caso("no com consulta falha fica marcado como nao verificado",
      == ["ABC0001", "ABC0003"])
 
 _gp = _pl.Path("dados/grafos/mecatronica.json")
-if _gp.exists():   # dados reais (local): reproduz o historico oficial de 07/08/2026
+if _gp.exists():   # dados reais (local): historico oficial de 07/08/2026 (1245h = 31,92%)
+    # + ENE0066 (30h) APROVADA em 2026.2, lida no Relatorio de Notas em 15/12/2026
     c = ig.cenarios(a.dados, _json.loads(_gp.read_text(encoding="utf-8")))
-    caso("historico oficial reproduzido: 1245/3900h = 31,92%",
-         c["hoje"]["integralizado"] == 1245 and c["hoje"]["percentual"] == 31.92, str(c["hoje"]))
-    caso("+ Introducao ao Direito 1 (FDD0006 -> FDD0155): 1305h = 33,46%",
-         c["com_previstos"]["integralizado"] == 1305
-         and c["com_previstos"]["percentual"] == 33.46, str(c["com_previstos"]))
+    caso("historico oficial + ENE0066 aprovada em 2026.2: 1275/3900h = 32,69%",
+         c["hoje"]["integralizado"] == 1275 and c["hoje"]["percentual"] == 32.69, str(c["hoje"]))
+    caso("+ Introducao ao Direito 1 (FDD0006 -> FDD0155): 1335h = 34,23%",
+         c["com_previstos"]["integralizado"] == 1335
+         and c["com_previstos"]["percentual"] == 34.23, str(c["com_previstos"]))
 
 print("== periodo das turmas (sem rede)")
 import turmas as tm   # noqa: E402
@@ -919,10 +922,11 @@ try:
         return {}
 
     _sync = {"ok": False, "erro": "login_falhou"}
-    _syncs = []
+    _syncs, _syncs_kw = [], []
 
-    async def _sincronizar():
+    async def _sincronizar(**kw):
         _syncs.append(dict(_sync))
+        _syncs_kw.append(kw)
         return dict(_sync)
 
     async def _criar(d):
@@ -971,6 +975,8 @@ try:
     caso("reserva que choca com a matrícula real é descartada (ENE0304 T02 x XYZ0001)",
          "02" not in _criadas[0]["turmas"], str(_criadas[0]["turmas"]))
     caso("o vigia é acordado na hora", _o._acordar_vigia.is_set())
+    caso("na abertura o plano lê só o atestado (sem as notas, que custam segundos)",
+         _syncs_kw and all(k.get("notas") is False for k in _syncs_kw), str(_syncs_kw))
     _n0 = len(_criadas)
     _aio.run(_o._plano_armado(_DT(2027, 3, 10, 14, 5)))
     caso("o mesmo plano armado nunca roda duas vezes", len(_criadas) == _n0)
@@ -986,6 +992,201 @@ try:
     _cal.DIR = _sv_dir2
 finally:
     _pl.ARQ, _pl.ARQ_PROF, _pl.ARQ_COMP, _pl.turmas_depto, _pl._vigente, _pl.componente = _sv_pl
+
+print("== sincronização: Minhas Notas (Relatório de Notas do SIGAA)")
+import matricula_sync as _ms   # noqa: E402
+# forma REAL do relatório (15/12/2026): uma tabela por semestre, caption = período;
+# disciplina sem nota vem com MENOS células (sem as de nota). Códigos fictícios.
+_raw = [{"periodo": "2030.2", "linhas": [
+            ["AAA0101", "TEORIA X", "MM", "--", "6", "--"],
+            ["AAA0102", "TEORIA Y", "MM", "MM", "0", "APROVADO(A)"],
+            ["AAA0103", "LABORATÓRIO X", "--", "0", "--"],
+            ["AAA0104", "TEORIA Z", "SR", "SR", "0", "REPROVADO(A)"]]},
+        {"periodo": "2030.1", "linhas": [
+            ["AAA0102", "TEORIA Y", "II", "II", "16", "REPROVADO(A) POR FALTAS"],
+            ["AAA0105", "TEORIA W", "MS", "MS", "0", "Aprovado(a)"]]},
+        {"periodo": "lixo", "linhas": [["Voltar", "SIGAA", "Imprimir"], ["AAA0106", "SÓ DUAS"], "x", None]},
+        "nao-dict", None]
+_nt = _ms.interpretar_notas(_raw)
+caso("relatório: 6 linhas de disciplina, inclusive a sem nota (menos células); lixo fora",
+     [(n["periodo"], n["codigo"]) for n in _nt] == [("2030.2", "AAA0101"), ("2030.2", "AAA0102"),
+     ("2030.2", "AAA0103"), ("2030.2", "AAA0104"), ("2030.1", "AAA0102"), ("2030.1", "AAA0105")], str(_nt))
+caso("situação = ÚLTIMA célula (a linha curta não vira '0')",
+     next(n for n in _nt if n["codigo"] == "AAA0103")["situacao"] == "--")
+caso("aprovadas do relatório: só APROVADO (refeita e aprovada conta; reprovada não)",
+     _ms.aprovadas_no_relatorio(_nt) == {"AAA0102", "AAA0105"})
+caso("classifica as situações do SIGAA (e desconhecida/sem nota = None)",
+     [_ms.resultado(s) for s in ("APROVADO(A)", "REPROVADO(A) POR FALTAS", "REPROVADO POR MÉDIA E FALTAS",
+      "TRANCADO(A)", "CANCELADO", "APROVEITADO (CUMPRIU)", "DISPENSADO", "--", "MATRICULADO", "", None,
+      "EM ESPERA", "APROVEITAMENTO INDEFERIDO")]
+     == ["aprovado", "reprovado", "reprovado", "trancado", "cancelado", "aprovado", "aprovado",
+         None, None, None, None, None, None])
+caso("entrada malformada não derruba", _ms.interpretar_notas(None) == [] and _ms.interpretar_notas("x") == [])
+
+_tmpn = _pl.Path(tempfile.mkdtemp())
+_dn = _tmpn / "dados_aluno.json"
+_base_n = {"matricula": "000", "aprovadas": ["AAA0105", "MAN0001"],
+           "cursando": {"AAA0101": {"turma": "01", "horario": "24M34", "nome": "Teoria X", "local": "s1"},
+                        "AAA0102": {"turma": "05", "horario": "3M12", "nome": "Teoria Y", "local": "s2"},
+                        "AAA0104": {"turma": "02", "horario": "24T23", "nome": "Teoria Z", "local": "s3"}},
+           "equivalencias": {"AAA0102": ["BBB0102"]}, "aproveitamentos": [{"codigo": "FFF0001"}]}
+_txt0 = _json.dumps(_base_n, ensure_ascii=False, indent=2)
+_dn.write_text(_txt0, encoding="utf-8")
+_rn = _ms.aplicar_notas(_dn, _nt)
+_dd = _json.loads(_dn.read_text(encoding="utf-8"))
+caso("aplicar notas: a aprovada entra no fim das aprovadas, sem duplicar a que já estava",
+     _rn["mudou"] and _rn["novas_aprovadas"] == ["AAA0102"] and _dd["aprovadas"] == ["AAA0105", "MAN0001", "AAA0102"],
+     str(_dd["aprovadas"]))
+caso("... nunca remove aprovada local que o relatório não lista (aproveitamento, histórico)",
+     "MAN0001" in _dd["aprovadas"])
+caso("... a aprovada sai do 'em curso'; a sem nota fica; a reprovada também fica (só aviso)",
+     sorted(_dd["cursando"]) == ["AAA0101", "AAA0104"] and _rn["saem_do_cursando"] == ["AAA0102"]
+     and _rn["resultado_final_em_curso"] == [{"codigo": "AAA0104", "situacao": "REPROVADO(A)"}], str(_rn))
+caso("... o resto do arquivo é preservado, e o backup é o arquivo de ANTES",
+     _dd["equivalencias"] == _base_n["equivalencias"] and _dd["aproveitamentos"] == _base_n["aproveitamentos"]
+     and _dn.with_suffix(".json.bak").read_text(encoding="utf-8") == _txt0
+     and not (_tmpn / "dados_aluno.json.tmp").exists())
+_txt1 = _dn.read_text(encoding="utf-8")
+_rn2 = _ms.aplicar_notas(_dn, _nt)
+caso("rodar de novo: nada muda e o arquivo nem é regravado", not _rn2["mudou"]
+     and _dn.read_text(encoding="utf-8") == _txt1)
+for _ruim in ([], None):
+    try:
+        _ms.aplicar_notas(_dn, _ruim)
+        caso("relatório vazio NÃO grava", False)
+    except RuntimeError:
+        caso("relatório vazio NÃO grava", _dn.read_text(encoding="utf-8") == _txt1)
+_dn.write_text(_json.dumps({**_base_n, "aprovadas": "AAA0105"}), encoding="utf-8")
+_txt2 = _dn.read_text(encoding="utf-8")
+try:
+    _ms.aplicar_notas(_dn, _nt)
+    caso("'aprovadas' malformado: não mexe no arquivo", False)
+except RuntimeError:
+    caso("'aprovadas' malformado: não mexe no arquivo", _dn.read_text(encoding="utf-8") == _txt2)
+
+# atestado: o que o relatório já dá como aprovado não volta para o cursando
+_sv_nome = _ms._nome_limpo
+_ms._nome_limpo = lambda cod, atual: atual or cod      # sem rede
+_dn.write_text(_txt0, encoding="utf-8")
+_mats = [{"codigo": "AAA0101", "turma": "01", "horario": "24M34", "local": "s1", "nome_bruto": ""},
+         {"codigo": "AAA0102", "turma": "05", "horario": "3M12", "local": "s2", "nome_bruto": ""}]
+_rc = _ms.aplicar_cursando(_dn, _mats, excluir={"AAA0102"})
+caso("atestado + excluir: aprovada não volta ao 'em curso'",
+     sorted(_json.loads(_dn.read_text(encoding="utf-8"))["cursando"]) == ["AAA0101"]
+     and _rc["excluidas_aprovadas"] == ["AAA0102"], str(_rc))
+_dn.write_text(_txt0, encoding="utf-8")
+_rc = _ms.aplicar_cursando(_dn, _mats[1:], excluir={"aaa0102"})
+caso("... se TODAS já foram aprovadas, o 'em curso' fica vazio (a leitura era plausível)",
+     _json.loads(_dn.read_text(encoding="utf-8"))["cursando"] == {} and _rc["mudou"])
+try:
+    _ms.aplicar_cursando(_dn, [{"codigo": "AAA0101", "horario": ""}])
+    caso("atestado vazio/implausível continua NÃO gravando", False)
+except RuntimeError:
+    caso("atestado vazio/implausível continua NÃO gravando", True)
+
+# sincronizar(): as duas leituras, as gravações e as falhas independentes
+_sv_ler = (_ms.ler_matricula, _ms.ler_notas)
+_chamou = []
+
+
+def _cenario(mats, notas):
+    def _lm(page):
+        _chamou.append("atestado")
+        if isinstance(mats, Exception):
+            raise mats
+        return mats
+
+    def _ln(page):
+        _chamou.append("notas")
+        if isinstance(notas, Exception):
+            raise notas
+        return notas
+    _ms.ler_matricula, _ms.ler_notas = _lm, _ln
+
+
+try:
+    _dn.write_text(_txt0, encoding="utf-8")
+    _dn.with_suffix(".json.bak").unlink()
+    _cenario(_mats, _nt)
+    _rs = _ms.sincronizar(None, _dn)
+    _dd = _json.loads(_dn.read_text(encoding="utf-8"))
+    caso("sync completo: ok, cursando real sem a aprovada, aprovada lançada",
+         _rs["ok"] and _rs["notas"]["ok"] and sorted(_dd["cursando"]) == ["AAA0101"]
+         and "AAA0102" in _dd["aprovadas"], str(_rs))
+    caso("... um backup só, com o arquivo de antes do sync",
+         _dn.with_suffix(".json.bak").read_text(encoding="utf-8") == _txt0)
+    _dn.write_text(_txt0, encoding="utf-8")
+    _cenario(RuntimeError("atestado aberto, mas sem disciplinas matriculadas"), _nt)
+    _rs = _ms.sincronizar(None, _dn)
+    _dd = _json.loads(_dn.read_text(encoding="utf-8"))
+    caso("atestado falhou (fim de semestre): ok=False, mas as notas entram e a aprovada sai do em curso",
+         not _rs["ok"] and "sem disciplinas" in _rs["erro"] and _rs["notas"]["ok"]
+         and "AAA0102" in _dd["aprovadas"] and sorted(_dd["cursando"]) == ["AAA0101", "AAA0104"], str(_rs))
+    _dn.write_text(_txt0, encoding="utf-8")
+    _cenario(_mats, RuntimeError("nao abri o relatorio de notas"))
+    _rs = _ms.sincronizar(None, _dn)
+    _dd = _json.loads(_dn.read_text(encoding="utf-8"))
+    caso("notas falharam: o atestado vale como antes (ok=True) e o erro das notas vem à parte",
+         _rs["ok"] and not _rs["notas"]["ok"] and sorted(_dd["cursando"]) == ["AAA0101", "AAA0102"]
+         and _dd["aprovadas"] == _base_n["aprovadas"], str(_rs))
+    _dn.write_text(_json.dumps({**_base_n, "aprovadas": "AAA0105"}), encoding="utf-8")
+    _cenario(_mats, _nt)
+    _rs = _ms.sincronizar(None, _dn)
+    _dd = _json.loads(_dn.read_text(encoding="utf-8"))
+    caso("gravar as notas falhou: a aprovada NÃO é tirada do em curso (não some dos dois)",
+         _rs["ok"] and not _rs["notas"]["ok"] and "AAA0102" in _dd["cursando"]
+         and _rs["resumo"]["excluidas_aprovadas"] == [], str(_rs))
+    _dn.write_text(_txt0, encoding="utf-8")
+    _chamou.clear()
+    _cenario(_mats, _nt)
+    _rs = _ms.sincronizar(None, _dn, notas=False)
+    caso("notas=False: nem abre o relatório", _chamou == ["atestado"] and "notas" not in _rs, str(_chamou))
+finally:
+    _ms.ler_matricula, _ms.ler_notas = _sv_ler
+    _ms._nome_limpo = _sv_nome
+
+# orquestrador: reação ao resultado (eventos, notificação, recarga do aluno)
+_o = _oq.Orquestrador.__new__(_oq.Orquestrador)
+_o.conta, _o.aluno = "teste", None
+_evs, _nts, _recarregou = [], [], []
+
+
+async def _ev(tid, niv, msg):
+    _evs.append((niv, msg))
+_o._evento = _ev
+_o._notificar = lambda t, x: _nts.append((t, x))
+_sv_cr = (_cr.obter, _cr.dados_aluno_path, _cr.perfil_navegador, _oq._carregar_aluno)
+_cr.obter = lambda conta: {"SIGAA_USER": "u", "SIGAA_PASS": "p"}
+_cr.dados_aluno_path = lambda conta: _dn
+_cr.perfil_navegador = lambda conta: _tmpn / "perfil-x"
+_oq._carregar_aluno = lambda conta: _recarregou.append(conta) or "ALUNO_NOVO"
+try:
+    _o._sync_matricula_sync = lambda perfil, cred, dp, notas=True: {
+        "ok": False, "erro": "RuntimeError: atestado aberto, mas sem disciplinas matriculadas",
+        "notas": {"ok": True, "mudou": True, "novas_aprovadas": ["AAA0102"], "saem_do_cursando": ["AAA0102"],
+                  "resultado_final_em_curso": [{"codigo": "AAA0104", "situacao": "REPROVADO(A)"}]}}
+    _r = _aio.run(_o.sincronizar_matricula())
+    caso("orquestrador: atestado falhou mas as notas mudaram -> recarrega o aluno e devolve ok=False",
+         _r["ok"] is False and _recarregou == ["teste"] and _o.aluno == "ALUNO_NOVO")
+    caso("... avisa a aprovação lançada (evento + notificação) e a reprovada que ficou em curso",
+         any(n == "ok" and "AAA0102" in m for n, m in _evs) and _nts and "AAA0102" in _nts[0][1]
+         and any(n == "aviso" and "AAA0104" in m for n, m in _evs), str(_evs))
+    _evs.clear(); _nts.clear(); _recarregou.clear()
+    _o._sync_matricula_sync = lambda perfil, cred, dp, notas=True: {
+        "ok": True, "resumo": {"mudou": False},
+        "notas": {"ok": True, "mudou": False, "novas_aprovadas": [], "saem_do_cursando": [],
+                  "resultado_final_em_curso": [{"codigo": "AAA0104", "situacao": "REPROVADO(A)"}]}}
+    _aio.run(_o.sincronizar_matricula())
+    caso("... com o atestado lido, sem novidade: sem notificação e sem aviso falso de 'em curso'",
+         not _nts and not any(n == "aviso" for n, m in _evs), str(_evs))
+    _evs.clear()
+    _o._sync_matricula_sync = lambda perfil, cred, dp, notas=True: {
+        "ok": True, "resumo": {"mudou": False}, "notas": {"ok": False, "erro": "RuntimeError: x"}}
+    _aio.run(_o.sincronizar_matricula())
+    caso("... falha ao ler as notas vira aviso, sem derrubar o sync",
+         any(n == "aviso" and "notas" in m for n, m in _evs), str(_evs))
+finally:
+    _cr.obter, _cr.dados_aluno_path, _cr.perfil_navegador, _oq._carregar_aluno = _sv_cr
 
 _mm = [_M(f"M{i:02d}0001", peso=1 + i % 3, ch=60,
           turmas=[_T(f"M{i:02d}0001", f"0{j}", f"{2 + (i + j) % 5}{'MTN'[j % 3]}{1 + (i % 3)}{2 + (i % 3)}")

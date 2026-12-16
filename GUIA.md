@@ -157,18 +157,32 @@ A área **📅 Minha matrícula** (rodapé) mostra o que você está cursando.
 - **Aberta (clique na barra):** a **grade semanal** (Seg–Sáb × horas), colorida por
   departamento, e a lista de **Ações por matéria**.
 
-O botão **⟳ Atualizar** (na barra da agenda) faz **duas** coisas:
+O botão **⟳ Atualizar** (na barra da agenda) faz **três** coisas:
 1. **Lê sua matrícula real no SIGAA** (o Atestado de Matrícula) e reescreve a
    agenda — entra o que você matriculou, sai o que você largou. Faz *login* (~15 s
    na primeira vez) e mostra "sincronizando com o SIGAA…".
-2. Força as automações a **checarem vagas naquele minuto**, sem esperar o ciclo.
+2. **Lê suas notas** ("Consultar Minhas Notas") e lança nas suas **aprovadas** o
+   que o SIGAA já deu como APROVADO(A). Sem isso, uma matéria aprovada sumia do app:
+   quando sai a nota, ela deixa o Atestado e saía do "em curso" sem entrar nas
+   aprovadas. Aprovada também sai do "em curso". O log mostra o que entrou, e
+   você recebe uma notificação.
+3. Força as automações a **checarem vagas naquele minuto**, sem esperar o ciclo.
 
 > Sempre que você mexer na matrícula direto no SIGAA (matricular/retirar pela
-> mão), clique em **Atualizar** para a agenda refletir a realidade.
+> mão), ou quando sair nota no fim do semestre, clique em **Atualizar** para o app
+> refletir a realidade.
 
-Segurança: o Atualizar só reescreve a seção de matérias cursadas (preserva seu
-histórico de aprovadas/equivalências), **faz backup antes** e se recusa a
-sobrescrever se a leitura vier vazia.
+Segurança:
+- O Atualizar só reescreve as matérias em curso e **acrescenta** aprovadas. Ele
+  **nunca apaga** uma aprovada (aproveitamentos e equivalências ficam como estão)
+  e não mexe em mais nada do seu histórico.
+- Reprovação e trancamento não mudam nada sozinhos. Se o Atestado não abrir e
+  sobrar no "em curso" uma matéria que o SIGAA já fechou, o log só avisa.
+- Ele **faz backup antes** (um só por Atualizar), grava o arquivo inteiro ou
+  nada, e se recusa a gravar se a leitura vier vazia.
+- Se a leitura das notas falhar, a agenda é atualizada do mesmo jeito.
+- Na abertura da extraordinária, o plano armado lê **só o Atestado**: as notas
+  custariam segundos, e nessa hora vale a ordem de chegada.
 
 **Código de horário** (ex.: `24M12`): dígitos = dias (2=Seg, 3=Ter, 4=Qua, 5=Qui,
 6=Sex, 7=Sáb); letra = turno (M manhã, T tarde, N noite); últimos dígitos =
@@ -612,6 +626,7 @@ período), `incerta` (o clique pode ter saído — confira no SIGAA).
 | Sintoma / mensagem | O que fazer |
 |---|---|
 | A agenda não mostra uma matéria que matriculei | Clique **⟳ Atualizar** — ele relê o SIGAA. |
+| Passei numa matéria e a integralização não subiu | Clique **⟳ Atualizar** — ele lê "Minhas Notas" e lança a aprovação. A caixa de integralização do portal do SIGAA demora a atualizar; o relatório de notas, não. |
 | "Remover matrícula" falhou com **ja_retirada_antes** | Regra do SIGAA (§11): já retirou essa turma uma vez. Use **Trancar** ou a coordenação. |
 | **retirada incerta** | O clique pode ter saído mas o robô não confirmou. **Confira a disciplina no SIGAA** antes de tentar de novo. |
 | **falha_login** | Confira login/senha no cofre. Se persistir, o circuit breaker pausa e volta sozinho. |

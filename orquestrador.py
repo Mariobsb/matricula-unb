@@ -1075,7 +1075,9 @@ class Orquestrador:
             except (TypeError, ValueError):
                 pass
         try:
-            sync = await self.sincronizar_matricula()
+            # só o atestado: na abertura cada segundo conta, e as notas não mudam
+            # o que o plano precisa (o que você já tem e os choques)
+            sync = await self.sincronizar_matricula(notas=False)
         except Exception as e:  # noqa: BLE001
             sync = {"ok": False, "erro": type(e).__name__}
         if not (isinstance(sync, dict) and sync.get("ok")):
@@ -1169,20 +1171,23 @@ class Orquestrador:
         await self._emitir({"tipo": "calendario", "situacao": calendario.situacao()})
         return mud
 
-    async def sincronizar_matricula(self) -> dict:
+    async def sincronizar_matricula(self, notas: bool = True) -> dict:
         """Le a matricula REAL do SIGAA (Atestado de Matricula) e atualiza o
         `cursando` do aluno ATIVO, recarregando-o em memoria. Assim a agenda
         reflete o que esta de fato matriculado (inclusive mudancas feitas na mao
-        no SIGAA). Nao lanca — devolve {ok:bool, ...}."""
+        no SIGAA). Com `notas`, le tambem "Consultar Minhas Notas" e lanca nas
+        `aprovadas` o que o SIGAA ja deu como aprovado (o atestado so lista o
+        que segue MATRICULADO: sem isso, materia aprovada sumia do app).
+        Nao lanca — devolve {ok:bool, ..., notas:{...}}; ok = atestado lido."""
         if getattr(self, "_sincronizando", False):
             return {"ok": False, "erro": "sincronizacao_em_andamento"}
         self._sincronizando = True
         try:
-            return await self._sincronizar_matricula_impl()
+            return await self._sincronizar_matricula_impl(notas)
         finally:
             self._sincronizando = False
 
-    async def _sincronizar_matricula_impl(self) -> dict:
+    async def _sincronizar_matricula_impl(self, notas: bool = True) -> dict:
         conta = self.conta
         cred = credenciais.obter(conta)
         if not cred.get("SIGAA_USER") or not cred.get("SIGAA_PASS"):
@@ -1199,13 +1204,15 @@ class Orquestrador:
         await self._evento(None, "info", "lendo sua matrícula real no SIGAA…")
         try:
             res = await asyncio.to_thread(self._sync_matricula_sync,
-                                          str(perfil), cred, str(dpath))
+                                          str(perfil), cred, str(dpath), notas)
         except Exception as e:  # noqa: BLE001
             await self._evento(None, "erro",
                                f"sincronização falhou: {type(e).__name__}")
             return {"ok": False, "erro": type(e).__name__}
+        rn = res.get("notas") if isinstance(res.get("notas"), dict) else None
+        if res.get("ok") or (rn and rn.get("ok") and rn.get("mudou")):
+            self.aluno = _carregar_aluno(conta)      # recarrega com cursando/aprovadas novos
         if res.get("ok"):
-            self.aluno = _carregar_aluno(conta)      # recarrega com cursando novo
             r = res.get("resumo", {})
             if r.get("mudou"):
                 add = ", ".join(r.get("adicionadas") or []) or "nada"
@@ -1219,10 +1226,39 @@ class Orquestrador:
         else:
             await self._evento(None, "erro",
                                f"não sincronizei a matrícula ({res.get('erro', '?')})")
+        if rn:
+            await self._relatar_notas(rn, atestado_ok=bool(res.get("ok")))
         return res
 
-    def _sync_matricula_sync(self, perfil, cred, dados_path):
-        """Roda no thread: login + ler atestado + gravar cursando."""
+    async def _relatar_notas(self, rn: dict, atestado_ok: bool) -> None:
+        if not rn.get("ok"):
+            await self._evento(None, "aviso",
+                               f"não li suas notas no SIGAA ({rn.get('erro', '?')}) — "
+                               "aprovações novas não foram lançadas")
+            return
+        novas, sai = rn.get("novas_aprovadas") or [], rn.get("saem_do_cursando") or []
+        if novas or sai:
+            partes = []
+            if novas:
+                partes.append("entrou nas aprovadas: " + ", ".join(novas))
+            if sai:
+                partes.append("saiu do em curso (já aprovada): " + ", ".join(sai))
+            await self._evento(None, "ok", "Minhas Notas do SIGAA: " + "; ".join(partes))
+            if novas:
+                self._notificar("Aprovação lançada",
+                                f"{', '.join(novas)} entrou nas suas aprovadas "
+                                "(Minhas Notas do SIGAA)")
+        # com o atestado lido, o `cursando` já é o real; sem ele, pode ter ficado
+        # matéria que o SIGAA já fechou com reprovação/trancamento: só avisa
+        if not atestado_ok and rn.get("resultado_final_em_curso"):
+            lst = ", ".join(f"{x.get('codigo')} ({x.get('situacao')})"
+                            for x in rn["resultado_final_em_curso"])
+            await self._evento(None, "aviso",
+                               f"ainda em curso no app, mas já com resultado no SIGAA: {lst} "
+                               "— não tirei sozinho; clique Atualizar de novo mais tarde")
+
+    def _sync_matricula_sync(self, perfil, cred, dados_path, notas=True):
+        """Roda no thread: login + ler atestado (e notas) + gravar."""
         from playwright.sync_api import sync_playwright
 
         import bot
@@ -1238,9 +1274,7 @@ class Orquestrador:
             try:
                 if not bot.fazer_login(page, cred):
                     return {"ok": False, "erro": "falha_login"}
-                mats = matricula_sync.ler_matricula(page)
-                resumo = matricula_sync.aplicar_cursando(dados_path, mats)
-                return {"ok": True, "resumo": resumo}
+                return matricula_sync.sincronizar(page, dados_path, notas=notas)
             except Exception as e:  # noqa: BLE001
                 return {"ok": False, "erro": f"{type(e).__name__}: {e}"}
             finally:
